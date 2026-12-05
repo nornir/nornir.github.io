@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager.volumemanager.xcontainerelementwrapper &mdash; Nornir 1.7.6 documentation</title>
+  <title>nornir_buildmanager.volumemanager.xcontainerelementwrapper &mdash; Nornir 1.7.30 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6cfcd222"></script>
+      <script src="../../../_static/documentation_options.js?v=82b3627e"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -103,6 +103,7 @@
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">concurrent.futures</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClassVar</span>
@@ -112,7 +113,9 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_buildmanager.volumemanager.container_storage</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">VOLUME_DATA_FILENAME</span><span class="p">,</span>
     <span class="n">XML_CONTAINER_STORAGE</span><span class="p">,</span>
+    <span class="n">ContainerSignature</span><span class="p">,</span>
     <span class="n">ContainerStorage</span><span class="p">,</span>
+    <span class="n">take_loaded_signature</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_buildmanager.volumemanager.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">DuplicateElementError</span><span class="p">,</span> <span class="n">MissingElementError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_buildmanager.volumemanager.validation</span><span class="w"> </span><span class="kn">import</span> <span class="n">ValidateAttributesAreStrings</span>
@@ -121,6 +124,24 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_buildmanager.volumemanager.xresourceelementwrapper</span><span class="w"> </span><span class="kn">import</span> <span class="n">XResourceElementWrapper</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_shared</span><span class="w"> </span><span class="kn">import</span> <span class="n">prettyoutput</span> <span class="k">as</span> <span class="n">prettyoutput</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_shared.files</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_directory</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_pools</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_log_removed_link</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">e</span><span class="p">:</span> <span class="ne">IOError</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A link whose VolumeData.xml is missing is dropped and the pipeline rebuilds it, so that case is a warning."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="ne">FileNotFoundError</span><span class="p">):</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Removing link to </span><span class="si">%s</span><span class="s2">: its VolumeData.xml is missing (</span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Removing link node after IOError loading linked XML file: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="se">\n</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_link_key</span><span class="p">(</span><span class="n">child</span><span class="p">:</span> <span class="n">ElementTree</span><span class="o">.</span><span class="n">Element</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``(link tag, Path)`` a child is written as in its parent's VolumeData.xml, or None when it is not a link."""</span>
+    <span class="k">if</span> <span class="n">child</span><span class="o">.</span><span class="n">tag</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'_Link'</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">child</span><span class="o">.</span><span class="n">tag</span><span class="p">,</span> <span class="n">child</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Path'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">XContainerElementWrapper</span><span class="p">)</span> <span class="ow">and</span> <span class="n">child</span><span class="o">.</span><span class="n">SaveAsLinkedElement</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">child</span><span class="o">.</span><span class="n">tag</span><span class="si">}</span><span class="s1">_Link'</span><span class="p">,</span> <span class="n">child</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Path'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">None</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_save_link_element</span><span class="p">(</span><span class="n">tag</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">attrib</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ElementTree</span><span class="o">.</span><span class="n">Element</span><span class="p">:</span>
@@ -136,6 +157,13 @@
 <span class="w">    </span><span class="sd">"""XML meta-data for a container whose sub-elements are contained within a directory on the file system.  The directories container will always be the same, such as TilePyramid"""</span>
 
     <span class="n">storage</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="n">ContainerStorage</span><span class="p">]</span> <span class="o">=</span> <span class="n">XML_CONTAINER_STORAGE</span>
+
+    <span class="c1"># Signature of this container's VolumeData.xml when this process last loaded or saved it; None for a container</span>
+    <span class="c1"># this process has not read or written. A different signature at save time means another process saved it.</span>
+    <span class="n">_disk_signature</span><span class="p">:</span> <span class="n">ContainerSignature</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="c1"># Links this process removed (cleaned, replaced or deleted): merging another process's links never restores them.</span>
+    <span class="n">_removed_link_keys</span><span class="p">:</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">()</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">SaveAsLinkedElement</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -273,8 +301,11 @@
 <span class="w">        </span><span class="sd">"""Loads an xml file containing a subset of our meta-data referred to by a LINK element.  Wraps the loaded XML in the correct meta-data class"""</span>
 
         <span class="n">XMLElement</span> <span class="o">=</span> <span class="n">XContainerElementWrapper</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">load_container</span><span class="p">(</span><span class="n">fullpath</span><span class="p">)</span>
+        <span class="n">signature</span> <span class="o">=</span> <span class="n">take_loaded_signature</span><span class="p">(</span><span class="n">fullpath</span><span class="p">)</span>
         <span class="p">(</span><span class="n">wrapped</span><span class="p">,</span> <span class="n">NewElement</span><span class="p">)</span> <span class="o">=</span> <span class="n">WrapElement</span><span class="p">(</span><span class="n">XMLElement</span><span class="p">)</span>
         <span class="c1"># SubContainer = XContainerElementWrapper.wrap(XMLElement)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">NewElement</span><span class="p">,</span> <span class="n">XContainerElementWrapper</span><span class="p">):</span>
+            <span class="n">NewElement</span><span class="o">.</span><span class="n">_disk_signature</span> <span class="o">=</span> <span class="n">signature</span>
 
         <span class="k">return</span> <span class="n">wrapped</span><span class="p">,</span> <span class="n">NewElement</span>
 
@@ -282,8 +313,11 @@
 <span class="w">        </span><span class="sd">"""Loads an xml file containing a subset of our meta-data referred to by a LINK element.  Wraps the loaded XML in the correct meta-data class"""</span>
 
         <span class="n">XMLElement</span> <span class="o">=</span> <span class="n">XContainerElementWrapper</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">load_container</span><span class="p">(</span><span class="n">fullpath</span><span class="p">)</span>
+        <span class="n">signature</span> <span class="o">=</span> <span class="n">take_loaded_signature</span><span class="p">(</span><span class="n">fullpath</span><span class="p">)</span>
         <span class="p">(</span><span class="n">wrapped</span><span class="p">,</span> <span class="n">NewElement</span><span class="p">)</span> <span class="o">=</span> <span class="n">WrapElement</span><span class="p">(</span><span class="n">XMLElement</span><span class="p">)</span>
         <span class="c1"># SubContainer = XContainerElementWrapper.wrap(XMLElement)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">NewElement</span><span class="p">,</span> <span class="n">XContainerElementWrapper</span><span class="p">):</span>
+            <span class="n">NewElement</span><span class="o">.</span><span class="n">_disk_signature</span> <span class="o">=</span> <span class="n">signature</span>
 
         <span class="k">if</span> <span class="n">wrapped</span><span class="p">:</span>
             <span class="n">SetElementParent</span><span class="p">(</span><span class="n">NewElement</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
@@ -302,9 +336,7 @@
             <span class="n">loaded_element</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load_wrap_setparent_link_element</span><span class="p">(</span><span class="n">SubContainerPath</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">IOError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">link_node</span><span class="p">)</span>
-            <span class="c1"># logger = logging.getLogger(__name__ + '.' + '_load_link_element')</span>
-            <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span>
-                <span class="s2">"Removing link node after IOError loading linked XML file: </span><span class="si">{0}</span><span class="se">\n</span><span class="si">{1}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">fullpath</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)))</span>
+            <span class="n">_log_removed_link</span><span class="p">(</span><span class="n">SubContainerPath</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
             <span class="k">return</span> <span class="kc">None</span>
         <span class="k">except</span> <span class="n">ElementTree</span><span class="o">.</span><span class="n">ParseError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
             <span class="c1"># logger = logging.getLogger(__name__ + '.' + '_load_link_element')</span>
@@ -343,7 +375,7 @@
         <span class="n">loaded_elements</span> <span class="o">=</span> <span class="p">[]</span>
 
         <span class="c1"># Use a different threadpool so that if callars are already on a thread we don't create deadlocks where they are waiting for load tasks to be returned from the Queue</span>
-        <span class="k">with</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ThreadPoolExecutor</span><span class="p">()</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">nornir_pools</span><span class="o">.</span><span class="n">InstrumentedThreadPoolExecutor</span><span class="p">(</span><span class="s1">'metadata-links'</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
             <span class="c1"># pool = nornir_pools.GetThreadPool('ReplaceLinks')</span>
 
             <span class="n">tasks</span> <span class="o">=</span> <span class="p">[]</span>
@@ -365,10 +397,7 @@
                     <span class="p">(</span><span class="n">wrapped</span><span class="p">,</span> <span class="n">wrapped_loaded_element</span><span class="p">)</span> <span class="o">=</span> <span class="n">task</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
                 <span class="k">except</span> <span class="ne">IOError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">link_node</span><span class="p">)</span>
-                    <span class="c1"># logger = logging.getLogger(__name__ + '.' + '_load_link_element')</span>
-                    <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span>
-                        <span class="s2">"Removing link node after IOError loading linked XML file: </span><span class="si">{0}</span><span class="se">\n</span><span class="si">{1}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">task_fullpath</span><span class="p">,</span>
-                                                                                                   <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)))</span>
+                    <span class="n">_log_removed_link</span><span class="p">(</span><span class="n">task_fullpath</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
                     <span class="k">continue</span>
                 <span class="k">except</span> <span class="n">ElementTree</span><span class="o">.</span><span class="n">ParseError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                     <span class="c1"># logger = logging.getLogger(__name__ + '.' + '_load_link_element')</span>
@@ -445,6 +474,51 @@
 
         <span class="c1"># else:</span>
         <span class="c1"># self.attrib['Path'] = Path</span>
+
+<div class="viewcode-block" id="XContainerElementWrapper.remove">
+<a class="viewcode-back" href="../../../api/nornir_buildmanager.html#nornir_buildmanager.pipelinemanager.XContainerElementWrapper.remove">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">Child</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Remove *Child*; a removed link is remembered so a merge before saving does not bring it back."""</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">_link_key</span><span class="p">(</span><span class="n">Child</span><span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">Child</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_removed_link_keys</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_removed_link_keys</span> <span class="o">|</span> <span class="p">{</span><span class="n">key</span><span class="p">}</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_merge_links_saved_elsewhere</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">children</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ElementTree</span><span class="o">.</span><span class="n">Element</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Add the ``*_Link`` children another process saved to this container's VolumeData.xml since we read it.</span>
+
+<span class="sd">        Two runs on one volume (e.g. ImportIDoc lanes) each load a block, add their own sections and save the</span>
+<span class="sd">        whole file, so the later save dropped the other's new Section_Links (RC2-v2, 2026-12-03). When the file's</span>
+<span class="sd">        signature differs from the one this process last loaded or wrote, its link children that are neither in</span>
+<span class="sd">        memory nor removed by this process are added to this container. Only links are merged; other children</span>
+<span class="sd">        and attributes stay last-writer-wins. Returns True when a link was added.</span>
+<span class="sd">        """</span>
+        <span class="n">known</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_disk_signature</span>
+        <span class="k">if</span> <span class="n">known</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="n">signature</span><span class="p">,</span> <span class="n">disk_links</span> <span class="o">=</span> <span class="n">XContainerElementWrapper</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">read_links_if_changed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">FullPath</span><span class="p">,</span> <span class="n">known</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">disk_links</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="n">present</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="nb">map</span><span class="p">(</span><span class="n">_link_key</span><span class="p">,</span> <span class="n">children</span><span class="p">)</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">}</span>
+        <span class="n">added</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">for</span> <span class="n">link</span> <span class="ow">in</span> <span class="n">disk_links</span><span class="p">:</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">link</span><span class="o">.</span><span class="n">tag</span><span class="p">,</span> <span class="n">link</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Path'</span><span class="p">,</span> <span class="s1">''</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">present</span> <span class="ow">or</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_removed_link_keys</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="c1"># A raw stub, as links are held before they are loaded; Element.append skips the Parent bookkeeping.</span>
+            <span class="n">ElementTree</span><span class="o">.</span><span class="n">Element</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ElementTree</span><span class="o">.</span><span class="n">Element</span><span class="p">(</span><span class="n">link</span><span class="o">.</span><span class="n">tag</span><span class="p">,</span> <span class="n">attrib</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">link</span><span class="o">.</span><span class="n">attrib</span><span class="p">)))</span>
+            <span class="n">present</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+            <span class="n">added</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Keeping </span><span class="si">{</span><span class="n">link</span><span class="o">.</span><span class="n">tag</span><span class="si">}</span><span class="s2">[@Path='</span><span class="si">{</span><span class="n">key</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">'] that another process saved under </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">FullPath</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">added</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ChildrenChanged</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_disk_signature</span> <span class="o">=</span> <span class="n">signature</span>
+        <span class="k">return</span> <span class="n">added</span>
 
 <div class="viewcode-block" id="XContainerElementWrapper.RaiseOnDuplicateLink">
 <a class="viewcode-back" href="../../../api/nornir_buildmanager.html#nornir_buildmanager.pipelinemanager.XContainerElementWrapper.RaiseOnDuplicateLink">[docs]</a>
@@ -600,6 +674,9 @@
                         <span class="sa">f</span><span class="s1">'(no dirty flags on this container; nested linked containers may still have written)'</span><span class="p">)</span>
                     <span class="k">return</span>
 
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">SaveAsLinkedElement</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_merge_links_saved_elsewhere</span><span class="p">(</span><span class="n">children_snapshot</span><span class="p">):</span>
+                <span class="n">AnyChangesFound</span> <span class="o">=</span> <span class="kc">True</span>
+
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">ChildrenChanged</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">recurse</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
                 <span class="n">children_snapshot</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
@@ -679,7 +756,7 @@
                 <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'Writing </span><span class="si">{</span><span class="n">xmlfilename</span><span class="si">}</span><span class="s1"> under </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">FullPath</span><span class="si">}</span><span class="s1">'</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
                 <span class="n">prettyoutput</span><span class="o">.</span><span class="n">Log</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-                <span class="n">XContainerElementWrapper</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">save_container</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">FullPath</span><span class="p">,</span> <span class="n">SaveElement</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_disk_signature</span> <span class="o">=</span> <span class="n">XContainerElementWrapper</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">save_container</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">FullPath</span><span class="p">,</span> <span class="n">SaveElement</span><span class="p">)</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">ResetElementChangeFlags</span><span class="p">()</span>
             <span class="k">elif</span> <span class="ow">not</span> <span class="n">AnyChangesFound</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">SaveAsLinkedElement</span><span class="p">:</span>
                 <span class="c1"># Clean linked containers are a routine no-op; keep out of info/prettyoutput spam.</span>

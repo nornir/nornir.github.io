@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Configuration reference &mdash; Nornir 1.7.6 documentation</title>
+  <title>Configuration reference &mdash; Nornir 1.7.30 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=6cfcd222"></script>
+      <script src="../_static/documentation_options.js?v=82b3627e"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -455,50 +455,55 @@ certificate here.</p></td>
 <td></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">run</span> <span class="pre">--shm-size</span></code>. Multiprocessing pools fail with Docker’s 64 MB default.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DOCKER_NOFILE_SOFT</span></code> / <code class="docutils literal notranslate"><span class="pre">_HARD</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DOCKER_PROJECTS_ROOT</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;root&gt;/Projects</span></code></p></td>
+<td></td>
+<td><p>Host folder mounted at <code class="docutils literal notranslate"><span class="pre">/projects</span></code> in <code class="docutils literal notranslate"><span class="pre">nornir-build</span></code> (survives rebuilds; never pruned).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DOCKER_NOFILE_SOFT</span></code> / <code class="docutils literal notranslate"><span class="pre">_HARD</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">65536</span></code> / <code class="docutils literal notranslate"><span class="pre">65536</span></code></p></td>
 <td></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">--ulimit</span> <span class="pre">nofile</span></code>. Tile I/O on CIFS exhausts the default 1024.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DOCKER_GPU</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DOCKER_GPU</span></code></p></td>
 <td><p>auto</p></td>
 <td></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> forces <code class="docutils literal notranslate"><span class="pre">--gpus</span> <span class="pre">all</span></code>. Unset: <code class="docutils literal notranslate"><span class="pre">Test-NornirGpu.ps1</span></code> probes and sets it, which picks
 <code class="docutils literal notranslate"><span class="pre">nornir:cupy</span></code> (GPU) or <code class="docutils literal notranslate"><span class="pre">nornir:prod</span></code> (CPU).</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_ENABLE</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_ENABLE</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
 <td></td>
 <td><p>Publish build progress to the dashboard broker.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_HOST</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_HOST</span></code></p></td>
 <td><p>auto</p></td>
 <td></td>
 <td><p>Broker host seen from the container. Unset: join <code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_NETWORK</span></code> and use
 <code class="docutils literal notranslate"><span class="pre">mosquitto</span></code> when that network exists, else <code class="docutils literal notranslate"><span class="pre">host.docker.internal</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_PORT</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_PORT</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1883</span></code></p></td>
 <td></td>
 <td><p>Broker port.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_NETWORK</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_NETWORK</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">nornir-dashboard_default</span></code></p></td>
 <td></td>
 <td><p>Docker network the build container joins to reach Mosquitto by name.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DEBUGPY</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DEBUGPY</span></code></p></td>
 <td></td>
 <td></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> publishes <code class="docutils literal notranslate"><span class="pre">127.0.0.1:&lt;NORNIR_DEBUGPY_PORT&gt;</span></code> on the container for debugpy. It does not
 start a listener; debugpy is not in the images (<a class="reference internal" href="debugging.html"><span class="doc">Debugging</span></a>).</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DEBUGPY_PORT</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DEBUGPY_PORT</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">5678</span></code></p></td>
 <td></td>
 <td><p>Port for <code class="docutils literal notranslate"><span class="pre">NORNIR_DEBUGPY</span></code>; also passed into the container.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DOCKER_EXTRA_ARGS</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DOCKER_EXTRA_ARGS</span></code></p></td>
 <td></td>
 <td></td>
 <td><p>Extra <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">run</span></code> tokens, space separated.</p></td>

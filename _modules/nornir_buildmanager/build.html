@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager.build &mdash; Nornir 1.7.6 documentation</title>
+  <title>nornir_buildmanager.build &mdash; Nornir 1.7.30 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6cfcd222"></script>
+      <script src="../../_static/documentation_options.js?v=82b3627e"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -133,13 +133,17 @@
 <span class="c1"># imports nornir_buildmanager made the entire run GUI-backed, and a later plotting test</span>
 <span class="c1"># hung with no output. The same files passed individually because nothing had pulled the</span>
 <span class="c1"># GUI backend in.</span>
-<span class="k">if</span> <span class="n">is_headless</span><span class="p">():</span>
-    <span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s1">'Agg'</span><span class="p">)</span>
-<span class="k">elif</span> <span class="s1">'DEBUG'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">:</span>
+<span class="c1">#</span>
+<span class="c1"># nornir-build is a batch tool: it always uses Agg, whatever nornir_imageregistration picked on import. QtAgg on a</span>
+<span class="c1"># desktop crashed builds whenever a stage plotted from a worker thread (ImportIDoc's histogram, 2026-11-05).  Set</span>
+<span class="c1"># NORNIR_GUI_PLOTS=1 to get the old interactive backend for debugging.</span>
+<span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'NORNIR_GUI_PLOTS'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'1'</span><span class="p">,</span> <span class="s1">'true'</span><span class="p">,</span> <span class="s1">'yes'</span><span class="p">,</span> <span class="s1">'on'</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">is_headless</span><span class="p">():</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s1">'QtAgg'</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
         <span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s1">'Agg'</span><span class="p">)</span>  <span class="c1"># Fallback to non-interactive backend</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s1">'Agg'</span><span class="p">)</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
@@ -945,6 +949,19 @@
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_apply_temp_dir_override</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Point TEMP, TMP and TMPDIR at ``NORNIR_TEMP_DIR`` (created if needed) when it is set.</span>
+
+<span class="sd">    Called before a single pipeline or a ``--then`` chain starts, so both write temp files to the same place.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="s1">'NORNIR_TEMP_DIR'</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">:</span>
+        <span class="n">temp_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'NORNIR_TEMP_DIR'</span><span class="p">]</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">temp_dir</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'TEMP'</span><span class="p">]</span> <span class="o">=</span> <span class="n">temp_dir</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'TMP'</span><span class="p">]</span> <span class="o">=</span> <span class="n">temp_dir</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'TMPDIR'</span><span class="p">]</span> <span class="o">=</span> <span class="n">temp_dir</span>
+
+
 <div class="viewcode-block" id="Execute">
 <a class="viewcode-back" href="../../api/nornir_buildmanager.html#nornir_buildmanager.build.Execute">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">Execute</span><span class="p">(</span><span class="n">buildArgs</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
@@ -959,20 +976,14 @@
     <span class="k">if</span> <span class="n">buildArgs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">buildArgs</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
 
+    <span class="n">_apply_temp_dir_override</span><span class="p">()</span>
+
     <span class="k">if</span> <span class="s1">'--then'</span> <span class="ow">in</span> <span class="n">buildArgs</span><span class="p">:</span>
         <span class="n">ExecuteChain</span><span class="p">(</span><span class="n">buildArgs</span><span class="p">)</span>
         <span class="k">return</span>
 
     <span class="c1"># Reorder arguments to support both command-first and volumepath-first patterns</span>
     <span class="n">buildArgs</span> <span class="o">=</span> <span class="n">_ReorderArgs</span><span class="p">(</span><span class="n">buildArgs</span><span class="p">)</span>
-
-    <span class="c1"># Change the temp directory if nornir specifies an alternate in the environment variables</span>
-    <span class="k">if</span> <span class="s1">'NORNIR_TEMP_DIR'</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">:</span>
-        <span class="n">temp_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'NORNIR_TEMP_DIR'</span><span class="p">]</span>
-        <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">temp_dir</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'TEMP'</span><span class="p">]</span> <span class="o">=</span> <span class="n">temp_dir</span>
-        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'TMP'</span><span class="p">]</span> <span class="o">=</span> <span class="n">temp_dir</span>
-        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'TMPDIR'</span><span class="p">]</span> <span class="o">=</span> <span class="n">temp_dir</span>
 
     <span class="n">InitLogging</span><span class="p">(</span><span class="n">buildArgs</span><span class="p">)</span>
 

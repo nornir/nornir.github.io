@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_shared.misc &mdash; Nornir 1.7.6 documentation</title>
+  <title>nornir_shared.misc &mdash; Nornir 1.7.30 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6cfcd222"></script>
+      <script src="../../_static/documentation_options.js?v=82b3627e"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -130,6 +130,9 @@
 
 <span class="n">MQTT_LOG_HANDLER_NAME</span> <span class="o">=</span> <span class="s1">'nornir_mqtt_log_handler'</span>
 
+<span class="c1"># Line layout of every handler this module configures (files, console, MQTT).</span>
+<span class="n">LOG_FORMAT</span> <span class="o">=</span> <span class="s1">'</span><span class="si">%(levelname)s</span><span class="s1"> - </span><span class="si">%(name)s</span><span class="s1"> - </span><span class="si">%(message)s</span><span class="s1">'</span>
+
 
 <span class="k">class</span><span class="w"> </span><span class="nc">MQTTLogHandler</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">Handler</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Forward warning/error/debug logging records to run-scoped MQTT topics.</span>
@@ -178,7 +181,7 @@
                 <span class="k">return</span> <span class="n">handler</span>  <span class="c1"># type: ignore[return-value]</span>
 
     <span class="n">mqtt_handler</span> <span class="o">=</span> <span class="n">MQTTLogHandler</span><span class="p">()</span>
-    <span class="n">mqtt_handler</span><span class="o">.</span><span class="n">setFormatter</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">Formatter</span><span class="p">(</span><span class="s1">'</span><span class="si">%(levelname)s</span><span class="s1"> - </span><span class="si">%(name)s</span><span class="s1"> - </span><span class="si">%(message)s</span><span class="s1">'</span><span class="p">))</span>
+    <span class="n">mqtt_handler</span><span class="o">.</span><span class="n">setFormatter</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">Formatter</span><span class="p">(</span><span class="n">LOG_FORMAT</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">handlers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">handlers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mqtt_handler</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">mqtt_handler</span>
@@ -284,7 +287,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_build_standard_handlers</span><span class="p">(</span><span class="n">level</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">logging</span><span class="o">.</span><span class="n">Handler</span><span class="p">]:</span>
-    <span class="n">formatter</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">Formatter</span><span class="p">(</span><span class="s1">'</span><span class="si">%(levelname)s</span><span class="s1"> - </span><span class="si">%(name)s</span><span class="s1"> - </span><span class="si">%(message)s</span><span class="s1">'</span><span class="p">)</span>
+    <span class="n">formatter</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">Formatter</span><span class="p">(</span><span class="n">LOG_FORMAT</span><span class="p">)</span>
     <span class="n">handlers</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">logging</span><span class="o">.</span><span class="n">Handler</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 
     <span class="n">session_paths</span> <span class="o">=</span> <span class="n">GetUnifiedSessionPaths</span><span class="p">()</span>
@@ -402,6 +405,12 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">RunWithProfiler</span><span class="p">(</span><span class="n">functionStr</span><span class="p">,</span> <span class="n">outputpath</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Run *functionStr* under ``cProfile`` and print the slowest calls.</span>
+
+<span class="sd">    The profile is written to ``BuildProfile.pr`` in *outputpath* (default</span>
+<span class="sd">    ``C:\\Temp``), which is created if missing. Exits the process with status 2</span>
+<span class="sd">    when the profile file cannot be written.</span>
+<span class="sd">    """</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">cProfile</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">pstats</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
@@ -423,7 +432,7 @@
     <span class="k">finally</span><span class="p">:</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">ProfilePath</span><span class="p">):</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"No profile file found"</span> <span class="o">+</span> <span class="n">ProfilePath</span><span class="p">)</span>
-            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">()</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 
         <span class="n">pr</span> <span class="o">=</span> <span class="n">pstats</span><span class="o">.</span><span class="n">Stats</span><span class="p">(</span><span class="n">ProfilePath</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">pr</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -491,7 +500,7 @@
         <span class="n">atexit</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">shutdown</span><span class="p">)</span>
         <span class="k">return</span>
 
-    <span class="n">formatter</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">Formatter</span><span class="p">(</span><span class="s1">'</span><span class="si">%(levelname)s</span><span class="s1"> - </span><span class="si">%(name)s</span><span class="s1"> - </span><span class="si">%(message)s</span><span class="s1">'</span><span class="p">)</span>
+    <span class="n">formatter</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">Formatter</span><span class="p">(</span><span class="n">LOG_FORMAT</span><span class="p">)</span>
 
     <span class="n">unified_session_paths</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">OutputPath</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -559,7 +568,7 @@
             <span class="k">if</span> <span class="n">errlogFileName</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">errlogFileName</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">LogPath</span><span class="p">,</span> <span class="sa">f</span><span class="s1">'log-</span><span class="si">{</span><span class="n">session_id</span><span class="si">}</span><span class="s1">-Errors.txt'</span><span class="p">)</span>
 
-            <span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="n">logFileName</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">Level</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s1">'</span><span class="si">%(levelname)s</span><span class="s1"> - </span><span class="si">%(name)s</span><span class="s1"> - </span><span class="si">%(message)s</span><span class="s1">'</span><span class="p">)</span>
+            <span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="n">logFileName</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">Level</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="n">LOG_FORMAT</span><span class="p">)</span>
 
             <span class="n">eh</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">FileHandler</span><span class="p">(</span><span class="n">errlogFileName</span><span class="p">)</span>
             <span class="n">eh</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">ERROR</span><span class="p">)</span>
@@ -567,7 +576,7 @@
             <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">()</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">addHandler</span><span class="p">(</span><span class="n">eh</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">Level</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s1">'</span><span class="si">%(levelname)s</span><span class="s1"> - </span><span class="si">%(name)s</span><span class="s1"> - </span><span class="si">%(message)s</span><span class="s1">'</span><span class="p">)</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">Level</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="n">LOG_FORMAT</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="s1">'ECLIPSE'</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">:</span>
         <span class="n">ch</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">StreamHandler</span><span class="p">()</span>

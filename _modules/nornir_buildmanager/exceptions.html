@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager.exceptions &mdash; Nornir 1.7.6 documentation</title>
+  <title>nornir_buildmanager.exceptions &mdash; Nornir 1.7.30 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6cfcd222"></script>
+      <script src="../../_static/documentation_options.js?v=82b3627e"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -144,6 +144,14 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">(</span><span class="n">NornirRethrownException</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
 
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MissingMaskError</span><span class="p">(</span><span class="n">NornirUserException</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A slice-to-slice registration needs the Assemble mask of a section and it is missing.</span>
+
+<span class="sd">    Every .stos registration runs with the masks Assemble writes (James, 2026-11-20), so a</span>
+<span class="sd">    missing or unbuildable mask stops the stage instead of letting the pair run unmasked.</span>
+<span class="sd">    """</span>
 </pre></div>
 
            </div>

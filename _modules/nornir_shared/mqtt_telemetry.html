@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_shared.mqtt_telemetry &mdash; Nornir 1.7.6 documentation</title>
+  <title>nornir_shared.mqtt_telemetry &mdash; Nornir 1.7.30 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6cfcd222"></script>
+      <script src="../../_static/documentation_options.js?v=82b3627e"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -115,6 +115,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_shared</span><span class="w"> </span><span class="kn">import</span> <span class="n">prettyoutput</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_shared.mqtt_config</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">MAX_RUN_NOTES_BYTES</span><span class="p">,</span>
     <span class="n">NORNIR_LOG_SESSION_ENV</span><span class="p">,</span>
     <span class="n">get_or_create_run_id</span><span class="p">,</span>
 <span class="p">)</span>
@@ -171,6 +172,16 @@
     <span class="n">volumepath</span> <span class="o">=</span> <span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"volumepath"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
     <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pipeline</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">volumepath</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">or</span> <span class="n">status</span> <span class="ow">or</span> <span class="s2">"meta"</span>
     <span class="n">prettyoutput</span><span class="o">.</span><span class="n">_publish_mqtt_message</span><span class="p">(</span><span class="s2">"meta"</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">metadata</span><span class="p">,</span> <span class="n">retain</span><span class="o">=</span><span class="n">retain</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">publish_run_notes</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Publish this run's notes (retained plain text) to ``nornir/run/&lt;RID&gt;/notes``.</span>
+
+<span class="sd">    Notes hold only what the run's other data does not already say; do not repeat the pipeline, volume path, host,</span>
+<span class="sd">    times or status. Text beyond ``MAX_RUN_NOTES_BYTES`` bytes of UTF-8 is cut. An empty text clears the notes.</span>
+<span class="sd">    """</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)[:</span><span class="n">MAX_RUN_NOTES_BYTES</span><span class="p">]</span>
+    <span class="n">prettyoutput</span><span class="o">.</span><span class="n">_publish_mqtt_text</span><span class="p">(</span><span class="s2">"notes"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">),</span> <span class="n">retain</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="publish_run_event">

@@ -10,7 +10,7 @@
                   help="E-Mail addresses for reports. Use with pipelines that emit notifications." nargs="*"/>
     </Arguments>
 
-    <Pipeline Name="ImportIDoc" Help="Import SerialEM IDOC into a volume." Description="Imports SerialEM IDOC metadata and tile images into VolumeData.xml sections/channels. Use this as the normal first step for IDOC datasets before prune/mosaic alignment." Epilog="Example: nornir-build ImportIDoc /data/volume /data/idoc -Sections 1-10 -CameraBpp 14">
+    <Pipeline Name="ImportIDoc" Help="Import SerialEM IDOC into a volume." Description="Imports SerialEM IDOC metadata and tile images into VolumeData.xml sections/channels. Use this as the normal first step for IDOC datasets before prune/mosaic alignment." Epilog="Example: nornir-build ImportIDoc /data/volume /data/idoc -Sections 1-10  (legacy contrast-stretched tiles: add -NoCrush -CameraBpp 14)">
         <Arguments>
             <Argument flag="ImportDir"
                       help="Directory to import from.  The .idoc files in subdirectories should be named with the desired section number after import. i.e. 0005.idoc to import the file as section #5."/>
@@ -26,10 +26,10 @@
                       help="Section numbers to process.  If omitted all sections are processed.  Values are separated with commas and ranges are indicated by hyphens. Ex: '1,3,5-7' == [1,3,5,6,7]"
                       required="False"/>
             <Argument flag="-CameraBpp" dest="CameraBpp" type="int"
-                      help="The actual bits-per-pixel of the camera.  Limits the range of image histograms being expanded beyond reason due to errors in input image data or meta-data."
+                      help="Legacy (-NoCrush) imports only: the actual bits-per-pixel of the camera.  Limits the range of image histograms being expanded beyond reason due to errors in input image data or meta-data.  Not allowed when crushing (the default): giving it without -NoCrush is an error."
                       required="False"/>
             <Argument flag="-NoCrush" action="store_true" dest="NoCrush" required="False"
-                      help="Store contrast-stretched 8-bit tiles instead of noise-crushed codes.  By default tiles deeper than 8 bits are quantized to a section-wide step of CrushK noise sigmas (about 86% smaller than raw 16-bit).  An existing uncrushed Raw8 filter is never replaced either way."/>
+                      help="Store contrast-stretched 8-bit tiles instead of noise-crushed codes.  By default tiles deeper than 8 bits are quantized to a section-wide step of CrushK noise sigmas (about 86% smaller than raw 16-bit).  Crushed tiles go to a Quantized filter and legacy tiles to Raw8, so a volume can hold both; AdjustContrast builds Leveled from either."/>
             <Argument flag="-CrushK" dest="CrushK" type="float" default="2.5" required="False"
                       help="Crush step in noise sigmas (default 2.5, about 35-40 levels on TEM).  Larger values give smaller files and coarser intensity steps."/>
         </Arguments>
@@ -37,6 +37,17 @@
         <PythonCall Module="nornir_buildmanager.importers.idoc"
                     Function="Import" ImportPath="#ImportDir" extension="#extension" Min="#MinValue" Max="#MaxValue"
                     CameraBpp="#CameraBpp" Sections="#Sections" NoCrush="#NoCrush" CrushK="#CrushK"/>
+        <!-- Per-tile brightness gains (beam drift, white stripe) on Stage, for crushed filters only; skipped when
+             the filter's gains are already current. Level 1: the only level an import writes. -->
+        <Iterate VariableName="section_node" XPath="Block/Section">
+            <RequireSetMembership Attribute="Number" List="#Sections"/>
+            <Iterate VariableName="ChannelNode" XPath="Channel">
+                <Select VariableName="TransformNode" XPath="Transform[@Name='Stage']"/>
+                <Iterate VariableName="FilterNode" XPath="Filter">
+                    <PythonCall Function="tilegains.TileGains" Downsample="1" CrushedOnly="True" SkipIfCurrent="True"/>
+                </Iterate>
+            </Iterate>
+        </Iterate>
     </Pipeline>
 
     <Pipeline Name="ImportPMG" Help="Import PMG file into a volume" Description="Imports PMG files named with section/channel metadata into a volume. Use -Scale to provide nanometers-per-pixel for downstream geometry and reporting." Epilog="Example: nornir-build ImportPMG /data/volume /data/pmg -Scale 4.0">
@@ -67,17 +78,32 @@
                       help="Max intensity cutoff.  A value from 0.0 to 1.0" required="False"
                       default=".9999"/>
             <Argument flag="-CameraBpp" dest="CameraBpp" type="int"
-                      help="The actual bits-per-pixel of the camera.  Limits the range of image histograms being expanded beyond reason due to errors in input image data or meta-data."
+                      help="Legacy (-NoCrush) imports only: the actual bits-per-pixel of the camera.  Limits the range of image histograms being expanded beyond reason due to errors in input image data or meta-data.  Not allowed when crushing (the default): giving it without -NoCrush is an error."
                       required="False"/>
             <Argument flag="-NoCrush" action="store_true" dest="NoCrush" required="False"
-                      help="Store the legacy contrast-stretched Raw16 tiles instead of noise-crushed codes in Raw8.  An existing uncrushed Raw16 import is never replaced either way."/>
+                      help="Store the legacy contrast-stretched Raw16 tiles instead of noise-crushed codes in the Quantized filter.  Legacy tiles stay in Raw16, so a volume can hold both."/>
             <Argument flag="-CrushK" dest="CrushK" type="float" default="2.5" required="False"
                       help="Crush step in noise sigmas (default 2.5).  Larger values give smaller files and coarser intensity steps."/>
+            <Argument flag="-CropTo" dest="CropTo" type="int" default="0" required="False"
+                      help="Crop every frame symmetrically to this many pixels square, for MRC frames with an artefact border.  The border is worked out per MRC, so a volume that mixes frame sizes needs one setting (RC1: -CropTo 4080 crops the 4096 frames and leaves the 4080 frames alone).  A frame already this size is not cropped."/>
         </Arguments>
 
         <PythonCall Module="nornir_buildmanager.importers.mrc"
                     Function="Import" ImportPath="#ImportDir" extension="#extension"
-                    Min="#MinValue" Max="#MaxValue" CameraBpp="#CameraBpp" NoCrush="#NoCrush" CrushK="#CrushK"/>
+                    Min="#MinValue" Max="#MaxValue" CameraBpp="#CameraBpp" NoCrush="#NoCrush" CrushK="#CrushK" CropTo="#CropTo"/>
+        <!-- Per-tile brightness gains (beam drift, white stripe) on Stage, for crushed filters only; skipped when
+             the filter's gains are already current. Level 1: the only level an import writes. Only the sections
+             whose MRC is in ImportDir (the walk covers the whole volume), and never a filter whose gains were
+             stamped from another transform. -->
+        <Iterate VariableName="section_node" XPath="Block/Section">
+            <Iterate VariableName="ChannelNode" XPath="Channel">
+                <Select VariableName="TransformNode" XPath="Transform[@Name='Stage']"/>
+                <Iterate VariableName="FilterNode" XPath="Filter">
+                    <PythonCall Function="tilegains.TileGains" Downsample="1" CrushedOnly="True" SkipIfCurrent="True"
+                                ImportDir="#ImportDir" ImportExtension="#extension" KeepOtherSource="True"/>
+                </Iterate>
+            </Iterate>
+        </Iterate>
     </Pipeline>
 
     <Pipeline Name="ImportImages"
@@ -385,7 +411,7 @@
         RegEx="#FiltersRegEx"/> <PythonCall Function="diagnostics.PrintImageSetsOlderThanTilePyramids" 
         node="#FilterNode"/> </Iterate> </Iterate> </Iterate> </Pipeline> -->
 
-    <Pipeline Name="RenameFilter" Help="Renames a filter" Description="Renames a filter across channels/sections and updates linked filter paths.">
+    <Pipeline Name="RenameFilter" Help="Renames a filter" Description="Renames a filter across channels/sections, updates linked filter paths, and points stos transforms that name the old filter at the new one.">
         <Arguments>
             <Argument flag="-InputFilter" dest="InputFilter" help="Existing filter name to rename (exact name match, not regex)"
                       required="True"/>
@@ -404,6 +430,26 @@
                  XPath="Block/Section/Channel/Filter[@Name='#NewName']">
             <PythonCall Function="general.MovePath" Node="#FilterNode"
                         NewPath="#NewName"/>
+            <!-- Assembled images are named <section>_<channel>_<filter>; rename those still named after the old filter. -->
+            <PythonCall Function="block.RenameFilterImages" FilterNode="#FilterNode"
+                        OldName="#InputFilter"/>
+        </Iterate>
+
+        <!-- Stos transforms record their filters by name.  Point them at the new name where a section has it and no
+             longer has the old one (also after a re-import into the new name).  Not validated: a transform naming a
+             missing filter would otherwise be cleaned before it can be renamed. -->
+        <Iterate VariableName="BlockNode" XPath="Block" Validate="False">
+            <Iterate VariableName="StosGroupNode" XPath="StosGroup" Validate="False">
+                <Iterate VariableName="StosTransformNode" XPath="SectionMappings/Transform" Validate="False">
+                    <PythonCall Function="block.RenameStosTransformFilter"
+                                stos_transform_node="#StosTransformNode" OldName="#InputFilter"
+                                NewName="#NewName"/>
+                </Iterate>
+                <!-- Every .stos in the group folder (root, Manual/, Automatic/, ...), including lines that name
+                     image levels that were never assembled. -->
+                <PythonCall Function="block.RenameStosImageReferences" StosGroupNode="#StosGroupNode"
+                            OldName="#InputFilter" NewName="#NewName"/>
+            </Iterate>
         </Iterate>
     </Pipeline>
 
@@ -524,6 +570,44 @@
                 <Select VariableName="PyramidNode" Root="ChannelNode"
                         XPath="Filter[@Name='#OutputFilter']/TilePyramid"/>
                 <PythonCall Function="tile.BuildTilePyramids"/>
+            </Iterate>
+        </Iterate>
+    </Pipeline>
+
+    <Pipeline Name="AdjustAssembledContrast"
+              Help="Creates a filter of 8-bit images from the assembled images of a crushed filter, mapped linearly over the filter's display range (CrushDisplayMin/Max, set at import).  The output has assembled images only, no tiles."
+              Epilog="Example: nornir-build /data/volume AdjustAssembledContrast -InputFilter Quantized -OutputFilter Leveled -Downsample 8,16,32 -Channels TEM">
+        <Arguments>
+            <Argument flag="-Sections" dest="Sections" type="IntegerList"
+                      help="Section numbers to process.  If omitted all sections are processed.  Values are separated with commas and ranges are indicated by hyphens. Ex: '1,3,5-7' == [1,3,5,6,7]"
+                      required="False"/>
+            <Argument flag="-Channels" default="*" dest="ChannelsRegEx"
+                      type="str"
+                      help="Regular expression describing channels to include, * processes all channels"
+                      required="False"/>
+            <Argument flag="-InputFilter" dest="InputFilter" default="Quantized"
+                      help="Crushed filter whose assembled images are read" required="False"/>
+            <Argument flag="-OutputFilter" dest="OutputFilter" default="Leveled"
+                      help="Filter the 8-bit images are written to" required="False"/>
+            <Argument flag="-Downsample" dest="Levels" type="IntegerList"
+                      help="Comma separated list of assembled downsample levels to level, as passed to Assemble.  If omitted every assembled level is leveled."
+                      required="False"/>
+        </Arguments>
+
+        <Iterate VariableName="section_node" XPath="Block/Section">
+            <RequireSetMembership Attribute="Number" List="#Sections"/>
+
+            <Iterate VariableName="ChannelNode" XPath="Channel">
+                <RequireMatch Attribute="Name" RegEx="#ChannelsRegEx"/>
+
+                <Select VariableName="FilterNode" XPath="Filter[@Name='#InputFilter']"/>
+                <PythonCall Function="tile.PrepareAssembledContrastFilter" InputFilter="#FilterNode"
+                            OutputFilterName="#OutputFilter"/>
+                <Iterate VariableName="LevelNode" Root="FilterNode" XPath="ImageSet/Level">
+                    <RequireSetMembership Attribute="Downsample" List="#Levels"/>
+                    <PythonCall Function="tile.AutolevelAssembledImage" level_node="#LevelNode"
+                                OutputFilterName="#OutputFilter"/>
+                </Iterate>
             </Iterate>
         </Iterate>
     </Pipeline>
@@ -1174,6 +1258,135 @@
         </Iterate>
     </Pipeline>
 
+    <Pipeline Name="BuildTilePyramids"
+              Help="Build missing tile pyramid levels by shrinking the next more detailed level on disk. Restores the standalone step removed in f91b711; Assemble also builds a level that has no tiles."
+              Epilog="Example: nornir-build /data/volume BuildTilePyramids -Channels TEM -Filters Raw8 -Downsample 16,32 -Sections 65-67">
+        <Arguments>
+            <Argument flag="-Sections" dest="Sections" type="IntegerList"
+                      help="Section numbers to process.  If omitted all sections are processed.  Values are separated with commas and ranges are indicated by hyphens. Ex: '1,3,5-7' == [1,3,5,6,7]"
+                      required="False"/>
+            <Argument flag="-Channels" dest="ChannelRegEx" default="*"
+                      help="Regular expression describing channels to process"
+                      required="False"/>
+            <Argument flag="-Filters" dest="FilterRegEx" default="*"
+                      help="Regular expression describing filters to process"
+                      required="False"/>
+            <Argument flag="-Downsample" dest="Levels" default="1,2,4,8,16,32,64,128,256" required="False"
+                      help="Comma separated tile pyramid levels to build, e.g. 2,4,8,16,32. Defaults to the standard pyramid AdjustContrast builds. Existing levels with tiles are kept."/>
+        </Arguments>
+        <Iterate VariableName="section_node" XPath="Block/Section">
+            <RequireSetMembership Attribute="Number" List="#Sections"/>
+            <Iterate VariableName="ChannelNode" XPath="Channel">
+                <RequireMatch Attribute="Name" RegEx="#ChannelRegEx"/>
+                <Iterate VariableName="filter_node" XPath="Filter">
+                    <RequireMatch Attribute="Name" RegEx="#FilterRegEx"/>
+                    <Select VariableName="PyramidNode" Root="filter_node" XPath="TilePyramid"/>
+                    <PythonCall Function="tile.BuildTilePyramids" Levels="#Levels"/>
+                </Iterate>
+            </Iterate>
+        </Iterate>
+    </Pipeline>
+
+    <Pipeline Name="StampCrushMetadata"
+              Help="Add the nornir_crush PNG metadata to crushed filters' tile-pyramid tiles that lack it, without changing pixels. Repairs levels built before pyramid levels carried it."
+              Epilog="Example: nornir-build /data/volume StampCrushMetadata -Channels TEM -Filters Quantized -Sections 65-67">
+        <Arguments>
+            <Argument flag="-Sections" dest="Sections" type="IntegerList"
+                      help="Section numbers to process.  If omitted all sections are processed.  Values are separated with commas and ranges are indicated by hyphens. Ex: '1,3,5-7' == [1,3,5,6,7]"
+                      required="False"/>
+            <Argument flag="-Channels" dest="ChannelRegEx" default="*"
+                      help="Regular expression describing channels to process"
+                      required="False"/>
+            <Argument flag="-Filters" dest="FilterRegEx" default="*"
+                      help="Regular expression describing filters to process; filters without crush parameters are skipped"
+                      required="False"/>
+        </Arguments>
+        <Iterate VariableName="section_node" XPath="Block/Section">
+            <RequireSetMembership Attribute="Number" List="#Sections"/>
+            <Iterate VariableName="ChannelNode" XPath="Channel">
+                <RequireMatch Attribute="Name" RegEx="#ChannelRegEx"/>
+                <Iterate VariableName="filter_node" XPath="Filter">
+                    <RequireMatch Attribute="Name" RegEx="#FilterRegEx"/>
+                    <PythonCall Function="tile.StampCrushMetadata"/>
+                </Iterate>
+            </Iterate>
+        </Iterate>
+    </Pipeline>
+
+    <Pipeline Name="TileGains"
+              Help="Per-tile brightness gains from the overlaps of a mosaic (beam drift, the white stripe of a resumed capture pass)."
+              Description="Solves one gain per tile from the brightness ratios of overlapping tile strips (robust least squares with edge-shading constants and a weak capture-order prior). Each crushed tile carries its gain in its own nornir_crush chunk (gain, effective_step and effective_offset, next to the crush step) at every pyramid level, written without changing pixels; the filter records TileGainsSource / TileGainsChecksum. Legacy filters' tiles have no chunk: their gains are only logged. Run on Stage after import, or on a translated or grid mosaic after alignment."
+              Epilog="Example: nornir-build /data/volume TileGains -Channels TEM -Filters Quantized -InputTransform Stage -Downsample 4 -Sections 1140">
+        <Arguments>
+            <Argument flag="-Sections" dest="Sections" type="IntegerList"
+                      help="Section numbers to process.  If omitted all sections are processed.  Values are separated with commas and ranges are indicated by hyphens. Ex: '1,3,5-7' == [1,3,5,6,7]"
+                      required="False"/>
+            <Argument flag="-Channels" dest="ChannelRegEx" default="*"
+                      help="Regular expression describing channels to process"
+                      required="False"/>
+            <Argument flag="-Filters" dest="FilterRegEx" default="Quantized"
+                      help="Regular expression describing filters to compute gains for"
+                      required="False"/>
+            <Argument flag="-InputTransform" dest="InputTransform" default="Stage"
+                      help="Mosaic transform whose tile placements define the overlaps (Stage, Translated_*, Grid_*)"
+                      required="False"/>
+            <Argument flag="-Downsample" dest="Downsample" type="int" default="4"
+                      help="Pyramid level the tiles are read at"
+                      required="False"/>
+        </Arguments>
+        <Iterate VariableName="section_node" XPath="Block/Section">
+            <RequireSetMembership Attribute="Number" List="#Sections"/>
+            <Iterate VariableName="ChannelNode" XPath="Channel">
+                <RequireMatch Attribute="Name" RegEx="#ChannelRegEx"/>
+                <Select VariableName="TransformNode" XPath="Transform[@Name='#InputTransform']"/>
+                <Iterate VariableName="FilterNode" XPath="Filter">
+                    <RequireMatch Attribute="Name" RegEx="#FilterRegEx"/>
+                    <PythonCall Function="tilegains.TileGains" Downsample="#Downsample"/>
+                </Iterate>
+            </Iterate>
+        </Iterate>
+    </Pipeline>
+
+    <Pipeline Name="ComputeCodeHistograms"
+              Help="Record the code histogram and display range of crushed filters that were imported without them."
+              Description="Sums the code histogram of every level-1 tile of a crushed filter and stores it as a CodeHistogram child with CrushDisplayMin/Max at the cumulative -Min/-Max fractions, as the importers do. CreateVikingXML then exports it for Viking's contrast page. Filters that already have a histogram are skipped unless -Force. Legacy filters are skipped."
+              Epilog="Example: nornir-build /data/volume ComputeCodeHistograms -Channels TEM -Filters Quantized -Sections 1-343">
+        <Arguments>
+            <Argument flag="-Sections" dest="Sections" type="IntegerList"
+                      help="Section numbers to process.  If omitted all sections are processed.  Values are separated with commas and ranges are indicated by hyphens. Ex: '1,3,5-7' == [1,3,5,6,7]"
+                      required="False"/>
+            <Argument flag="-Channels" dest="ChannelRegEx" default="*"
+                      help="Regular expression describing channels to process"
+                      required="False"/>
+            <Argument flag="-Filters" dest="FilterRegEx" default="Quantized"
+                      help="Regular expression describing filters to process"
+                      required="False"/>
+            <Argument flag="-Min" dest="Min" type="float" default="0.0001"
+                      help="Cumulative fraction of the low display cutoff (the import's -Min)"
+                      required="False"/>
+            <Argument flag="-Max" dest="Max" type="float" default="0.9999"
+                      help="Cumulative fraction of the high display cutoff (the import's -Max)"
+                      required="False"/>
+            <Argument flag="-SampleEvery" dest="SampleEvery" type="int" default="1"
+                      help="Read every Nth level-1 tile (1 reads all, matching the importer exactly)"
+                      required="False"/>
+            <Argument flag="-Force" dest="Force" action="store_true"
+                      help="Recompute filters that already have a histogram"
+                      required="False"/>
+        </Arguments>
+        <Iterate VariableName="section_node" XPath="Block/Section">
+            <RequireSetMembership Attribute="Number" List="#Sections"/>
+            <Iterate VariableName="ChannelNode" XPath="Channel">
+                <RequireMatch Attribute="Name" RegEx="#ChannelRegEx"/>
+                <Iterate VariableName="FilterNode" XPath="Filter">
+                    <RequireMatch Attribute="Name" RegEx="#FilterRegEx"/>
+                    <PythonCall Function="codehistogram.ComputeCodeHistogram"
+                                Min="#Min" Max="#Max" SampleEvery="#SampleEvery" Force="#Force"/>
+                </Iterate>
+            </Iterate>
+        </Iterate>
+    </Pipeline>
+
     <Pipeline Name="AssembleTiles"
               Help="Build small full-resolution tiles, usually 256x256, that allow regions of the mosaic to be rapidly loaded">
         <Arguments>
@@ -1190,7 +1403,7 @@
                       help="Transform defining images into mosaic" required="False"/>
             <Argument flag="-HighestDownsample" dest="HighestDownsample"
                       type="int"
-                      help="Highest level downsample to generate.  Defaults to the level required to show entire section on one tile."
+                      help="Highest level downsample to generate.  Defaults to the coarsest level: the whole section in one tile, or one row of tiles when the section is at least twice as long as wide."
                       required="False"/>
             <Argument flag="-Shape" dest="shape" default="512,512" type="IntegerPair"
                       help="The size the tiles passed as a comma-delimited pair of integers.  For example 256,512.  If a single number is passed it is used for both dimensions"
@@ -1241,7 +1454,7 @@
                       required="False"/>
             <Argument flag="-HighestDownsample" dest="HighestDownsample"
                       type="int"
-                      help="Highest level downsample to generate.  Defaults to the level required to show entire section on one tile."
+                      help="Highest level downsample to generate.  Defaults to the coarsest level: the whole section in one tile, or one row of tiles when the section is at least twice as long as wide."
                       required="False"/>
             <Argument flag="-Shape" dest="shape" default="512,512" type="IntegerPair"
                       help="The size the tiles passed as a comma-delimited pair of integers.  For example 256,512.  If a single number is passed it is used for both dimensions"
@@ -1314,7 +1527,7 @@
             <Argument flag="-Output" dest="OutputPath" type="str"
                       default="StosReport.html" help="Name of report html file" required="False"/>
         </Arguments>
-        <Select VariableName="ReportingElement" XPath="Block/StosGroup[@Name='#StosGroup']"/>
+        <Select Required="True" VariableName="ReportingElement" XPath="Block/StosGroup[@Name='#StosGroup']"/>
         <PythonCall Function="reporting.GenerateTableReport"
                     OutputFile="#OutputPath" RowXPath="SectionMappings"
                     RowLabelAttrib="MappedSectionNumber" MaxImageWidth="512"
@@ -1346,7 +1559,6 @@
                     <Entry Name="Downsample" Value="#StosBruteDownsample"/>
                     <Entry Name="refine"/>
                     <Entry Name="regularize"/>
-                    <Entry Name="UseMasks" Value="#UseMasks"/>
                 </Parameters>
             </PythonCall>
         </Iterate>
@@ -1781,7 +1993,7 @@
                       type="str" help="Regular expression describing filters to be aligned"
                       required="False"/>
             <Argument flag="-UseMasks" action="store_true" dest="UseMasks"
-                      help="Use masks for images if they are available.  Masked areas are replaced with random noise for alignment purposes."
+                      help="Ignored: every .stos registration uses the Assemble masks. Kept so existing command lines still parse."
                       required="False"/>
             <Argument flag="-Downsample" default="1" dest="StosBruteDownsample"
                       type="int"
@@ -1796,6 +2008,12 @@
             <Argument flag="-Method" dest="Method" help="Method to use for intitial registration"
                       type="nornir_imageregistration.settings.SliceToSliceMethod"
                       required="False" default="LogPolar"/>
+            <Argument flag="-GpuWorkers" dest="StosBruteGpuWorkers" type="int" default="0"
+                      help="Section pairs to register at once on the GPU.  0 (default) is automatic: one worker per CPU core, capped by how many fit in the GPU's free memory (about 4.5 GB each for masked scoring).  1 registers one pair at a time in this process on the active backend.  N greater than 1 runs N worker processes that each use CuPy on the shared GPU, so each pair's CPU-side work gets its own core.  Workers need -computational_library cupy; on NumPy every setting registers one pair at a time."
+                      required="False"/>
+            <Argument flag="-PixelSpacingOverrides" dest="PixelSpacingOverrides" type="str" default=""
+                      help="Optional file correcting section pixel sizes for the brute's scale estimate only; the volume metadata is unchanged.  One entry per line: a section or range, then units per pixel (e.g. '259 6.528') or a factor on the metadata pixel size (e.g. '2-150 x1.038').  # starts a comment; the last matching line wins.  Existing StosBrute files are kept, so delete the pairs to recompute."
+                      required="False"/>
         </Arguments>
 
         <Select VariableName="block_node" XPath="Block"/>
@@ -1808,22 +2026,48 @@
             </Parameters>
         </PythonCall>
 
-        <Select Root="block_node" VariableName="StosMapNodeObj"
+        <Select Required="True" Root="block_node" VariableName="StosMapNodeObj"
                 XPath="StosMap[@Name='#OutputStosMap']"/>
-        <Iterate Root="StosMapNodeObj" VariableName="mapping_node"
-                 XPath="Mapping">
-            <PythonCall Function="block.StosBrute" Root="BlockNode"
-                        OutputGroup="StosBrute#StosBruteDownsample" ChannelsRegEx="#ChannelsRegEx"
-                        FiltersRegEx="#FiltersRegEx" AngleSearchRange="#AngleSearchRange" Method="#Method">
-                <Parameters>
-                    <Entry Name="Downsample" Value="#StosBruteDownsample"/>
-                    <Entry Name="refine"/>
-                    <Entry Name="regularize"/>
-                    <Entry Name="UseMasks" Value="#UseMasks"/>
-                    <Entry Name="NoFlipCheck" Value="#NoFlipCheck"/>
-                </Parameters>
-            </PythonCall>
-        </Iterate>
+        <!-- One call per block: StosBruteAll registers the pairs of every mapping and saves the
+             StosGroup in batches, instead of an Iterate over Mapping calling block.StosBrute. -->
+        <PythonCall Function="block.StosBruteAll" Root="BlockNode" stos_map_node="#StosMapNodeObj"
+                    OutputGroup="StosBrute#StosBruteDownsample" ChannelsRegEx="#ChannelsRegEx"
+                    FiltersRegEx="#FiltersRegEx" AngleSearchRange="#AngleSearchRange" Method="#Method"
+                    GpuWorkers="#StosBruteGpuWorkers" PixelSpacingOverrides="#PixelSpacingOverrides">
+            <Parameters>
+                <Entry Name="Downsample" Value="#StosBruteDownsample"/>
+                <Entry Name="refine"/>
+                <Entry Name="regularize"/>
+                <Entry Name="NoFlipCheck" Value="#NoFlipCheck"/>
+            </Parameters>
+        </PythonCall>
+    </Pipeline>
+
+    <Pipeline Name="StosBrutePair"
+              Help="Brute-registers one section pair into a StosGroup, the same way AlignSections registers every pair of its StosMap (masks on, flip check on, BruteForce).  No StosMap is changed.  A current .stos for the pair is kept; delete it to recompute." Description="Brute-registers one control/mapped section pair." Epilog="Example: nornir-build StosBrutePair /data/volume -Control 307 -Mapped 306 -Downsample 64 -Filters Blob">
+        <Arguments>
+            <Argument flag="-Control" dest="ControlSection" type="int"
+                      help="Control section number" required="True"/>
+            <Argument flag="-Mapped" dest="MappedSection" type="int"
+                      help="Mapped section number" required="True"/>
+            <Argument flag="-Downsample" dest="StosBruteDownsample" type="int"
+                      help="Downsample level of the images to register" required="True"/>
+            <Argument flag="-Filters" default="(?![M|m]ask)" dest="FiltersRegEx"
+                      type="str" help="Regular expression describing filters to be aligned"
+                      required="False"/>
+            <Argument flag="-OutputGroup" default="StosBrute" dest="OutputGroup"
+                      type="str" help="StosGroup name; the downsample is appended (StosBrute64)"
+                      required="False"/>
+        </Arguments>
+
+        <Select Required="True" VariableName="block_node" XPath="Block"/>
+        <PythonCall Function="block.StosBrutePair" block_node="#block_node"
+                    ControlSection="#ControlSection" MappedSection="#MappedSection"
+                    FiltersRegEx="#FiltersRegEx" OutputGroup="#OutputGroup#StosBruteDownsample">
+            <Parameters>
+                <Entry Name="Downsample" Value="#StosBruteDownsample"/>
+            </Parameters>
+        </PythonCall>
     </Pipeline>
 
     <Pipeline Name="AssembleStosOverlays"
@@ -1838,9 +2082,9 @@
         </Arguments>
 
         <Select VariableName="BlockNode" XPath="Block"/>
-        <Select VariableName="GroupNodeObj" Root="BlockNode"
+        <Select Required="True" VariableName="GroupNodeObj" Root="BlockNode"
                 XPath="StosGroup[@Name='#StosGroup#InputDownsample']"/>
-        <Select Root="BlockNode" VariableName="StosMapNodeObj"
+        <Select Required="True" Root="BlockNode" VariableName="StosMapNodeObj"
                 XPath="StosMap[@Name='#StosMap']"/>
         <PythonCall Function="block.AssembleStosOverlays"
                     group_node="#GroupNodeObj" stos_map_node="#StosMapNodeObj"/>
@@ -1864,9 +2108,9 @@
         </Arguments>
 
         <Select VariableName="BlockNode" XPath="Block"/>
-        <Select VariableName="GroupNodeObj" Root="BlockNode"
+        <Select Required="True" VariableName="GroupNodeObj" Root="BlockNode"
                 XPath="StosGroup[@Name='#StosGroup#InputDownsample']"/>
-        <Select Root="BlockNode" VariableName="StosMapNodeObj"
+        <Select Required="True" Root="BlockNode" VariableName="StosMapNodeObj"
                 XPath="StosMap[@Name='#StosMap']"/>
         <PythonCall Function="block.CalculateStosGroupWarpMeasurementImages"
                     group_node="#GroupNodeObj" stos_map_node="#StosMapNodeObj" MaxReportedAngle="#MaxReportedAngle"
@@ -1889,9 +2133,9 @@
         </Arguments>
 
         <Select VariableName="BlockNode" XPath="Block"/>
-        <Select VariableName="GroupNodeObj" Root="BlockNode"
+        <Select Required="True" VariableName="GroupNodeObj" Root="BlockNode"
                 XPath="StosGroup[@Name='#StosGroup#InputDownsample']"/>
-        <Select Root="BlockNode" VariableName="StosMapNodeObj"
+        <Select Required="True" Root="BlockNode" VariableName="StosMapNodeObj"
                 XPath="StosMap[@Name='#StosMap']"/>
         <PythonCall Function="block.ScoreStosGroupQuality"
                     group_node="#GroupNodeObj" stos_map_node="#StosMapNodeObj"
@@ -1913,9 +2157,9 @@
         </Arguments>
 
         <Select VariableName="BlockNode" XPath="Block"/>
-        <Select VariableName="GroupNodeObj" Root="BlockNode"
+        <Select Required="True" VariableName="GroupNodeObj" Root="BlockNode"
                 XPath="StosGroup[@Name='#StosGroup#InputDownsample']"/>
-        <Select Root="BlockNode" VariableName="StosMapNodeObj"
+        <Select Required="True" Root="BlockNode" VariableName="StosMapNodeObj"
                 XPath="StosMap[@Name='#InputStosMap']"/>
         <PythonCall Function="block.SelectBestRegistrationChain"
                     InputGroupNode="#GroupNodeObj" InputStosMapNode="#StosMapNodeObj"
@@ -1942,7 +2186,7 @@
                       type="str" help="Regular expression describing filters to be aligned"
                       required="False"/>
             <Argument flag="-UseMasks" action="store_true" dest="UseMasks"
-                      help="Use masks for images if they are available.  Masked areas are replaced with random noise for alignment purposes."
+                      help="Ignored: every .stos registration uses the Assemble masks. Kept so existing command lines still parse."
                       required="False"/>
             <Argument flag="-Threshold" default="0.1" dest="DisplacementThreshold"
                       type="float"
@@ -1959,17 +2203,16 @@
         </Arguments>
 
         <Select VariableName="BlockNode" XPath="Block"/>
-        <Select Root="BlockNode" VariableName="StosMapNodeObj"
+        <Select Required="True" Root="BlockNode" VariableName="StosMapNodeObj"
                 XPath="StosMap[@Name='#StosMap']"/>
 
-        <Select VariableName="InputGroupNode" Root="BlockNode"
+        <Select Required="True" VariableName="InputGroupNode" Root="BlockNode"
                 XPath="StosGroup[@Name='#InputGroup#InputDownsample']"/>
         <Iterate Root="StosMapNodeObj" VariableName="MappingNodeObj"
                  XPath="Mapping">
             <PythonCall Function="block.IrStosGridRefine" MappingNode="#MappingNodeObj"
                         OutputStosGroup="#OutputGroup#OutputDownsample" Downsample="#OutputDownsample"
-                        ControlFilterPattern="#FiltersRegEx" MappedFilterPattern="#FiltersRegEx"
-                        UseMasks="#UseMasks">
+                        ControlFilterPattern="#FiltersRegEx" MappedFilterPattern="#FiltersRegEx">
                 <Parameters>
                     <Entry Name="grid_spacing" Value="#GridSpacing"/>
                     <Entry Name="neighborhood" Value="#CellArea"/>
@@ -1998,9 +2241,6 @@
                       type="int" help="Downsample level to use for refinement" required="True"/>
             <Argument flag="-Filters" default="(?![M|m]ask)" dest="FiltersRegEx"
                       type="str" help="Regular expression describing filters to be aligned"
-                      required="False"/>
-            <Argument flag="-IgnoreMasks" action="store_true" dest="IgnoreMasks"
-                      help="Ignore masks for images if they are available.  Masked areas are replaced with random noise for alignment purposes."
                       required="False"/>
             <Argument flag="-Spacing" default="192" dest="grid_spacing"
                       type="int" help="Grid cell spacing in pixels" required="False"/>
@@ -2042,17 +2282,16 @@
         </Arguments>
 
         <Select VariableName="BlockNode" XPath="Block"/>
-        <Select Root="BlockNode" VariableName="StosMapNodeObj"
+        <Select Required="True" Root="BlockNode" VariableName="StosMapNodeObj"
                 XPath="StosMap[@Name='#StosMap']"/>
 
-        <Select VariableName="InputGroupNode" Root="BlockNode"
+        <Select Required="True" VariableName="InputGroupNode" Root="BlockNode"
                 XPath="StosGroup[@Name='#InputGroup#InputDownsample']"/>
         <Iterate Root="StosMapNodeObj" VariableName="MappingNodeObj"
                  XPath="Mapping">
             <PythonCall Function="block.StosGridRefine" mapping_node="#MappingNodeObj"
                         OutputStosGroup="#OutputGroup#OutputDownsample" Downsample="#OutputDownsample"
                         ControlFilterPattern="#FiltersRegEx" MappedFilterPattern="#FiltersRegEx"
-                        IgnoreMasks="#IgnoreMasks"
                         num_iterations="#num_iterations" cell_size="#cell_size"
                         grid_spacing="#grid_spacing" angles_to_search="#angles_to_search"
                         max_travel_for_finalization="#max_travel_for_finalization"
@@ -2075,7 +2314,7 @@
                       dest="ScaleOutputDownsample" type="int"
                       help="Downsample level of output.  Defaults to 1." required="False"/>
             <Argument flag="-UseMasks" action="store_true" dest="UseMasks"
-                      help="Use masks for images if they are available.  Masked areas are replaced with random noise for alignment purposes."
+                      help="Ignored: every .stos registration uses the Assemble masks. Kept so existing command lines still parse."
                       required="False"/>
             <Argument flag="-workers" type="int" required="False" dest="workers"
                       help="Parallel worker count for per-transform scaling. Defaults to CPU count; use 1 for serial."/>
@@ -2086,7 +2325,7 @@
                     XPath="StosGroup[@Name='#ScaleGroupName#ScaleInputDownsample']"/>
             <PythonCall Function="block.ScaleStosGroup"
                         InputStosGroupNode="#StosGroupNode" OutputDownsample="#ScaleOutputDownsample"
-                        OutputGroupName="#ScaleGroupName#ScaleOutputDownsample" UseMasks="#UseMasks"
+                        OutputGroupName="#ScaleGroupName#ScaleOutputDownsample"
                         workers="#workers"/>
         </Iterate>
     </Pipeline>

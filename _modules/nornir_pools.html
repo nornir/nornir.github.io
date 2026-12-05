@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_pools &mdash; Nornir 1.7.6 documentation</title>
+  <title>nornir_pools &mdash; Nornir 1.7.30 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=6cfcd222"></script>
+      <script src="../_static/documentation_options.js?v=82b3627e"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -235,9 +235,11 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">atexit</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">collections</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">concurrent.futures</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glob</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="c1"># import cProfile</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pstats</span>
@@ -294,17 +296,97 @@
     <span class="k">return</span> <span class="n">__ParallelPythonAvailable</span></div>
 
 
+<span class="n">BLAS_THREADS_ENV</span> <span class="o">=</span> <span class="s1">'NORNIR_POOL_BLAS_THREADS'</span>
+<span class="n">_BLAS_THREAD_ENV_VARS</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'OMP_NUM_THREADS'</span><span class="p">,</span> <span class="s1">'OPENBLAS_NUM_THREADS'</span><span class="p">,</span> <span class="s1">'MKL_NUM_THREADS'</span><span class="p">)</span>
+<span class="n">_blas_limiter</span> <span class="o">=</span> <span class="kc">None</span>
+
+
+<div class="viewcode-block" id="blas_threads_per_worker">
+<a class="viewcode-back" href="../api/nornir_pools.html#nornir_pools.blas_threads_per_worker">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">blas_threads_per_worker</span><span class="p">(</span><span class="n">num_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""BLAS/OpenMP threads each of *num_workers* pool workers gets: ``ceil(cores / workers)``.</span>
+
+<span class="sd">    ``NORNIR_POOL_BLAS_THREADS`` overrides it. Without a limit every worker sized its</span>
+<span class="sd">    BLAS pool to the whole machine (127 threads per worker on srv's 128 cores), so a</span>
+<span class="sd">    full pool oversubscribed the CPU whenever workers did linear algebra at once.</span>
+<span class="sd">    """</span>
+    <span class="n">override</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">BLAS_THREADS_ENV</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">override</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">override</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+            <span class="k">pass</span>
+    <span class="n">cores</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">()</span> <span class="ow">or</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">cores</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">num_workers</span> <span class="ow">or</span> <span class="n">cores</span><span class="p">))))</span></div>
+
+
+
+<div class="viewcode-block" id="limit_blas_threads">
+<a class="viewcode-back" href="../api/nornir_pools.html#nornir_pools.limit_blas_threads">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">limit_blas_threads</span><span class="p">(</span><span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Cap this process's BLAS/OpenMP thread pools at *num_threads* (no-op for None).</span>
+
+<span class="sd">    Uses threadpoolctl, which works after NumPy has started its pools, and also sets</span>
+<span class="sd">    the usual environment variables so processes this one starts inherit the cap.</span>
+<span class="sd">    """</span>
+    <span class="k">global</span> <span class="n">_blas_limiter</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">num_threads</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_BLAS_THREAD_ENV_VARS</span><span class="p">:</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">num_threads</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">threadpoolctl</span><span class="w"> </span><span class="kn">import</span> <span class="n">threadpool_limits</span>
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+            <span class="s1">'threadpoolctl is not installed; BLAS threads in this worker are not limited'</span><span class="p">)</span>
+        <span class="k">return</span>
+    <span class="n">_blas_limiter</span> <span class="o">=</span> <span class="n">threadpool_limits</span><span class="p">(</span><span class="n">limits</span><span class="o">=</span><span class="n">num_threads</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_executor_worker_init</span><span class="p">(</span><span class="n">blas_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">initializer</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">initargs</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Initializer behind :func:`CreateProcessPoolExecutor`: cap BLAS threads, then the caller's own."""</span>
+    <span class="n">limit_blas_threads</span><span class="p">(</span><span class="n">blas_threads</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">initializer</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">initializer</span><span class="p">(</span><span class="o">*</span><span class="n">initargs</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="CreateProcessPoolExecutor">
+<a class="viewcode-back" href="../api/nornir_pools.html#nornir_pools.CreateProcessPoolExecutor">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">CreateProcessPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+                              <span class="o">*</span><span class="p">,</span>
+                              <span class="n">mp_context</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                              <span class="n">initializer</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                              <span class="n">initargs</span><span class="p">:</span> <span class="nb">tuple</span> <span class="o">=</span> <span class="p">(),</span>
+                              <span class="n">blas_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ProcessPoolExecutor</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A ``concurrent.futures`` process pool with the same per-worker settings as nornir pools.</span>
+
+<span class="sd">    For callers that need a futures executor, for example a ``spawn`` context with their</span>
+<span class="sd">    own initializer (StosBrute GPU workers). Use this instead of constructing</span>
+<span class="sd">    ``ProcessPoolExecutor`` directly, so worker settings stay in one place. ``blas_threads``</span>
+<span class="sd">    defaults to :func:`blas_threads_per_worker` of *max_workers*.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">blas_threads</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">blas_threads</span> <span class="o">=</span> <span class="n">blas_threads_per_worker</span><span class="p">(</span><span class="n">max_workers</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ProcessPoolExecutor</span><span class="p">(</span>
+        <span class="n">max_workers</span><span class="o">=</span><span class="n">max_workers</span><span class="p">,</span> <span class="n">mp_context</span><span class="o">=</span><span class="n">mp_context</span><span class="p">,</span> <span class="n">initializer</span><span class="o">=</span><span class="n">_executor_worker_init</span><span class="p">,</span>
+        <span class="n">initargs</span><span class="o">=</span><span class="p">(</span><span class="n">blas_threads</span><span class="p">,</span> <span class="n">initializer</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">initargs</span><span class="p">)))</span></div>
+
+
+
 <div class="viewcode-block" id="init_pool_process">
 <a class="viewcode-back" href="../api/nornir_pools.html#nornir_pools.init_pool_process">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">init_pool_process</span><span class="p">(</span><span class="n">logging_queue</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">logging_level</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">the_lock</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Worker initializer: configure queue logging and force the NumPy backend in workers.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">init_pool_process</span><span class="p">(</span><span class="n">logging_queue</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">logging_level</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">the_lock</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">blas_threads</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Worker initializer: configure queue logging, cap BLAS threads, and force NumPy in workers.</span>
 
-<span class="sd">    Optional ``the_lock`` sets ``shared_lock`` (legacy API).</span>
+<span class="sd">    Optional ``the_lock`` sets ``shared_lock`` (legacy API). ``blas_threads`` is</span>
+<span class="sd">    normally :func:`blas_threads_per_worker` of the pool size.</span>
 <span class="sd">    """</span>
     <span class="k">global</span> <span class="n">shared_lock</span>
     <span class="n">shared_lock</span> <span class="o">=</span> <span class="n">the_lock</span>
     <span class="k">if</span> <span class="n">logging_queue</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">nornir_logging_misc</span><span class="o">.</span><span class="n">ConfigureWorkerQueueLogging</span><span class="p">(</span><span class="n">log_queue</span><span class="o">=</span><span class="n">logging_queue</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">logging_level</span><span class="p">)</span>
+    <span class="n">limit_blas_threads</span><span class="p">(</span><span class="n">blas_threads</span><span class="p">)</span>
 
     <span class="c1"># Forked workers inherit the parent's active backend without re-running module</span>
     <span class="c1"># import, so a GPU parent leaves them on CuPy and tile work would initialize CUDA</span>
@@ -710,10 +792,14 @@
 
 <div class="viewcode-block" id="GetLocalMachinePool">
 <a class="viewcode-back" href="../api/nornir_pools.html#nornir_pools.GetLocalMachinePool">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">GetLocalMachinePool</span><span class="p">(</span><span class="n">Poolname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">is_global</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IPool</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">GetLocalMachinePool</span><span class="p">(</span><span class="n">Poolname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">is_global</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                        <span class="n">blas_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IPool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Get or create a local machine pool. *blas_threads* caps BLAS/OpenMP threads per worker</span>
+<span class="sd">    process; ``None`` means :func:`blas_threads_per_worker` of the pool size."""</span>
     <span class="k">if</span> <span class="n">Poolname</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">GetGlobalLocalMachinePool</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">__CreatePoolFromFactory</span><span class="p">(</span><span class="n">nornir_pools</span><span class="o">.</span><span class="n">local_machine_pool</span><span class="o">.</span><span class="n">LocalMachinePool</span><span class="p">,</span> <span class="n">Poolname</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">,</span> <span class="n">is_global</span><span class="o">=</span><span class="n">is_global</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">__CreatePoolFromFactory</span><span class="p">(</span><span class="n">nornir_pools</span><span class="o">.</span><span class="n">local_machine_pool</span><span class="o">.</span><span class="n">LocalMachinePool</span><span class="p">,</span> <span class="n">Poolname</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">,</span>
+                                   <span class="n">is_global</span><span class="o">=</span><span class="n">is_global</span><span class="p">,</span> <span class="n">blas_threads</span><span class="o">=</span><span class="n">blas_threads</span><span class="p">)</span></div>
 
 
 
@@ -752,16 +838,19 @@
 
 <div class="viewcode-block" id="GetMultithreadingPool">
 <a class="viewcode-back" href="../api/nornir_pools.html#nornir_pools.GetMultithreadingPool">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">GetMultithreadingPool</span><span class="p">(</span><span class="n">Poolname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IPool</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">GetMultithreadingPool</span><span class="p">(</span><span class="n">Poolname</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                          <span class="n">blas_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IPool</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Get or create a pool that runs pickleable callables in worker processes.</span>
 
 <span class="sd">    Uses the multiprocessing library on this computer. This is not</span>
-<span class="sd">    ``GetProcessPool``, which launches shell commands.</span>
+<span class="sd">    ``GetProcessPool``, which launches shell commands. *blas_threads* caps BLAS/OpenMP</span>
+<span class="sd">    threads per worker; ``None`` means :func:`blas_threads_per_worker` of the pool size.</span>
 <span class="sd">    """</span>
     <span class="c1"># warnings.warn(DeprecationWarning("GetMultithreadingPool is deprecated.  Use GetLocalMachinePool instead"))</span>
     <span class="k">if</span> <span class="n">Poolname</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">GetGlobalMultithreadingPool</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">__CreatePoolFromFactory</span><span class="p">(</span><span class="n">nornir_pools</span><span class="o">.</span><span class="n">multiprocessthreadpool</span><span class="o">.</span><span class="n">MultiprocessThreadPool</span><span class="p">,</span> <span class="n">Poolname</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">__CreatePoolFromFactory</span><span class="p">(</span><span class="n">nornir_pools</span><span class="o">.</span><span class="n">multiprocessthreadpool</span><span class="o">.</span><span class="n">MultiprocessThreadPool</span><span class="p">,</span> <span class="n">Poolname</span><span class="p">,</span> <span class="n">num_threads</span><span class="p">,</span>
+                                   <span class="n">blas_threads</span><span class="o">=</span><span class="n">blas_threads</span><span class="p">)</span></div>
 
 
 

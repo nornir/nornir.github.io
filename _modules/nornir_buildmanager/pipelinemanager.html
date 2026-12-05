@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager.pipelinemanager &mdash; Nornir 1.7.6 documentation</title>
+  <title>nornir_buildmanager.pipelinemanager &mdash; Nornir 1.7.30 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6cfcd222"></script>
+      <script src="../../_static/documentation_options.js?v=82b3627e"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -139,6 +139,7 @@
     <span class="n">resolve_iterate_candidates</span><span class="p">,</span>
     <span class="n">sort_iterate_candidates</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_buildmanager.volumemanager</span><span class="w"> </span><span class="kn">import</span> <span class="n">save_throttle</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_buildmanager.volumemanager</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">XElementWrapper</span><span class="p">,</span>
     <span class="n">XResourceElementWrapper</span><span class="p">,</span>
@@ -267,7 +268,7 @@
         <span class="c1"># logger = logging.getLogger(__name__ + ".ReplaceVariable")</span>
         <span class="c1"># logger.error("nornir_buildmanager XPath variable not defined.\nXPath: " + xpath)</span>
         <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="s2">"nornir_buildmanager XPath variable not defined.</span><span class="se">\n</span><span class="s2">XPath: "</span> <span class="o">+</span> <span class="n">xpath</span><span class="p">)</span>
-        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">()</span></div>
+        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="ArgumentSet.TryGetSubstituteObject">
@@ -631,7 +632,7 @@
             <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
                 <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">critical</span><span class="p">(</span><span class="s2">"Provided pipeline filename does not exist: "</span> <span class="o">+</span> <span class="n">PipelineXML</span><span class="p">)</span>
                 <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="s2">"Provided pipeline filename does not exist: "</span> <span class="o">+</span> <span class="n">PipelineXML</span><span class="p">)</span>
-                <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">()</span>
+                <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
         <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">PipelineXML</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">):</span>
             <span class="n">str_xml</span> <span class="o">=</span> <span class="n">PipelineXML</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">ElementTree</span><span class="o">.</span><span class="n">ElementTree</span><span class="p">(</span><span class="n">ElementTree</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">str_xml</span><span class="p">))</span>  <span class="c1"># type: ignore[return-value]</span>
@@ -783,9 +784,9 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">VolumeTree</span> <span class="o">=</span> <span class="n">VolumeManager</span><span class="o">.</span><span class="n">Load</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">volumepath</span><span class="p">,</span> <span class="n">Create</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">VolumeTree</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">critical</span><span class="p">(</span><span class="s2">"Could not load or create volume.xml "</span> <span class="o">+</span> <span class="n">args</span><span class="o">.</span><span class="n">outputpath</span><span class="p">)</span>
-            <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="s2">"Could not load or create volume.xml "</span> <span class="o">+</span> <span class="n">args</span><span class="o">.</span><span class="n">outputpath</span><span class="p">)</span>
-            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">()</span>
+            <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">critical</span><span class="p">(</span><span class="s2">"Could not load or create volume.xml "</span> <span class="o">+</span> <span class="n">args</span><span class="o">.</span><span class="n">volumepath</span><span class="p">)</span>
+            <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="s2">"Could not load or create volume.xml "</span> <span class="o">+</span> <span class="n">args</span><span class="o">.</span><span class="n">volumepath</span><span class="p">)</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_StageTimer</span> <span class="o">=</span> <span class="n">TaskTimer</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_PipelineName</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s1">'PipelineName'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">PipelineData</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Name'</span><span class="p">,</span> <span class="s1">'unknown'</span><span class="p">)</span>
@@ -824,6 +825,7 @@
         <span class="k">try</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">ExecuteChildPipelines</span><span class="p">(</span><span class="n">ArgSet</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">VolumeTree</span><span class="p">,</span> <span class="n">PipelineElement</span><span class="p">)</span>
         <span class="k">finally</span><span class="p">:</span>
+            <span class="n">PipelineManager</span><span class="o">.</span><span class="n">_FlushThrottledSaves</span><span class="p">()</span>
             <span class="n">_no_delete_mod</span><span class="o">.</span><span class="n">set_no_delete</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_WriteStageTimings</span><span class="p">()</span>
             <span class="n">nornir_pools</span><span class="o">.</span><span class="n">ReleaseStagePools</span><span class="p">()</span>
@@ -871,8 +873,20 @@
 
         <span class="n">existing</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
 
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">output_path</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">output_file</span><span class="p">:</span>
-            <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">existing</span><span class="p">,</span> <span class="n">output_file</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+        <span class="c1"># Write a private temp file and rename it over the log: two runs on one volume that finish together must</span>
+        <span class="c1"># never open and truncate the same file (on CIFS that hung both writers in D state, RC2-v2 2026-12-03).</span>
+        <span class="c1"># A record can still be lost to the race; the log is diagnostic.</span>
+        <span class="n">temp_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">output_path</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">getpid</span><span class="p">()</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time_ns</span><span class="p">()</span><span class="si">}</span><span class="s2">.tmp"</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">temp_path</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">output_file</span><span class="p">:</span>
+                <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">existing</span><span class="p">,</span> <span class="n">output_file</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">temp_path</span><span class="p">,</span> <span class="n">output_path</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Could not write StageTimings.json at </span><span class="si">%s</span><span class="s2"> (</span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="n">output_path</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">temp_path</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+                <span class="k">pass</span>
 
 <div class="viewcode-block" id="PipelineManager.ExecuteChildPipelines">
 <a class="viewcode-back" href="../../api/nornir_buildmanager.html#nornir_buildmanager.pipelinemanager.PipelineManager.ExecuteChildPipelines">[docs]</a>
@@ -899,9 +913,10 @@
                     <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
                     <span class="k">raise</span> <span class="n">NornirRethrownException</span><span class="p">()</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
                 <span class="k">except</span> <span class="n">PipelineSelectFailed</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="c1"># James (2026-12-01): matching nothing is allowed, but say so in the log.</span>
                     <span class="k">if</span> <span class="n">ArgSet</span><span class="o">.</span><span class="n">Arguments</span><span class="p">[</span><span class="s2">"debug"</span><span class="p">]:</span>
                         <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
-                    <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Select statement did not match.  Skipping to next iteration</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+                    <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">PipelineManager</span><span class="o">.</span><span class="n">_select_miss_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">PipelineNode</span><span class="p">,</span> <span class="n">e</span><span class="p">))</span>
                     <span class="k">break</span>
                 <span class="k">except</span> <span class="n">PipelineSearchFailed</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                     <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
@@ -1056,6 +1071,25 @@
         <span class="k">except</span> <span class="p">(</span><span class="ne">NotImplementedError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">):</span>
             <span class="k">return</span> <span class="kc">False</span>
 
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_describe_element</span><span class="p">(</span><span class="n">element</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return a short label for a pipeline or volume element: its FullPath, else its tag and Name."""</span>
+        <span class="n">full_path</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s1">'FullPath'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">full_path</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">full_path</span><span class="p">)</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Name'</span><span class="p">)</span> <span class="k">if</span> <span class="n">element</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">tag</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="s1">'tag'</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">element</span><span class="p">))</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">[@Name='</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">']"</span> <span class="k">if</span> <span class="n">name</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">tag</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_select_miss_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ParentNode</span><span class="p">,</span> <span class="n">error</span><span class="p">:</span> <span class="n">PipelineSelectFailed</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the warning logged when a Select matched nothing and the rest of its step is skipped."""</span>
+        <span class="n">pipeline_name</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'PipelineName'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s1">'_PipelineName'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="s1">'unknown'</span>
+        <span class="n">step</span> <span class="o">=</span> <span class="n">PipelineManager</span><span class="o">.</span><span class="n">_describe_element</span><span class="p">(</span><span class="n">ParentNode</span><span class="p">)</span>
+        <span class="n">variable</span> <span class="o">=</span> <span class="n">error</span><span class="o">.</span><span class="n">PipelineNode</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'VariableName'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span> <span class="k">if</span> <span class="n">error</span><span class="o">.</span><span class="n">PipelineNode</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s1">''</span>
+        <span class="n">searched</span> <span class="o">=</span> <span class="n">PipelineManager</span><span class="o">.</span><span class="n">_describe_element</span><span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">VolumeElem</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"Select matched nothing; skipping the rest of this step. Pipeline </span><span class="si">{</span><span class="n">pipeline_name</span><span class="si">}</span><span class="s2">, step </span><span class="si">{</span><span class="n">step</span><span class="si">}</span><span class="s2">, "</span>
+                <span class="sa">f</span><span class="s2">"Select </span><span class="si">{</span><span class="n">variable</span><span class="si">}</span><span class="s2"> XPath </span><span class="si">{</span><span class="n">error</span><span class="o">.</span><span class="n">xpath</span><span class="si">}</span><span class="s2">, searched </span><span class="si">{</span><span class="n">searched</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
 <div class="viewcode-block" id="PipelineManager.ProcessSelectNode">
 <a class="viewcode-back" href="../../api/nornir_buildmanager.html#nornir_buildmanager.pipelinemanager.PipelineManager.ProcessSelectNode">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">ProcessSelectNode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ArgSet</span><span class="p">,</span> <span class="n">VolumeElem</span><span class="p">:</span> <span class="n">XElementWrapper</span><span class="p">,</span> <span class="n">PipelineNode</span><span class="p">):</span>
@@ -1069,6 +1103,12 @@
 
             <span class="n">SelectedVolumeElem</span> <span class="o">=</span> <span class="n">RootForSearch</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">xpath</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">SelectedVolumeElem</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="c1"># Required="True": no match is an error that stops the pipeline (non-zero exit), not a silent</span>
+                <span class="c1"># skip. RC1 2026-11-21: AlignSections' StosMap Select missed, StosBruteAll never ran, exit 0.</span>
+                <span class="k">if</span> <span class="n">PipelineNode</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Required'</span><span class="p">,</span> <span class="s1">'False'</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'true'</span><span class="p">,</span> <span class="s1">'1'</span><span class="p">,</span> <span class="s1">'y'</span><span class="p">,</span> <span class="s1">'yes'</span><span class="p">):</span>
+                    <span class="k">raise</span> <span class="n">PipelineError</span><span class="p">(</span><span class="n">VolumeElem</span><span class="o">=</span><span class="n">RootForSearch</span><span class="p">,</span> <span class="n">PipelineNode</span><span class="o">=</span><span class="n">PipelineNode</span><span class="p">,</span>
+                                        <span class="n">message</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Required Select matched nothing: XPath </span><span class="si">{</span><span class="n">xpath</span><span class="si">}</span><span class="s2"> under "</span>
+                                                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="n">RootForSearch</span><span class="p">,</span><span class="w"> </span><span class="s1">'FullPath'</span><span class="p">,</span><span class="w"> </span><span class="n">RootForSearch</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="k">raise</span> <span class="n">PipelineSelectFailed</span><span class="p">(</span><span class="n">PipelineNode</span><span class="o">=</span><span class="n">PipelineNode</span><span class="p">,</span> <span class="n">VolumeElem</span><span class="o">=</span><span class="n">RootForSearch</span><span class="p">,</span> <span class="n">xpath</span><span class="o">=</span><span class="n">xpath</span><span class="p">)</span>
 
             <span class="c1"># Containers will be tested at load time.  The load linked element code checks containers</span>
@@ -1172,6 +1212,8 @@
                     <span class="o">**</span><span class="n">tele</span><span class="p">)</span>
         <span class="k">finally</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_iterate_depth</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="c1"># Saves deferred by a stage's checkpoint land when its Iterate ends, error or not.</span>
+            <span class="n">PipelineManager</span><span class="o">.</span><span class="n">_FlushThrottledSaves</span><span class="p">()</span>
             <span class="n">publish_run_event</span><span class="p">(</span>
                 <span class="s2">"iterate_progress_complete"</span><span class="p">,</span>
                 <span class="n">track_id</span><span class="o">=</span><span class="n">track_id</span><span class="p">,</span>
@@ -1201,7 +1243,7 @@
         <span class="c1"># ElementTree.Element (and XElementWrapper) are Iterable over children.</span>
         <span class="c1"># Saving must target the returned node itself, not walk its children.</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">NodesToSave</span><span class="p">,</span> <span class="n">ElementTree</span><span class="o">.</span><span class="n">Element</span><span class="p">):</span>
-            <span class="n">VolumeManager</span><span class="o">.</span><span class="n">Save</span><span class="p">(</span><span class="n">NodesToSave</span><span class="p">)</span>
+            <span class="bp">cls</span><span class="o">.</span><span class="n">_SaveNode</span><span class="p">(</span><span class="n">NodesToSave</span><span class="p">)</span>
             <span class="k">return</span>
 
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">NodesToSave</span><span class="p">,</span> <span class="n">collections</span><span class="o">.</span><span class="n">abc</span><span class="o">.</span><span class="n">Iterable</span><span class="p">)</span> <span class="ow">or</span> <span class="n">isgenerator</span><span class="p">(</span><span class="n">NodesToSave</span><span class="p">):</span>
@@ -1209,10 +1251,23 @@
                 <span class="k">if</span> <span class="n">node</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                     <span class="k">continue</span>
 
-                <span class="n">VolumeManager</span><span class="o">.</span><span class="n">Save</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+                <span class="bp">cls</span><span class="o">.</span><span class="n">_SaveNode</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
             <span class="k">return</span>
 
-        <span class="n">VolumeManager</span><span class="o">.</span><span class="n">Save</span><span class="p">(</span><span class="n">NodesToSave</span><span class="p">)</span>
+        <span class="bp">cls</span><span class="o">.</span><span class="n">_SaveNode</span><span class="p">(</span><span class="n">NodesToSave</span><span class="p">)</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_SaveNode</span><span class="p">(</span><span class="n">node</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Save *node*'s container now, unless a stage put it on a save checkpoint that is not due."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">save_throttle</span><span class="o">.</span><span class="n">save_due</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+            <span class="k">return</span>
+        <span class="n">VolumeManager</span><span class="o">.</span><span class="n">Save</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="n">save_throttle</span><span class="o">.</span><span class="n">mark_saved</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_FlushThrottledSaves</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Save containers whose checkpointed saves are still pending."""</span>
+        <span class="n">save_throttle</span><span class="o">.</span><span class="n">flush</span><span class="p">(</span><span class="n">VolumeManager</span><span class="o">.</span><span class="n">Save</span><span class="p">)</span>
 
 <div class="viewcode-block" id="PipelineManager.ProcessPythonCall">
 <a class="viewcode-back" href="../../api/nornir_buildmanager.html#nornir_buildmanager.pipelinemanager.PipelineManager.ProcessPythonCall">[docs]</a>

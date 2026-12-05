@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_imageregistration.assemble &mdash; Nornir 1.7.6 documentation</title>
+  <title>nornir_imageregistration.assemble &mdash; Nornir 1.7.30 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6cfcd222"></script>
+      <script src="../../_static/documentation_options.js?v=82b3627e"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -90,6 +90,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../nornir_imageregistration.html">nornir_imageregistration</a></li>
       <li class="breadcrumb-item active">nornir_imageregistration.assemble</li>
       <li class="wy-breadcrumbs-aside">
       </li>
@@ -109,10 +110,12 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">collections</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy._typing._array_like</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDArray</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">floating</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
@@ -138,6 +141,8 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_pools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.background_file_writer</span><span class="w"> </span><span class="kn">import</span> <span class="n">BackgroundFileWriter</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.transforms</span><span class="w"> </span><span class="kn">import</span> <span class="n">hull_extrapolation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.transforms</span><span class="w"> </span><span class="kn">import</span> <span class="n">ITransform</span><span class="p">,</span> <span class="n">IRigidTransform</span><span class="p">,</span> <span class="n">factory</span><span class="p">,</span> <span class="n">triangulation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.transforms.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">InvalidIndices</span>
 
@@ -217,6 +222,20 @@
     <span class="k">if</span> <span class="n">raw</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'default'</span><span class="p">,</span> <span class="s1">'image'</span><span class="p">,</span> <span class="s1">'none'</span><span class="p">,</span> <span class="s1">'cubic'</span><span class="p">):</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+
+
+<span class="c1">#: With ``warp_whole_source``, sources up to this many pixels are warped whole when the warp uses a spline prefilter, so</span>
+<span class="c1">#: the result does not depend on the output region. A 4080 x 4080 TEM tile is 16.6 Mpx; larger sources are still cropped</span>
+<span class="c1">#: to the region they feed, since prefiltering all of them would cost far more than the crop saves.</span>
+<span class="n">EXACT_WARP_MAX_SOURCE_PIXELS</span> <span class="o">=</span> <span class="mi">64</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_crop_changes_warp</span><span class="p">(</span><span class="n">interpolation_order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""True when cropping the source can change warped values: any order above 1 prefilters the source.</span>
+
+<span class="sd">    ``None`` means the default cubic warp (order 1 only for NaN or bool sources, decided after the crop), so it counts.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">interpolation_order</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">int</span><span class="p">(</span><span class="n">interpolation_order</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span>
 
 
 <div class="viewcode-block" id="GetROICoords">
@@ -300,6 +319,22 @@
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_fill_outside_hull</span><span class="p">(</span><span class="n">transform</span><span class="p">:</span> <span class="n">ITransform</span><span class="p">,</span> <span class="n">write_space_coords</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">,</span> <span class="n">read_space_coords</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Replace the NaN rows of *read_space_coords* with the nearest hull triangle's affine map.</span>
+
+<span class="sd">    Accepts NumPy or CuPy; the extrapolation itself runs on the host for the outside rows only.</span>
+<span class="sd">    """</span>
+    <span class="n">xp</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">get_array_module</span><span class="p">(</span><span class="n">read_space_coords</span><span class="p">)</span>
+    <span class="n">outside</span> <span class="o">=</span> <span class="n">xp</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">read_space_coords</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">outside_host</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">outside</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">outside_host</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">read_space_coords</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">write_space_coords</span><span class="p">)[</span><span class="n">outside_host</span><span class="p">]</span>
+    <span class="n">filled</span> <span class="o">=</span> <span class="n">hull_extrapolation</span><span class="o">.</span><span class="n">inverse_extrapolator</span><span class="p">(</span><span class="n">transform</span><span class="p">)(</span><span class="n">points</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">read_space_coords</span><span class="p">[</span><span class="n">outside</span><span class="p">]</span> <span class="o">=</span> <span class="n">xp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">filled</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">read_space_coords</span>
+
+
 <div class="viewcode-block" id="write_to_target_roi_coords">
 <a class="viewcode-back" href="../../api/nornir_imageregistration.html#nornir_imageregistration.assemble.write_to_target_roi_coords">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">write_to_target_roi_coords</span><span class="p">(</span><span class="n">transform</span><span class="p">:</span> <span class="n">ITransform</span><span class="p">,</span>
@@ -334,9 +369,15 @@
     <span class="k">else</span><span class="p">:</span>
         <span class="n">write_space_coords</span> <span class="o">=</span> <span class="n">GetROICoords</span><span class="p">(</span><span class="n">botleft</span><span class="p">,</span> <span class="n">area</span><span class="p">)</span>
 
+    <span class="c1"># Warping extrapolates mesh and grid transforms with the nearest hull triangle's</span>
+    <span class="c1"># affine rather than their RBF fallback (James, 2026-11-02): the RBF cost grows with</span>
+    <span class="c1"># pixels times control points and dominated RC2 Grid32 overlays.</span>
+    <span class="n">use_hull_affine</span> <span class="o">=</span> <span class="n">extrapolate</span> <span class="ow">and</span> <span class="n">hull_extrapolation</span><span class="o">.</span><span class="n">supports_hull_extrapolation</span><span class="p">(</span><span class="n">transform</span><span class="p">)</span>
     <span class="n">read_space_coords</span> <span class="o">=</span> <span class="n">transform</span><span class="o">.</span><span class="n">InverseTransform</span><span class="p">(</span>
-        <span class="n">write_space_coords</span><span class="p">,</span> <span class="n">extrapolate</span><span class="o">=</span><span class="n">extrapolate</span><span class="p">,</span>
+        <span class="n">write_space_coords</span><span class="p">,</span> <span class="n">extrapolate</span><span class="o">=</span><span class="n">extrapolate</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">use_hull_affine</span><span class="p">,</span>
     <span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">use_hull_affine</span><span class="p">:</span>
+        <span class="n">read_space_coords</span> <span class="o">=</span> <span class="n">_fill_outside_hull</span><span class="p">(</span><span class="n">transform</span><span class="p">,</span> <span class="n">write_space_coords</span><span class="p">,</span> <span class="n">read_space_coords</span><span class="p">)</span>
 
     <span class="c1"># IRigidTransform.InverseTransform (translation/rigid/similarity) is a closed-form</span>
     <span class="c1"># affine op on finite input and can never produce NaN rows. Skip InvalidIndices'</span>
@@ -556,7 +597,8 @@
                                <span class="n">return_shared_memory</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
                                <span class="n">interpolation_order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                                <span class="n">return_valid_mask</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-                               <span class="n">clamp_source_coords</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
+                               <span class="n">clamp_source_coords</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+                               <span class="n">warp_whole_source</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Use the passed coordinates to create a warped image</span>
 <span class="sd">    :Param fixed_coords: 2D coordinates in fixed space</span>
 <span class="sd">    :Param warped_coords: 2D coordinates in warped space</span>
@@ -631,7 +673,16 @@
     <span class="n">subroi_warpedImage</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="c1"># For large images we only need a specific range of the image, but the entire image is passed through a spline filter by map_coordinates</span>
     <span class="c1"># In this case use only a subset of the warpedimage</span>
-    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">source_image</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">source_coords</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+    <span class="n">source_pixels</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">source_image</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+    <span class="n">crop_source</span> <span class="o">=</span> <span class="n">source_pixels</span> <span class="o">&gt;</span> <span class="n">source_coords</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">warp_whole_source</span> <span class="ow">and</span> <span class="n">crop_source</span> <span class="ow">and</span> <span class="n">_crop_changes_warp</span><span class="p">(</span><span class="n">interpolation_order</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">source_pixels</span> <span class="o">&lt;=</span> <span class="n">EXACT_WARP_MAX_SOURCE_PIXELS</span><span class="p">):</span>
+        <span class="c1"># The spline prefilter of a cropped image depends on where the crop ends, and the crop follows the output region,</span>
+        <span class="c1"># so a tile cut by the region edge warped differently from the same tile warped whole (optimized tiles assembled</span>
+        <span class="c1"># in strips of different widths differed by up to 80 DN, RC2 1240, 2026-11-05). Take the whole-source path a</span>
+        <span class="c1"># warp of the tile's full footprint already takes, so every output pixel is independent of the region.</span>
+        <span class="n">crop_source</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">if</span> <span class="n">crop_source</span><span class="p">:</span>
         <span class="c1"># if not area[0] == FixedImageArea[0] and area[1] == FixedImageArea[1]:</span>
         <span class="c1"># if area[0] &lt;= FixedImageArea[0] or area[1] &lt;= FixedImageArea[1]:</span>
         <span class="p">(</span><span class="n">subroi_warpedImage</span><span class="p">,</span> <span class="n">filtered_source_coords</span><span class="p">,</span> <span class="n">source_coord_mask</span><span class="p">)</span> <span class="o">=</span> <span class="n">_CropImageToFitCoords</span><span class="p">(</span><span class="n">source_image</span><span class="p">,</span>  <span class="c1"># type: ignore[misc]</span>
@@ -924,7 +975,7 @@
                              <span class="n">output_area</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                              <span class="n">cval</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">extrapolate</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">return_shared_memory</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
                              <span class="n">return_valid_mask</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">clamp_source_coords</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-                             <span class="n">interpolation_order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+                             <span class="n">interpolation_order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">warp_whole_source</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Warps every image in the DataToTransform list using the provided transform.</span>
 <span class="sd">    :param transform: transform to pass warped space coordinates through to obtain fixed space coordinates</span>
 <span class="sd">    :param output_shape: shape of the output image</span>
@@ -939,6 +990,9 @@
 <span class="sd">    :Param area: Expected dimensions of output</span>
 <span class="sd">    :Param cval: Value to place in unmappable regions, defaults to zero.</span>
 <span class="sd">    :param bool extrapolate: If true map points that fall outside the bounding box of the transform</span>
+<span class="sd">    :param bool warp_whole_source: Warp tile-sized sources (up to ``EXACT_WARP_MAX_SOURCE_PIXELS``) whole instead of</span>
+<span class="sd">        cropped to the output region, so each output pixel does not depend on the region requested. Mosaic tile</span>
+<span class="sd">        assembly sets it; the region crop changes cubic-spline values near the crop edge.</span>
 <span class="sd">    """</span>
 
     <span class="n">ImagesToTransform</span> <span class="o">=</span> <span class="n">_ReplaceFilesWithImages</span><span class="p">(</span><span class="n">DataToTransform</span><span class="p">)</span>
@@ -994,6 +1048,7 @@
                                                 <span class="n">return_shared_memory</span><span class="o">=</span><span class="n">return_shared_memory</span><span class="p">,</span>
                                                 <span class="n">return_valid_mask</span><span class="o">=</span><span class="n">return_valid_mask</span> <span class="ow">and</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span>
                                                 <span class="n">clamp_source_coords</span><span class="o">=</span><span class="n">clamp_source_coords</span><span class="p">,</span>
+                                                <span class="n">warp_whole_source</span><span class="o">=</span><span class="n">warp_whole_source</span><span class="p">,</span>
                                                 <span class="n">interpolation_order</span><span class="o">=</span><span class="n">warp_order</span> <span class="k">if</span> <span class="n">warp_order</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">interpolation_order</span><span class="p">)</span>
                 <span class="n">output_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fi</span><span class="p">)</span>
                 <span class="c1"># nornir_imageregistration.close_shared_memory(DataToTransform[i])</span>
@@ -1006,6 +1061,7 @@
                                                 <span class="n">return_shared_memory</span><span class="o">=</span><span class="n">return_shared_memory</span><span class="p">,</span>
                                                 <span class="n">return_valid_mask</span><span class="o">=</span><span class="n">return_valid_mask</span><span class="p">,</span>
                                                 <span class="n">clamp_source_coords</span><span class="o">=</span><span class="n">clamp_source_coords</span><span class="p">,</span>
+                                                <span class="n">warp_whole_source</span><span class="o">=</span><span class="n">warp_whole_source</span><span class="p">,</span>
                                                 <span class="n">interpolation_order</span><span class="o">=</span><span class="n">interpolation_order</span><span class="p">)</span>
         <span class="c1"># nornir_imageregistration.close_shared_memory(DataToTransform)</span>
         <span class="k">return</span> <span class="n">result</span></div>
@@ -1118,6 +1174,11 @@
     <span class="k">return</span> <span class="n">scipy</span><span class="o">.</span><span class="n">ndimage</span><span class="o">.</span><span class="n">zoom</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">factors</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_save_gray_png</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">image</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write a 2D image as an 8-bit grayscale PNG (``SaveImage`` with ``bpp=8``)."""</span>
+    <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">SaveImage</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">image</span><span class="p">,</span> <span class="n">bpp</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_save_rgb_png</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">rgb</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Write an HxWx3 uint8 array as an RGB PNG."""</span>
     <span class="n">dirname</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
@@ -1140,7 +1201,8 @@
                            <span class="n">fixedImage</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                            <span class="n">warpedImage</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                            <span class="n">scalar</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
-                           <span class="n">CropUndefined</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+                           <span class="n">CropUndefined</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+                           <span class="n">writer</span><span class="p">:</span> <span class="n">BackgroundFileWriter</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Warp mapped→control and optionally write overlay, difference, and warped PNGs.</span>
 
 <span class="sd">    Overlay uses Pyre ChannelDodge colors: mapped/source → magenta (R+B),</span>
@@ -1148,6 +1210,10 @@
 <span class="sd">    Any of ``overlay_path``, ``diff_path``, or ``warped_path`` that is ``None``</span>
 <span class="sd">    skips that product. Performs a single warp regardless of how many outputs</span>
 <span class="sd">    are requested.</span>
+
+<span class="sd">    With a *writer*, the PNGs are encoded and written on its threads and may not</span>
+<span class="sd">    exist yet when this returns; the caller waits on the writer before relying on</span>
+<span class="sd">    them. Output bytes are the same either way.</span>
 
 <span class="sd">    :returns: Host NumPy warped image array (control/target space).</span>
 <span class="sd">    """</span>
@@ -1179,8 +1245,14 @@
             <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">ImageParamToImageArray</span><span class="p">(</span><span class="n">control_param</span><span class="p">))</span>
         <span class="n">control_host</span> <span class="o">=</span> <span class="n">_resize_image_to_shape</span><span class="p">(</span><span class="n">control_host</span><span class="p">,</span> <span class="n">target_shape</span><span class="p">)</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">save</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="kc">None</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">writer</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">writer</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">save</span><span class="p">)</span>
+
     <span class="k">if</span> <span class="n">warped_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">SaveImage</span><span class="p">(</span><span class="n">warped_path</span><span class="p">,</span> <span class="n">warped_host</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">,</span> <span class="n">bpp</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+        <span class="n">write</span><span class="p">(</span><span class="n">warped_path</span><span class="p">,</span> <span class="n">functools</span><span class="o">.</span><span class="n">partial</span><span class="p">(</span><span class="n">_save_gray_png</span><span class="p">,</span> <span class="n">image</span><span class="o">=</span><span class="n">warped_host</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">))</span>
 
     <span class="k">if</span> <span class="n">overlay_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">assert</span> <span class="n">control_host</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
@@ -1188,14 +1260,14 @@
         <span class="n">control_u8</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">image_to_uint8</span><span class="p">(</span><span class="n">control_host</span><span class="p">)</span>
         <span class="c1"># Mapped/source → magenta (R+B); control/target → green (G)</span>
         <span class="n">rgb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">warped_u8</span><span class="p">,</span> <span class="n">control_u8</span><span class="p">,</span> <span class="n">warped_u8</span><span class="p">],</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-        <span class="n">_save_rgb_png</span><span class="p">(</span><span class="n">overlay_path</span><span class="p">,</span> <span class="n">rgb</span><span class="p">)</span>
+        <span class="n">write</span><span class="p">(</span><span class="n">overlay_path</span><span class="p">,</span> <span class="n">functools</span><span class="o">.</span><span class="n">partial</span><span class="p">(</span><span class="n">_save_rgb_png</span><span class="p">,</span> <span class="n">rgb</span><span class="o">=</span><span class="n">rgb</span><span class="p">))</span>
 
     <span class="k">if</span> <span class="n">diff_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">assert</span> <span class="n">control_host</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
         <span class="n">warped_u8</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">image_to_uint8</span><span class="p">(</span><span class="n">warped_host</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
         <span class="n">control_u8</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">image_to_uint8</span><span class="p">(</span><span class="n">control_host</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
         <span class="n">diff</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">control_u8</span> <span class="o">-</span> <span class="n">warped_u8</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
-        <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">SaveImage</span><span class="p">(</span><span class="n">diff_path</span><span class="p">,</span> <span class="n">diff</span><span class="p">,</span> <span class="n">bpp</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+        <span class="n">write</span><span class="p">(</span><span class="n">diff_path</span><span class="p">,</span> <span class="n">functools</span><span class="o">.</span><span class="n">partial</span><span class="p">(</span><span class="n">_save_gray_png</span><span class="p">,</span> <span class="n">image</span><span class="o">=</span><span class="n">diff</span><span class="p">))</span>
 
     <span class="k">return</span> <span class="n">warped_host</span></div>
 
@@ -1211,6 +1283,27 @@
     <span class="p">)</span>
     <span class="n">host_grid</span><span class="o">.</span><span class="n">TargetPoints</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">target_points</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">host_grid</span>
+
+
+<div class="viewcode-block" id="precompute_forward_fallback">
+<a class="viewcode-back" href="../../api/nornir_imageregistration.html#nornir_imageregistration.assemble.precompute_forward_fallback">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">precompute_forward_fallback</span><span class="p">(</span><span class="n">transform</span><span class="p">:</span> <span class="n">ITransform</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Solve *transform*'s forward RBF fallback now, so pickled copies carry the weights.</span>
+
+<span class="sd">    Grid and mesh transforms solve their RBF fallback lazily, and the weights travel</span>
+<span class="sd">    with the object only once solved. MosaicToVolume pickles one slice-to-volume</span>
+<span class="sd">    transform into every tile task, so each of ~900 tasks per section re-solved the same</span>
+<span class="sd">    system: on srv (RC3, 2026-11-02) ~40 s per section on all 128 cores, with</span>
+<span class="sd">    scipy.linalg.solve at 98% of every worker. Does nothing for other transforms.</span>
+<span class="sd">    """</span>
+    <span class="n">continuous</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">transform</span><span class="p">,</span> <span class="s1">'_continuous_transform'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="n">rbf</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">continuous</span><span class="p">,</span> <span class="s1">'_forward_rbf'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">rbf</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">transform</span><span class="p">),</span> <span class="s1">'ForwardRBFInstance'</span><span class="p">):</span>
+        <span class="n">rbf</span> <span class="o">=</span> <span class="n">transform</span><span class="o">.</span><span class="n">ForwardRBFInstance</span>  <span class="c1"># type: ignore[attr-defined]</span>
+    <span class="n">precompute</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">rbf</span><span class="p">,</span> <span class="s1">'PrecomputeWeights'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">precompute</span><span class="p">):</span>
+        <span class="n">precompute</span><span class="p">()</span></div>
+
 
 
 <div class="viewcode-block" id="transform_for_host_assembly">

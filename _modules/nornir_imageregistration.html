@@ -1,0 +1,605 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>nornir_imageregistration &mdash; Nornir 1.7.30 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=82b3627e"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Nornir
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../start.html">Start here</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../host_requirements.html">Host requirements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Overview</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Deployment &amp; Configuration</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../deployment/index.html">Deployment and configuration</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../overview_alignment_theory.html">Overview of volume building</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../guides/index.html">Guides</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Agents and contributors</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../agents.html">Agents and contributors</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Performance</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../performance/index.html">Performance</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../packages/index.html">Packages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pipelines.html">Pipeline catalogue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/index.html">API reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../docker/index.html">Docker images</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/index.html">Development</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Nornir</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">nornir_imageregistration</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for nornir_imageregistration</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""</span>
+
+<span class="sd">alignment_record</span>
+<span class="sd">----------------</span>
+
+<span class="sd">.. autoclass:: nornir_imageregistration.alignment_record.AlignmentRecord</span>
+
+<span class="sd">core</span>
+<span class="sd">----</span>
+
+<span class="sd">.. automodule:: nornir_imageregistration.core</span>
+<span class="sd">   :members:</span>
+
+<span class="sd">assemble</span>
+<span class="sd">--------</span>
+
+<span class="sd">.. automodule:: nornir_imageregistration.assemble</span>
+<span class="sd">   :members:</span>
+
+<span class="sd">assemble_tiles</span>
+<span class="sd">--------------</span>
+
+<span class="sd">.. automodule:: nornir_imageregistration.assemble_tiles</span>
+
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">types</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Any</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDArray</span><span class="p">,</span> <span class="n">DTypeLike</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_shared.mathhelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">RoundingPrecision</span>
+
+<span class="c1"># CUDA pathfinder canary subprocess fails under debugpy; bootstrap before any cupy import.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.computational_lib</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_computational_lib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.computational_lib</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ComputationLib</span><span class="p">,</span>
+    <span class="n">GetActiveComputationLib</span><span class="p">,</span>
+    <span class="n">HasCupy</span><span class="p">,</span>
+    <span class="n">HasCuVS</span><span class="p">,</span>
+    <span class="n">SetActiveComputationLib</span><span class="p">,</span>
+    <span class="n">TryInitCupyContext</span><span class="p">,</span>
+    <span class="n">UsingCupy</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="k">if</span> <span class="n">_computational_lib</span><span class="o">.</span><span class="n">_has_cupy</span> <span class="ow">and</span> <span class="n">_computational_lib</span><span class="o">.</span><span class="n">cp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">cp</span> <span class="o">=</span> <span class="n">_computational_lib</span><span class="o">.</span><span class="n">cp</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.cupy_thunk</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cp</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.cupyx_thunk</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cupyx_thunk</span>
+
+
+<div class="viewcode-block" id="ReleaseCupyMemoryPools">
+<a class="viewcode-back" href="../api/nornir_imageregistration.html#nornir_imageregistration.ReleaseCupyMemoryPools">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">ReleaseCupyMemoryPools</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return this process's cached CuPy device and pinned blocks to the driver, so other processes can use them.</span>
+
+<span class="sd">    Each CuPy pool keeps its peak for the life of the process, and the GPU is shared by several pipelines.</span>
+<span class="sd">    Frees the device pool, then the pinned host pool. A no-op on the NumPy thunk, which has no pools.</span>
+<span class="sd">    """</span>
+    <span class="n">pool</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cp</span><span class="p">,</span> <span class="s1">'get_default_memory_pool'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">pool</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">pool</span><span class="p">()</span><span class="o">.</span><span class="n">free_all_blocks</span><span class="p">()</span>
+    <span class="n">pinned_pool</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cp</span><span class="p">,</span> <span class="s1">'get_default_pinned_memory_pool'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">pinned_pool</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">pinned_pool</span><span class="p">()</span><span class="o">.</span><span class="n">free_all_blocks</span><span class="p">()</span></div>
+
+
+
+<span class="c1"># Disable decompression bomb protection since we are dealing with huge images on purpose</span>
+<span class="n">Image</span><span class="o">.</span><span class="n">MAX_IMAGE_PIXELS</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">collections.abc</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.headless</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_headless</span>
+
+<span class="c1"># An explicit MPLBACKEND wins: forcing qtAgg here overrode MPLBACKEND=Agg for every batch run on a desktop.</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"MPLBACKEND"</span><span class="p">):</span>
+    <span class="n">matplotlib</span><span class="o">.</span><span class="n">use</span><span class="p">(</span><span class="s2">"Agg"</span> <span class="k">if</span> <span class="n">is_headless</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"qtAgg"</span><span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">ioff</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">default_image_dtype</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">DTypeLike</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    :return: The default dtype for image data</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">float16</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">default_depth_image_dtype</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">DTypeLike</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    :return: The default dtype for image data</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">float32</span>
+
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.debugging</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">debugging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.debugging</span><span class="w"> </span><span class="kn">import</span> <span class="n">in_debug_mode</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.temporaryfiles</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">temporaryfiles</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.temporaryfiles</span><span class="w"> </span><span class="kn">import</span> <span class="n">gettempdir</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.mathfuncs</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.type_info</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">typing</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.type_info</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.mmap_metadata</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mmap_metadata</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.mmap_metadata</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.nornir_image_types</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nornir_image_types</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.nornir_image_types</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">exceptions</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">MissingTilesetInputError</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">GetComputationModule</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">types</span><span class="o">.</span><span class="n">ModuleType</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the computational module in use (numpy or cupy)."""</span>
+    <span class="k">return</span> <span class="n">cp</span> <span class="k">if</span> <span class="n">UsingCupy</span><span class="p">()</span> <span class="k">else</span> <span class="n">np</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ParamToDtype</span><span class="p">(</span><span class="n">param</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="n">DTypeLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DTypeLike</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the dtype of param (array or scalar); for arrays, returns array.dtype."""</span>
+    <span class="k">if</span> <span class="n">param</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"'None' cannot be converted to a dtype"</span><span class="p">)</span>
+
+    <span class="n">dtype</span> <span class="o">=</span> <span class="n">param</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nditer</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">dtype</span><span class="o">.</span><span class="n">dtype</span>
+
+    <span class="k">return</span> <span class="n">dtype</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">__DetermineDType</span><span class="p">(</span><span class="n">array</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="n">NDArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DTypeLike</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Given a numpy/cupy array, or a sequence, determine an appropriate dtype"""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">dtype</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="s1">'dtype'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="s2">"dtype property on points object is not a numpy dtype"</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>  <span class="c1"># The points object doesn't have a dtype attribute or the type is incorrect</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">array</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">int</span><span class="p">):</span>
+            <span class="n">dtype</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">int32</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">dtype</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">float32</span>
+
+    <span class="k">return</span> <span class="n">dtype</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">IsFloatArray</span><span class="p">(</span><span class="n">param</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="n">DTypeLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return True if param is or has a floating-point dtype."""</span>
+    <span class="k">if</span> <span class="n">param</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">ParamToDtype</span><span class="p">(</span><span class="n">param</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">IsIntArray</span><span class="p">(</span><span class="n">param</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="n">DTypeLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return True if param is or has an integer dtype."""</span>
+    <span class="k">if</span> <span class="n">param</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">ParamToDtype</span><span class="p">(</span><span class="n">param</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">IsBoolArray</span><span class="p">(</span><span class="n">param</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="n">DTypeLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return True if param is or has a boolean dtype."""</span>
+    <span class="k">if</span> <span class="n">param</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">ParamToDtype</span><span class="p">(</span><span class="n">param</span><span class="p">),</span> <span class="nb">bool</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ImageMaxPixelValue</span><span class="p">(</span><span class="n">image</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The maximum value that can be stored in an image represented by integers"""</span>
+    <span class="n">probable_bpp</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">itemsize</span> <span class="o">*</span> <span class="mi">8</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">probable_bpp</span> <span class="o">&gt;</span> <span class="mi">8</span><span class="p">:</span>
+        <span class="k">if</span> <span class="s1">'i'</span> <span class="o">==</span> <span class="n">image</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span><span class="p">:</span>  <span class="c1"># Signed integers we use a smaller probable_bpp</span>
+            <span class="n">probable_bpp</span> <span class="o">-=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">probable_bpp</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ImageBpp</span><span class="p">(</span><span class="n">image</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the bits-per-pixel (depth) of the image array from its dtype itemsize."""</span>
+    <span class="n">probable_bpp</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">itemsize</span> <span class="o">*</span> <span class="mi">8</span><span class="p">)</span>
+    <span class="c1"># if probable_bpp &gt; 8:</span>
+    <span class="c1">#    if 'i' == dt.kind: #Signed integers we use a smaller probable_bpp</span>
+    <span class="c1">#        probable_bpp = probable_bpp - 1</span>
+    <span class="k">return</span> <span class="n">probable_bpp</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">IndexOfValues</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">numpy</span><span class="o">.</span><span class="n">typing</span><span class="o">.</span><span class="n">NDArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    :param array A: Array of length N that we want to return indices into</span>
+<span class="sd">    :param array values: Array of length M containing values we need to find in A</span>
+<span class="sd">    :returns: An array of length M containing the first index in A where the Values occur, or None</span>
+<span class="sd">    """</span>
+
+    <span class="n">sorter</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="s1">'left'</span><span class="p">,</span> <span class="n">sorter</span><span class="o">=</span><span class="n">sorter</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">EnsureArray</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Convert points to an array, preserving the input array's backend (numpy in → numpy out, cupy in → cupy out).</span>
+
+<span class="sd">    Sequences and scalars are treated as host data and become NumPy arrays.  Use</span>
+<span class="sd">    :func:`EnsureCupyArray` or :func:`EnsureNumpyArray` to force a specific backend.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">cp</span><span class="o">.</span><span class="n">get_array_module</span><span class="p">(</span><span class="n">points</span><span class="p">)</span> <span class="ow">is</span> <span class="n">cp</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">EnsureCupyArray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">EnsureNumpyArray</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Convert points to a NumPy array; CuPy arrays are transferred to host."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">collections</span><span class="o">.</span><span class="n">abc</span><span class="o">.</span><span class="n">Iterable</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"points must be Iterable"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">dtype</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">dtype</span> <span class="o">=</span> <span class="n">__DetermineDType</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">HasCupy</span><span class="p">()</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+            <span class="n">points</span> <span class="o">=</span> <span class="n">points</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>  <span class="c1"># type: ignore[union-attr]</span>
+            <span class="k">return</span> <span class="n">points</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># type: ignore[union-attr]</span>
+
+        <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">dtype</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">points</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">points</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">EnsureCupyArray</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Convert points to a CuPy array (GPU); copies from host if needed."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">collections</span><span class="o">.</span><span class="n">abc</span><span class="o">.</span><span class="n">Iterable</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"points must be Iterable"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">dtype</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">dtype</span> <span class="o">=</span> <span class="n">__DetermineDType</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
+
+        <span class="n">points</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">dtype</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">points</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># type: ignore[union-attr]</span>
+
+    <span class="k">return</span> <span class="n">points</span>  <span class="c1"># type: ignore[return-value]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">EnsurePointsAre1DNumpyArray</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">points</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">EnsurePointsAre1DCuPyArray</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Ensure points are a 1D CuPy array (raveled if needed)."""</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">EnsureCupyArray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">points</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">EnsurePointsAre1DArray</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Ensure points are a 1D array, preserving the input array's backend (numpy in → numpy out, cupy in → cupy out)."""</span>
+    <span class="k">if</span> <span class="n">cp</span><span class="o">.</span><span class="n">get_array_module</span><span class="p">(</span><span class="n">points</span><span class="p">)</span> <span class="ow">is</span> <span class="n">cp</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">EnsurePointsAre1DCuPyArray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">EnsurePointsAre1DNumpyArray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">EnsurePointsAre2DNumpyArray</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">points</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">EnsurePointsAre2DCuPyArray</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Ensure points are a 2D CuPy array (Nx2)."""</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">EnsureCupyArray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="n">points</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">EnsurePointsAre2DArray</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Ensure points are a 2D array (Nx2), preserving the input array's backend (numpy in → numpy out, cupy in → cupy out)."""</span>
+    <span class="k">if</span> <span class="n">cp</span><span class="o">.</span><span class="n">get_array_module</span><span class="p">(</span><span class="n">points</span><span class="p">)</span> <span class="ow">is</span> <span class="n">cp</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">EnsurePointsAre2DCuPyArray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">EnsurePointsAre2DNumpyArray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">EnsurePointsAre4xN_NumpyArray</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">]</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">]:</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">4</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"There are not 4 columns in the corrected array"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">points</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">EnsurePointsAre4xN_CuPyArray</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">]</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Ensure points are a CuPy array with 4 columns."""</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">EnsureCupyArray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">4</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"There are not 4 columns in the corrected array"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">points</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">EnsurePointsAre4xN_Array</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">]</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Ensure points are a 4-column array, preserving the input array's backend (numpy in → numpy out, cupy in → cupy out)."""</span>
+    <span class="k">if</span> <span class="n">cp</span><span class="o">.</span><span class="n">get_array_module</span><span class="p">(</span><span class="n">points</span><span class="p">)</span> <span class="ow">is</span> <span class="n">cp</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">EnsurePointsAre4xN_CuPyArray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">EnsurePointsAre4xN_NumpyArray</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_shared.mathhelper</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_shared.mathhelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">NearestPowerOfTwo</span><span class="p">,</span> <span class="n">RoundingPrecision</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.runtime_warnings</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">runtime_warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.runtime_warnings</span><span class="w"> </span><span class="kn">import</span> <span class="n">IgnoreRuntimeWarnings</span><span class="p">,</span> <span class="n">IgnoreUnderflow</span><span class="p">,</span> <span class="n">IgnoreOverflow</span><span class="p">,</span> \
+    <span class="n">IgnoreUnderAndOverflow</span><span class="p">,</span> <span class="n">IgnoreLinAlgWarning</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.shared_mem_metadata</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.shared_mem_metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">Shared_Mem_Metadata</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.transformed_image_data</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.transformed_image_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">ITransformedImageData</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.igrid</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">igrid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.igrid</span><span class="w"> </span><span class="kn">import</span> <span class="n">IGrid</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.spatial</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">spatial</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.spatial</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.pillow_helpers</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pillow_helpers</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.noise_crush</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">noise_crush</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.noise_crush</span><span class="w"> </span><span class="kn">import</span> <span class="n">CrushParams</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.image_stats</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">image_stats</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.image_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">ImageStats</span><span class="p">,</span> <span class="n">Prune</span><span class="p">,</span> <span class="n">Histogram</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.image_permutation_helper</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">image_permutation_helper</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.image_permutation_helper</span><span class="w"> </span><span class="kn">import</span> <span class="n">ImagePermutationHelper</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.core</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">core</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.core</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.alignment_record</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">alignment_record</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.alignment_record</span><span class="w"> </span><span class="kn">import</span> <span class="n">AlignmentRecord</span><span class="p">,</span> <span class="n">EnhancedAlignmentRecord</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.phasecorrelation</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">phasecorrelation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.phasecorrelation</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.settings</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">settings</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.transforms</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">transforms</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.transforms</span><span class="w"> </span><span class="kn">import</span> <span class="n">ITransform</span><span class="p">,</span> <span class="n">ITransformChangeEvents</span><span class="p">,</span> <span class="n">ITransformTranslation</span><span class="p">,</span> \
+    <span class="n">IDiscreteTransform</span><span class="p">,</span> <span class="n">ITransformScaling</span><span class="p">,</span> <span class="n">IControlPoints</span><span class="p">,</span> <span class="n">ITransformTargetRotation</span><span class="p">,</span> <span class="n">ITransformSourceRotation</span><span class="p">,</span> \
+    <span class="n">IGridTransform</span><span class="p">,</span> <span class="n">ITriangulatedSourceSpace</span><span class="p">,</span> <span class="n">ITriangulatedTargetSpace</span><span class="p">,</span> <span class="n">ITransformRelativeScaling</span><span class="p">,</span> \
+    <span class="n">IRigidTransform</span><span class="p">,</span> <span class="n">ITransfomFlip</span><span class="p">,</span> <span class="n">ITransformFlip</span><span class="p">,</span> <span class="n">IControlPointAddRemove</span><span class="p">,</span> <span class="n">IControlPointEdit</span><span class="p">,</span> <span class="n">ISourceSpaceControlPointEdit</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.files</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">files</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.files</span><span class="w"> </span><span class="kn">import</span> <span class="n">MosaicFile</span><span class="p">,</span> <span class="n">StosFile</span><span class="p">,</span> <span class="n">AddStosTransforms</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.tile</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.tile</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tile</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.mosaic</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mosaic</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.mosaic</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mosaic</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.mosaic_tileset</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mosaic_tileset</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.mosaic_tileset</span><span class="w"> </span><span class="kn">import</span> <span class="n">MosaicTileset</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.stos_brute</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">stos_brute</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.tile_overlap</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tile_overlap</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.tileset</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tileset</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.tileset</span><span class="w"> </span><span class="kn">import</span> <span class="n">ShadeCorrectionTypes</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.assemble</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">assemble</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.assemble_tiles</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">assemble_tiles</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.layout</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">layout</span>
+<span class="c1"># refine_shared before local_distortion_correction: the latter imports many symbols</span>
+<span class="c1"># from refine_shared at module load; loading LDC first can fail with a partial package.</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.refine_shared</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">refine_shared</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.local_distortion_correction</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">local_distortion_correction</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.mosaic_refine</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mosaic_refine</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.stos_refine</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">stos_refine</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.stos_refine</span><span class="w"> </span><span class="kn">import</span> <span class="n">WeightMethod</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.stos_quality</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">stos_quality</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.tileset_functions</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tileset_functions</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.views</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">views</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.volume</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">volume</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.translate_report</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">translate_report</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.translate_report</span><span class="w"> </span><span class="kn">import</span> <span class="n">TranslateReport</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.arrange_mosaic</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">arrange_mosaic</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.arrange_mosaic</span><span class="w"> </span><span class="kn">import</span> <span class="n">TranslateTiles2</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.volume</span><span class="w"> </span><span class="kn">import</span> <span class="n">Volume</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.overlapmasking</span><span class="w"> </span><span class="kn">import</span> <span class="n">GetOverlapMask</span><span class="p">,</span> <span class="n">GetOverlapMaskOnDevice</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.mosaic_refine</span><span class="w"> </span><span class="kn">import</span> <span class="n">RefineMosaic</span><span class="p">,</span> <span class="n">RefineGridMosaic</span><span class="p">,</span> <span class="n">MosaicRefinementDiagnostics</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.stos_refine</span><span class="w"> </span><span class="kn">import</span> <span class="n">RefineStosFile</span><span class="p">,</span> <span class="n">RefineTransform</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.registration_control</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ProgressCallback</span><span class="p">,</span>
+    <span class="n">RegistrationCancelled</span><span class="p">,</span>
+    <span class="n">check_cancelled</span><span class="p">,</span>
+    <span class="n">report_progress</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.spatial.indices</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.views</span><span class="w"> </span><span class="kn">import</span> <span class="n">ShowWithPassFail</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.views.display_images</span><span class="w"> </span><span class="kn">import</span> <span class="n">ShowGrayscale</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.files.stosfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">StosFile</span><span class="p">,</span> <span class="n">AddStosTransforms</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.grid_subdivision</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CenteredGridDivision</span><span class="p">,</span>
+    <span class="n">ITKGridDivision</span><span class="p">,</span>
+    <span class="n">cell_unmasked_fractions</span><span class="p">,</span>
+    <span class="n">classify_fixed_grid_points</span><span class="p">,</span>
+    <span class="n">source_ok_for_grid_points</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.grid_layout_relax</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">build_fixed_mask_for_grid</span><span class="p">,</span>
+    <span class="n">create_grid_spacing_layout</span><span class="p">,</span>
+    <span class="n">propagate_masked_grid_positions</span><span class="p">,</span>
+    <span class="n">set_local_similarity_rest_offsets</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.pillow_helpers</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.pillow_helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_image_file_dtype</span><span class="p">,</span> <span class="n">dtype_for_pillow_image</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.blur</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">blur</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.distance</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">distance</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.image_filter_cache</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">image_filter_cache</span>
+
+<span class="c1"># In a remote process we need errors raised, otherwise we crash for the wrong reason and debugging is tougher. </span>
+<span class="n">np</span><span class="o">.</span><span class="n">seterr</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s1">'raise'</span><span class="p">,</span> <span class="n">over</span><span class="o">=</span><span class="s1">'raise'</span><span class="p">,</span> <span class="n">under</span><span class="o">=</span><span class="s1">'warn'</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s1">'raise'</span><span class="p">)</span>
+
+<span class="c1"># Public API is defined by the imports in this file; __all__ is a subset for tooling.</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'HasCupy'</span><span class="p">,</span> <span class="s1">'HasCuVS'</span><span class="p">,</span> <span class="s1">'ReleaseCupyMemoryPools'</span><span class="p">,</span> <span class="s1">'image_stats'</span><span class="p">,</span> <span class="s1">'core'</span><span class="p">,</span> <span class="s1">'files'</span><span class="p">,</span> <span class="s1">'views'</span><span class="p">,</span> <span class="s1">'transforms'</span><span class="p">,</span> <span class="s1">'spatial'</span><span class="p">,</span> <span class="s1">'ITransform'</span><span class="p">,</span>
+           <span class="s1">'ITransformChangeEvents'</span><span class="p">,</span>
+           <span class="s1">'ITransformTranslation'</span><span class="p">,</span> <span class="s1">'IDiscreteTransform'</span><span class="p">,</span> <span class="s1">'ITransformScaling'</span><span class="p">,</span> <span class="s1">'IControlPoints'</span><span class="p">]</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Nornir contributors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

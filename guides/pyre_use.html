@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Using Pyre &mdash; Nornir 1.7.6 documentation</title>
+  <title>Using Pyre &mdash; Nornir 1.7.30 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=6cfcd222"></script>
+      <script src="../_static/documentation_options.js?v=82b3627e"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -118,6 +118,11 @@
 <h1>Using Pyre<a class="headerlink" href="#using-pyre" title="Link to this heading"></a></h1>
 <p>Pyre is the interactive registration tool. Install it with <a class="reference internal" href="../packages/pyre_install.html"><span class="doc">Installing Pyre on Windows</span></a>, or run a developer build with <a class="reference internal" href="../development/pyre_development.html"><span class="doc">Pyre development</span></a>.</p>
 <p>Open a registration with <strong>File → Open STOS File</strong> (Ctrl+O). To register a new pair, open the images with <strong>File → Open Source Image</strong> and <strong>File → Open Target Image</strong>. <strong>File → Open STOS Folder Browser</strong> lists every <code class="docutils literal notranslate"><span class="pre">.stos</span></code> file in a folder. Save with <strong>File → Save STOS File</strong> (Ctrl+S).</p>
+<p>The Windows installer also opens <code class="docutils literal notranslate"><span class="pre">.stos</span></code> files from outside Pyre, each in a new Pyre window:</p>
+<ul class="simple">
+<li><p><strong>Double-click</strong> a <code class="docutils literal notranslate"><span class="pre">.stos</span></code> file in Explorer (or right-click → <strong>Open with → Pyre</strong>). Pyre is the default only if no other program had claimed <code class="docutils literal notranslate"><span class="pre">.stos</span></code>. From a command prompt: <code class="docutils literal notranslate"><span class="pre">pyre.exe</span> <span class="pre">&lt;path&gt;.stos</span></code>.</p></li>
+<li><p><strong>Links</strong> of the form <code class="docutils literal notranslate"><span class="pre">pyre://open?stos=&lt;path&gt;</span></code>, for example the <strong>Open in Pyre</strong> link on the review site. <code class="docutils literal notranslate"><span class="pre">&lt;path&gt;</span></code> is the full drive path (<code class="docutils literal notranslate"><span class="pre">Y:\Volumes\...</span></code>) or network path (<code class="docutils literal notranslate"><span class="pre">\\server\share\...</span></code>) of an existing <code class="docutils literal notranslate"><span class="pre">.stos</span></code> file, percent-encoded as one value (JavaScript <code class="docutils literal notranslate"><span class="pre">encodeURIComponent(path)</span></code>, Python <code class="docutils literal notranslate"><span class="pre">urllib.parse.quote(path,</span> <span class="pre">safe='')</span></code>). The browser asks before it starts Pyre. Pyre refuses any other link (web addresses, other file types, missing files, extra parameters) and says why.</p></li>
+</ul>
 <p>The same mouse and keyboard reference is built into Pyre: <strong>Help → Mouse and Keyboard Controls</strong> (F1).</p>
 <section id="menus">
 <h2>Menus<a class="headerlink" href="#menus" title="Link to this heading"></a></h2>

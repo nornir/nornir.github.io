@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager.pipelinemanager_iterate_filters &mdash; Nornir 1.7.6 documentation</title>
+  <title>nornir_buildmanager.pipelinemanager_iterate_filters &mdash; Nornir 1.7.30 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6cfcd222"></script>
+      <script src="../../_static/documentation_options.js?v=82b3627e"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -125,16 +125,6 @@
 <span class="n">POINT_LOOKUP_MAX</span> <span class="o">=</span> <span class="mi">32</span>
 <span class="n">OR_PREDICATE_MAX</span> <span class="o">=</span> <span class="mi">8</span>
 
-<span class="n">_STOS_TRANSFORM_XPATH</span> <span class="o">=</span> <span class="s1">'Block/StosGroup/SectionMappings/Transform'</span>
-<span class="n">_DIRECT_XPATH_BASES</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span>
-    <span class="s1">'Block/Section'</span><span class="p">,</span>
-    <span class="s1">'Section'</span><span class="p">,</span>
-    <span class="s1">'Channel'</span><span class="p">,</span>
-    <span class="s1">'Filter'</span><span class="p">,</span>
-    <span class="s1">'Block'</span><span class="p">,</span>
-    <span class="s1">'Transform'</span><span class="p">,</span>
-    <span class="n">_STOS_TRANSFORM_XPATH</span><span class="p">,</span>
-<span class="p">})</span>
 <span class="n">_REGEX_METACHARACTERS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="s1">'.^$*+?</span><span class="si">{}</span><span class="s1">[]</span><span class="se">\\</span><span class="s1">|()'</span><span class="p">)</span>
 
 
@@ -154,6 +144,9 @@
     <span class="n">literal</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">regex</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">Pattern</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">original</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span>
+    <span class="c1"># LITERAL only: True for an anchored ``^X$`` (equality); False for a bare literal,</span>
+    <span class="c1"># which is a prefix match like the ``re.match`` RequireMatch has always used.</span>
+    <span class="n">exact</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
 
 
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -193,11 +186,6 @@
     <span class="k">return</span> <span class="n">xp</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">is_direct_iterate_xpath</span><span class="p">(</span><span class="n">xpath</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return True when xpath is a v1 direct iterate path."""</span>
-    <span class="k">return</span> <span class="n">normalize_xpath_base</span><span class="p">(</span><span class="n">xpath</span><span class="p">)</span> <span class="ow">in</span> <span class="n">_DIRECT_XPATH_BASES</span>
-
-
 <span class="k">def</span><span class="w"> </span><span class="nf">_has_regex_metacharacters</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
     <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">character</span> <span class="ow">in</span> <span class="n">_REGEX_METACHARACTERS</span> <span class="k">for</span> <span class="n">character</span> <span class="ow">in</span> <span class="n">value</span><span class="p">)</span>
 
@@ -211,7 +199,7 @@
     <span class="k">if</span> <span class="n">anchored</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">inner</span> <span class="o">=</span> <span class="n">anchored</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">_has_regex_metacharacters</span><span class="p">(</span><span class="n">inner</span><span class="p">):</span>
-            <span class="k">return</span> <span class="n">MatchPattern</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="n">MatchPatternKind</span><span class="o">.</span><span class="n">LITERAL</span><span class="p">,</span> <span class="n">literal</span><span class="o">=</span><span class="n">inner</span><span class="p">,</span> <span class="n">original</span><span class="o">=</span><span class="n">regex_str</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">MatchPattern</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="n">MatchPatternKind</span><span class="o">.</span><span class="n">LITERAL</span><span class="p">,</span> <span class="n">literal</span><span class="o">=</span><span class="n">inner</span><span class="p">,</span> <span class="n">original</span><span class="o">=</span><span class="n">regex_str</span><span class="p">,</span> <span class="n">exact</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">_has_regex_metacharacters</span><span class="p">(</span><span class="n">regex_str</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">MatchPattern</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="n">MatchPatternKind</span><span class="o">.</span><span class="n">LITERAL</span><span class="p">,</span> <span class="n">literal</span><span class="o">=</span><span class="n">regex_str</span><span class="p">,</span> <span class="n">original</span><span class="o">=</span><span class="n">regex_str</span><span class="p">)</span>
@@ -284,7 +272,12 @@
     <span class="n">attribute_text</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">attribute_value</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">pattern</span><span class="o">.</span><span class="n">kind</span> <span class="ow">is</span> <span class="n">MatchPatternKind</span><span class="o">.</span><span class="n">LITERAL</span><span class="p">:</span>
         <span class="k">assert</span> <span class="n">pattern</span><span class="o">.</span><span class="n">literal</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="k">return</span> <span class="n">attribute_text</span> <span class="o">==</span> <span class="n">pattern</span><span class="o">.</span><span class="n">literal</span>
+        <span class="c1"># A bare literal keeps re.match semantics (prefix): -Channels Registered selects</span>
+        <span class="c1"># the Registered_TEM channel. Equality here made ExportImages export nothing (RC3,</span>
+        <span class="c1"># 2026-11-02).</span>
+        <span class="k">if</span> <span class="n">pattern</span><span class="o">.</span><span class="n">exact</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">attribute_text</span> <span class="o">==</span> <span class="n">pattern</span><span class="o">.</span><span class="n">literal</span>
+        <span class="k">return</span> <span class="n">attribute_text</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">pattern</span><span class="o">.</span><span class="n">literal</span><span class="p">)</span>
 
     <span class="k">assert</span> <span class="n">pattern</span><span class="o">.</span><span class="n">regex</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
     <span class="k">return</span> <span class="n">pattern</span><span class="o">.</span><span class="n">regex</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">attribute_text</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
@@ -482,33 +475,6 @@
                 <span class="k">return</span> <span class="n">candidates</span>
             <span class="k">return</span> <span class="kc">None</span>
 
-    <span class="n">transform_membership</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="k">for</span> <span class="n">attribute</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'ControlSectionNumber'</span><span class="p">,</span> <span class="s1">'MappedSectionNumber'</span><span class="p">):</span>
-        <span class="n">transform_membership</span> <span class="o">=</span> <span class="n">_membership_filter_for_attribute</span><span class="p">(</span><span class="n">filters</span><span class="p">,</span> <span class="n">attribute</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">transform_membership</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">membership_attribute</span> <span class="o">=</span> <span class="n">attribute</span>
-            <span class="k">break</span>
-
-    <span class="k">if</span> <span class="n">transform_membership</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">base_xpath</span> <span class="o">==</span> <span class="s1">'Transform'</span><span class="p">:</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">transform_membership</span><span class="o">.</span><span class="n">list_resolved</span><span class="p">:</span>
-            <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="n">transform_membership</span><span class="o">.</span><span class="n">allowed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">transform_membership</span><span class="o">.</span><span class="n">allowed</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">return</span> <span class="p">[]</span>
-
-        <span class="k">if</span> <span class="n">transform_membership</span><span class="o">.</span><span class="n">allowed</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="kc">None</span>
-
-        <span class="n">allowed_values</span> <span class="o">=</span> <span class="n">transform_membership</span><span class="o">.</span><span class="n">allowed</span>
-        <span class="k">assert</span> <span class="n">allowed_values</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">allowed_values</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">POINT_LOOKUP_MAX</span><span class="p">:</span>
-            <span class="n">candidates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">XElementWrapper</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">allowed_values</span><span class="p">:</span>
-                <span class="n">element</span> <span class="o">=</span> <span class="n">root_for_search</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Transform[@</span><span class="si">{</span><span class="n">membership_attribute</span><span class="si">}</span><span class="s2">='</span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">']"</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">element</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">element_passes_iterate_filters</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">filters</span><span class="p">):</span>
-                    <span class="n">candidates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">element</span><span class="p">)</span>
-            <span class="k">return</span> <span class="n">candidates</span>
-        <span class="k">return</span> <span class="kc">None</span>
-
     <span class="n">literal_child_lookup</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s1">'Channel'</span><span class="p">:</span> <span class="p">(</span><span class="s1">'Channel'</span><span class="p">,</span> <span class="s1">'Name'</span><span class="p">),</span>
         <span class="s1">'Filter'</span><span class="p">:</span> <span class="p">(</span><span class="s1">'Filter'</span><span class="p">,</span> <span class="s1">'Name'</span><span class="p">),</span>
@@ -519,29 +485,28 @@
         <span class="n">literal_filter</span> <span class="o">=</span> <span class="n">_literal_match_filter_for_attribute</span><span class="p">(</span><span class="n">filters</span><span class="p">,</span> <span class="n">attribute_name</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">literal_filter</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">assert</span> <span class="n">literal_filter</span><span class="o">.</span><span class="n">pattern</span><span class="o">.</span><span class="n">literal</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="n">element</span> <span class="o">=</span> <span class="n">root_for_search</span><span class="o">.</span><span class="n">GetChildByAttrib</span><span class="p">(</span><span class="n">element_name</span><span class="p">,</span> <span class="n">attribute_name</span><span class="p">,</span> <span class="n">literal_filter</span><span class="o">.</span><span class="n">pattern</span><span class="o">.</span><span class="n">literal</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">element</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="p">[]</span>
-        <span class="k">if</span> <span class="n">element_passes_iterate_filters</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">filters</span><span class="p">):</span>
-            <span class="k">return</span> <span class="p">[</span><span class="n">element</span><span class="p">]</span>
-        <span class="k">return</span> <span class="p">[]</span>
+        <span class="n">literal</span> <span class="o">=</span> <span class="n">literal_filter</span><span class="o">.</span><span class="n">pattern</span><span class="o">.</span><span class="n">literal</span>
+        <span class="k">assert</span> <span class="n">literal</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">literal_filter</span><span class="o">.</span><span class="n">pattern</span><span class="o">.</span><span class="n">exact</span><span class="p">:</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">literal</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Prefix literal: pick matching names from the children and their *_Link stubs</span>
+            <span class="c1"># without loading anything, then load only those.</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span>
+                <span class="nb">str</span><span class="p">(</span><span class="n">child</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attribute_name</span><span class="p">))</span>
+                <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">root_for_search</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">child</span><span class="o">.</span><span class="n">tag</span> <span class="ow">in</span> <span class="p">(</span><span class="n">element_name</span><span class="p">,</span> <span class="n">element_name</span> <span class="o">+</span> <span class="s1">'_Link'</span><span class="p">)</span>
+                <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">child</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attribute_name</span><span class="p">,</span> <span class="s1">''</span><span class="p">))</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">literal</span><span class="p">)})</span>
+        <span class="n">candidates</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+            <span class="n">element</span> <span class="o">=</span> <span class="n">root_for_search</span><span class="o">.</span><span class="n">GetChildByAttrib</span><span class="p">(</span><span class="n">element_name</span><span class="p">,</span> <span class="n">attribute_name</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">element</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">element_passes_iterate_filters</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">filters</span><span class="p">):</span>
+                <span class="n">candidates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">element</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">candidates</span>
 
-    <span class="k">if</span> <span class="n">base_xpath</span> <span class="o">==</span> <span class="n">_STOS_TRANSFORM_XPATH</span><span class="p">:</span>
-        <span class="k">for</span> <span class="n">attribute</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'ControlSectionNumber'</span><span class="p">,</span> <span class="s1">'MappedSectionNumber'</span><span class="p">):</span>
-            <span class="n">membership</span> <span class="o">=</span> <span class="n">_membership_filter_for_attribute</span><span class="p">(</span><span class="n">filters</span><span class="p">,</span> <span class="n">attribute</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">membership</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">membership</span><span class="o">.</span><span class="n">list_resolved</span> <span class="ow">or</span> <span class="n">membership</span><span class="o">.</span><span class="n">allowed</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">continue</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">membership</span><span class="o">.</span><span class="n">allowed</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="k">return</span> <span class="p">[]</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">membership</span><span class="o">.</span><span class="n">allowed</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">POINT_LOOKUP_MAX</span><span class="p">:</span>
-                <span class="n">candidates</span> <span class="o">=</span> <span class="p">[]</span>
-                <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">membership</span><span class="o">.</span><span class="n">allowed</span><span class="p">:</span>
-                    <span class="n">element</span> <span class="o">=</span> <span class="n">root_for_search</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Transform[@</span><span class="si">{</span><span class="n">attribute</span><span class="si">}</span><span class="s2">='</span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">']"</span><span class="p">)</span>
-                    <span class="k">if</span> <span class="n">element</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">element_passes_iterate_filters</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">filters</span><span class="p">):</span>
-                        <span class="n">candidates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">element</span><span class="p">)</span>
-                <span class="k">return</span> <span class="n">candidates</span>
-
+    <span class="c1"># Transforms have no point lookup: a SectionMappings holds several transforms sharing a</span>
+    <span class="c1"># MappedSectionNumber (and every StosGroup one per section), so a single find per section</span>
+    <span class="c1"># number cannot serve them; the caller's filtered findall does.</span>
     <span class="k">return</span> <span class="kc">None</span>
 
 
@@ -619,10 +584,6 @@
     <span class="n">long_list_candidates</span> <span class="o">=</span> <span class="n">_try_long_list_section_candidates</span><span class="p">(</span><span class="n">root_for_search</span><span class="p">,</span> <span class="n">base_xpath</span><span class="p">,</span> <span class="n">filters</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">long_list_candidates</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">yield from</span> <span class="n">long_list_candidates</span>
-        <span class="k">return</span>
-
-    <span class="k">if</span> <span class="n">is_direct_iterate_xpath</span><span class="p">(</span><span class="n">xpath</span><span class="p">)</span> <span class="ow">and</span> <span class="n">filters</span><span class="p">:</span>
-        <span class="k">yield from</span> <span class="n">_findall_filtered</span><span class="p">(</span><span class="n">root_for_search</span><span class="p">,</span> <span class="n">xpath</span><span class="p">,</span> <span class="n">filters</span><span class="p">)</span>
         <span class="k">return</span>
 
     <span class="k">if</span> <span class="n">filters</span><span class="p">:</span>

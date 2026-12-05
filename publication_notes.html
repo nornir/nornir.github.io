@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Publication notes: nornir &mdash; Nornir 1.7.6 documentation</title>
+  <title>Publication notes: nornir &mdash; Nornir 1.7.30 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=6cfcd222"></script>
+      <script src="_static/documentation_options.js?v=82b3627e"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -133,6 +133,11 @@ at most 2048²: $h = (a - b - c + d)/2$ for each 2x2 block, $\hat\sigma = \mathr
 Section $\hat\sigma$ is the median over up to 16 evenly sampled tiles. Crush: $\Delta = \max(1, \mathrm{round}(k\hat\sigma))$,
 $q = \min(\lfloor \max(x - o, 0)/\Delta \rfloor, 2^b - 1)$, $o = \min(0, \lfloor x_{\min} \rfloor)$ for signed data else 0;
 recovery $\hat x = q\Delta + \Delta/2 + o$. Added error: RMS $\Delta/\sqrt{12}$ ($0.72\hat\sigma$ at $k = 2.5$).</p>
+<p>Coarser levels of a crushed section (level rule 1, <code class="docutils literal notranslate"><span class="pre">noise_crush.level_params</span></code>): with $\ell, h$ the counts
+(bin centres) of the level-1 code histogram’s 0.1th and 99.9th percentile codes, bin 0, the top code and the camera’s
+clip code left out, level $d &gt; 1$ has $\Delta_d = \max(k\hat\sigma/d, (h - \ell)/255)$, $o_d = \ell$, 8 bits:
+$q_d = \min(\max(\lfloor (x - o_d)/\Delta_d \rfloor, 0), 255)$, $\hat x = (q_d + 1/2)\Delta_d + o_d$. Each level is the
+level above decoded to counts (code 0 at its bin’s lower edge $o$), shrunk in float (Lanczos), then quantized once.</p>
 <p>Circle carry, five-point mean scale (Sam2Trainer <code class="docutils literal notranslate"><span class="pre">docs/depth_relative_trust.md</span></code>, section 7):
 $c’ = \Phi(c)$, $R’ = R \cdot \frac{1}{4} \sum_{k=1}^{4} \lVert \Phi(c + R e_k) - \Phi(c) \rVert / R$, with
 $\Phi = T_t^{-1} \circ C \circ T_s$.</p>
@@ -142,10 +147,115 @@ keeps $o \ge 0.60$.</p>
 <code class="docutils literal notranslate"><span class="pre">lookat_from_display_position</span></code>): find the source-space camera centre $\ell$ with $T(\ell) = d$ for a display point $d$
 by $\ell_0 = T^{-1}(d)$, $\ell_{k+1} = \ell_k + T^{-1}(d) - T^{-1}(T(\ell_k))$, keeping the best $\ell_k$ and stopping
 when $\lVert T(\ell_k) - d \rVert_\infty \le 0.01$ px or after 8 steps ($T$ maps source to target).</p>
+<p>Masked registration (<code class="docutils literal notranslate"><span class="pre">nornir_imageregistration/masked_correlation.py</span></code>). Band-pass on valid pixels by normalized
+convolution: $L_\sigma = G_\sigma * (I M) / G_\sigma * M$, $B = L_{\sigma_{lo}} - L_{\sigma_{hi}}$, valid where $M$ and
+$G_{\sigma_{hi}} * M \ge 0.1$; defaults $\sigma_{lo} = 1$, $\sigma_{hi} = \max(4, \text{short side}/16)$ (provisional).
+Masked NCC at shift $u$ over the pixels valid in both images, from six FFTs: with $f, g$ zeroed outside masks $m_f, m_g$
+and $\star$ the cross-correlation, $n = m_f \star m_g$, $S_f = f \star m_g$, $S_{f^2} = f^2 \star m_g$, $S_g = m_f \star g$,
+$S_{g^2} = m_f \star g^2$, $S_{fg} = f \star g$;
+$r = (S_{fg} - S_f S_g/n) / \sqrt{(S_{f^2} - S_f^2/n)(S_{g^2} - S_g^2/n)}$, invalid where
+$n &lt; 0.25 \min(|m_f|, |m_g|)$ or either variance is flat. The peak is found on $(r + 1)/2$ with the existing
+<code class="docutils literal notranslate"><span class="pre">find_peak</span></code>, so <code class="docutils literal notranslate"><span class="pre">weight</span></code> and <code class="docutils literal notranslate"><span class="pre">peak_ratio</span></code> keep their definitions on a new surface.</p>
 </section>
 <section id="algorithmic-decisions">
 <h2>Algorithmic decisions<a class="headerlink" href="#algorithmic-decisions" title="Link to this heading"></a></h2>
 <ul class="simple">
+<li><p><strong>2026-11-21 Mosaic translate keeps a tile pair only if its masked NCC is at least half the section median.</strong>
+Stage 5 of masked registration: translate measures each overlap by band-pass + masked NCC (Padfield 2012) instead
+of noise-filled phase correlation. The phase weight could not separate seam pairs with no match anywhere in their
+overlap (RC1_Crush 4: weight 0.38-0.44, masked NCC 0.12-0.18) from real matches (weight 0.6-2.2), and a whole tile
+column followed the seam pairs 600-750 px out. Gate: NCC $\ge$ <code class="docutils literal notranslate"><span class="pre">MATCH_NCC_RATIO</span></code> (0.5) $\times$ the median NCC of
+every pair measured so far in the translate. True matches measured 0.74-1.10 of the median. A/B against HEAD
+(gross error = more than 250 px from a reference layout): RC1 s3 confident pairs improved (41-49 648 to 37 px,
+48-49 292 to 29 px, median 96 to 66 px); RC1 s4’s seam column still moved (step 4052-4135 px against ~3300 in the
+2022 layout, HEAD ~3940), cause not found; RC2 0400’s worst pair worsened (66 to 152 px), 0800’s improved (226 to
+135 px). James chose to publish with these mixed results (2026-11-21); seams are fixed with pins. Rejected: peak
+uniqueness (peak_ratio) as the gate, which did not separate the labelled pairs; 0.65, which dropped more true
+matches on RC1 s3. The translate report now calls an overlap matched when its NCC is significantly above zero,
+using the effective sample size of Clifford et al. (1989) and a 5% false discovery rate over the section
+(Benjamini &amp; Hochberg 1995), replacing half the median, which left 6-9 false seams in each of RC2 0400 and 0800.
+Where: <code class="docutils literal notranslate"><span class="pre">nornir_imageregistration/arrange_mosaic.py</span></code> (<code class="docutils literal notranslate"><span class="pre">_FindTileOffsets</span></code>), <code class="docutils literal notranslate"><span class="pre">translate_report.py</span></code>.</p></li>
+<li><p><strong>2026-11-19 Registration leaves masked pixels out instead of filling them with noise.</strong> Every path used to replace
+masked pixels, padding and rotation corners with random noise and then run a partly whitened phase correlation
+($|F|^{0.65}$). Near a tissue edge the window is then part noise: the true peak weakens, edge and noise peaks can
+win, and the result is random (StosBrute angle weights varied 11-17% run to run). Pyre’s Spacebar was reported
+“terrible around the edges”. Chosen: band-pass by normalized convolution, then masked NCC (Padfield 2012).
+Rejected: masked whitened correlation (dividing by the mask overlap after whitening spreads the mask edge over the
+whole surface, since whitening is a frequency-domain operation and the mask is spatial); plain masked NCC (no
+band-pass, so brightness gradients and large structures dominate the peak). Rolled out per path (Pyre Space,
+StosBrute, refine grid, mosaic translate/refine), recalibrating each path’s gates on named pairs. The log-polar
+angle/scale estimate keeps noise fill (a Fourier magnitude has no masked form); its candidates are scored masked.</p></li>
+<li><p><strong>2026-12-03 Each coarser level of a crushed section gets its own 8-bit step.</strong> Why: every level was shrunk from
+the level above and rounded back to the level-1 step $k\hat\sigma$; averaging $d^2$ pixels removes the noise that
+dithered those codes, so tissue kept 5-15 levels at ds16-64 (RC3-v2: median 13 codes at ds64, 1496 of 1592
+sections under 32). Float averages restored masked NCC (RC3 521-522 0.015 to 0.130, 522-524 0.108 to 0.177).
+The step is never finer than the averaged noise $k\hat\sigma/d$ and never needs more than 8 bits. Synthetic test
+(tissue 17$\sigma$ wide): distinct tissue values 9 to 126 at ds16, 7 to 170 at ds64; level 1 byte-identical.
+Levels record <code class="docutils literal notranslate"><span class="pre">CrushStep</span></code>/<code class="docutils literal notranslate"><span class="pre">CrushOffset</span></code>, pyramids and tilesets <code class="docutils literal notranslate"><span class="pre">CrushLevelRule=&quot;1&quot;</span></code>; levels without them are
+rebuilt by the pipeline. Prune scores are rescaled to level-1 steps (units <code class="docutils literal notranslate"><span class="pre">Level1NoiseSteps</span></code>) so the threshold
+keeps its meaning. Rejected: bumping <code class="docutils literal notranslate"><span class="pre">CRUSH_VERSION</span></code> (it would re-import level 1). James approved 2026-12-03.
+Where: <code class="docutils literal notranslate"><span class="pre">nornir_imageregistration/noise_crush.py</span></code> (<code class="docutils literal notranslate"><span class="pre">level_params</span></code>), <code class="docutils literal notranslate"><span class="pre">nornir_buildmanager/operations/crushlevels.py</span></code>.</p></li>
+<li><p><strong>2026-11-16 Crushed prune scores are in noise steps, threshold 400.</strong> Why: scores (sums of block standard
+deviations in the tile overlaps, Lev4, overlap 0.1) used to be rescaled by 255 / CrushCodeSpan to imitate
+the legacy 8-bit scale. On RC3 the code span (0.01-99.99% of the section’s codes) was 3-5x wider than the 2022
+contrast cutoffs, some of which were hand-set, so scores came out 3-5x lower than in 2022 by a different factor
+in each section (5 sections, score ratio matching span ratio within 1-5%) and no threshold meant the same thing
+twice. Scored in the stored codes, one unit is one noise step ($k\sigma$ counts), independent of brightness and
+span. On 7 RC3 sections blank, resin and fold tiles scored 130-510 and full tissue at least 686, apart from
+low-contrast sections (1005 median 579; 516 has no gap at all). James chose 400 (drops 1409’s blank tiles but 12,
+25’s fold tiles, 1005’s 8 worst fold tiles; nothing in 300, 1380, 1382). Rejected: tighter percentiles for the span
+(still per-section), the 2022 cutoffs per section (only where a legacy build exists), 450 and 500 (closer to
+1005’s tissue). Where: <code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/operations/pruneobj.py</span></code> (<code class="docutils literal notranslate"><span class="pre">CrushedScoreUnits</span></code>),
+<code class="docutils literal notranslate"><span class="pre">scripts/TEMBuildQuantized.sh</span></code>.</p></li>
+<li><p><strong>2026-11-01 Translate does not move misplaced blocks automatically; it flags them.</strong> Tried: for each block of
+$\ge 10$ tiles that no matching overlap connects to the main block, assemble both near the seam at ~32 px/pixel,
+score every shift within 3 tile widths by masked NCC (Padfield 2012), rank by Fisher z among shifts with NCC above
+a bar, refine, move, translate again, accept only if the blocks then hold together. On RC3 0800 with a displaced
+block it recovered the shift whenever the block kept a clean seam (86-427 tiles, 3,000-6,000 px, back within
+16 px; full pipeline accepted twice, moved tiles 21-44 px from reference against 7 px run-to-run noise), but missed
+when translate had bent the block (true shift NCC 0.25, 142 px internal spread), and on RC3 0633 accepted a move
+around a blank resin hole that looks wrong (smooth gradients give high NCC without alignment). Rejected as unsafe to
+run unattended; the report now flags such blocks even when no overlap joins them directly, and the fix is a manual
+offset. Details and code: <code class="docutils literal notranslate"><span class="pre">.cursor/issue-handoff/translate-block-recovery.md</span></code>.</p></li>
+<li><p><strong>2026-11-01 StosBrute reseeds the noise generator before each section pair.</strong> Why: the masked-area / padding
+noise came from one process-wide generator, so a pair’s result depended on the pairs before it. On a 7-section IDOC
+test volume (6 pairs, Blob at downsample 16, NumPy) two runs of the unchanged code gave different transforms for 5 of
+6 pairs, by up to 56 degrees on a weak pair (the threaded angle sweep draws noise in thread order). With a reseed per
+pair, single-threaded scoring gave byte-identical .stos files whatever ran before; the threaded NumPy sweep still
+varied on 1 of 6 pairs (0.6 degrees). <code class="docutils literal notranslate"><span class="pre">AlignSections</span></code> calls <code class="docutils literal notranslate"><span class="pre">StosBruteAll</span></code> once per block, which registers pairs one
+at a time on the active backend and saves the StosGroup at most every 15 s. A NumPy worker-process pool (2-4
+workers, same outputs) was tried and dropped, because <code class="docutils literal notranslate"><span class="pre">nornir_imageregistration</span></code> keeps pool children off the GPU
+and one CuPy pair (~19-25 s) beats one NumPy core (~73-104 s). Where:
+<code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/operations/stos_brute_pairs.py</span></code>, <code class="docutils literal notranslate"><span class="pre">block.py</span></code> (<code class="docutils literal notranslate"><span class="pre">StosBruteAll</span></code>).</p></li>
+<li><p><strong>2026-11-01 StosBrute pairs can run in several CuPy worker processes sharing one GPU (<code class="docutils literal notranslate"><span class="pre">-GpuWorkers</span> <span class="pre">N</span></code>).</strong> Why: about
+18 of CuPy’s ~25 s per pair is host NumPy (log-polar scale search) and the GPU was ~6-12% busy, so N CuPy processes
+interleave their GPU work while each does its host work on its own core. Workers are spawned, never forked (a
+forked child may inherit CUDA state), and opt in with <code class="docutils literal notranslate"><span class="pre">SetActiveComputationLib(cupy,</span> <span class="pre">allow_in_child=True)</span></code>; other
+pool children still run NumPy. Measured on the 6 IDOC test pairs (Blob at 16) repeated, Ryzen 9950X + RTX 4500 Ada,
+machine shared with other jobs using 10-19 cores: in process 6.4 pairs/min (GPU 12%), 2 workers 9.9, 4 workers 12.7
+(12 pairs, last round half empty), 8 workers 26.4 (24 pairs, GPU 52% mean, 91% peak); with 28 other cores busy:
+in process 1.7, 2 workers 9.0, 4 workers 12.7, 8 workers 15.8. Outputs were byte-identical for every N (per-pair
+reseed). About 500 MB GPU memory per worker (CuPy pool ~320 MB plus the CUDA context). Main-process prepare and
+publish took 2-9 ms per pair, so it is not the bottleneck. Where: <code class="docutils literal notranslate"><span class="pre">nornir_imageregistration/computational_lib.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/operations/stos_brute_pairs.py</span></code> (<code class="docutils literal notranslate"><span class="pre">GpuWorkerPairExecutor</span></code>).</p></li>
+<li><p><strong>2026-11-01 Translate checks that the mosaic holds together, by image, and applies manual offsets.</strong> Why: on RC3
+1637 a ~300-tile block sits ~5,500 px from its stage positions in the 2022 layout, and the current code leaves it
+at the stage positions, with no warning. Scoring overlaps across that block’s boundary (NCC at downsample 32): 2022
+layout median 0.34 (53% of 70 pairs above 0.3), current code 0.03 (none of 32), against ~0.5 inside the blocks. The
+pairs across the join were not reported as failed: translate measured them at a false peak near the stage offset
+and kept them, so a check on translate’s own grouping missed it. The check therefore works from the images: score
+every overlap on the final layout, link tiles through overlaps with NCC $\ge 0.5,\tilde\rho$ ($\tilde\rho$ the
+section median), and flag two components of $\ge 3$ tiles that touch only through non-matching overlaps ($\ge 2$
+scored). RC3 0800 holds as one component of 849 tiles plus 2 singles (median 0.75). Every 1637 layout, 2022
+included, splits into a left block of ~420 tiles and a right block of ~230-280 along a strip of poorly matched
+tiles near $x \approx 57{,}000$-$60{,}000$ px, so neither join is confirmed by the images (the 2022 mosaic is
+known to be misregistered).
+Manual offsets (<code class="docutils literal notranslate"><span class="pre">*_ManualOffsets.csv</span></code>) had been read into <code class="docutils literal notranslate"><span class="pre">TranslateSettings.known_offsets</span></code> and never used; they now
+enter the spring model with 10x the weight of any measured offset (measured weights are scaled down, since
+relaxation asserts weights $\le 1$ and normalizes them per node). Rejected: only widening the pair search; padding
+2 instead of 1 (the 2022 effective value, see f16c0f6 / #195) moved 1637’s block 1,800 px of the needed 1,800 in X
+but 1,100 of 5,200 in Y. Where: <code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/translate_report.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">arrange_mosaic.py</span></code> (<code class="docutils literal notranslate"><span class="pre">_apply_known_offsets</span></code>), <code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/operations/registration.py</span></code>.</p></li>
 <li><p><strong>2026-10-31 Mosaic grid refine measures each vertex with the ir-refine-grid estimator.</strong> Why: with the stop rule
 matched, Python still trailed the 2022 C++ grids by 4-33% seam MAE on RC3 (0800, 1061, 1300, 1637). The port had
 replaced the legacy <code class="docutils literal notranslate"><span class="pre">match_one_pair</span></code> with a single-peak phase correlation. The faithful port
@@ -225,6 +335,7 @@ re-registered the hovered point every 100-200 ms, and point alignment is not ide
 moved 0.3-1 px on every repeat indefinitely (process pool, synthetic image). The user chose once per point per hold
 over once per key press and over continuous re-registration. Where:
 <code class="docutils literal notranslate"><span class="pre">nornir-pyre/pyre/controllers/control_point_registration_queue.py</span></code> (<code class="docutils literal notranslate"><span class="pre">SpaceHoldRegistrations</span></code>).</p></li>
+<li><p><strong>2026-11-21 Masked StosBrute: exhaustive angle x scale grid evaluated at 512 px, plateau rescored at full resolution.</strong> Why: masked NCC (stage 3) costs 80-140 ms per pose, and the full grid (about 360 angles with flip x 28 scales, ~8000 scores) took ~640 s per RC1 ds64 pair on srv, about 2 weeks for 2049 pairs. The grid stays exhaustive; only its resolution changes. Every coarse entry within 90% of the best significance is rescored at full resolution (3-12 entries, each at its angle and sweep neighbours on the circle), because at 512 px the significance is flat over neighbouring scales (RC1_Crush 3-2: 0.958-0.988 within 5%) and a fixed top 3 missed the full grid’s seed. Validated on 14 RC1_Crush full-grid pairs (ds64 Blob, masks, flip): poses match within the final refine’s run-to-run spread (worst 6-1: -0.25% significance, 10.5 px at ds64) or score higher (5-2: +31%); on 3-2 both pick the identical seed. About 3-5x faster. A winner under 2x the best peak at another angle is logged as weak (clean pairs: 6-25x). Rejected: searching scale only near 1.0 (misses real scope differences; needs an option); the phase-correlation coarse grid (noise-filled, fell back to the full grid on masked pairs). Where: <code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/stos_brute.py</span></code> (<code class="docutils literal notranslate"><span class="pre">_find_best_angle_with_coarse_grid</span></code>, <code class="docutils literal notranslate"><span class="pre">_masked_coarse_plateau</span></code>).</p></li>
 <li><p><strong>2026-10-26 Exporter window placement: quarter-step lattice rejected; free placement under consideration, not implemented.</strong> Why: on RPC2 (set v3, <code class="docutils literal notranslate"><span class="pre">shapes.jsonl</span></code>, outlines simplified so approximate) 2,388 of about 5,500 masks that fit one 1024 crop sit between half-step (512 px) lattice positions and are split by the tile-aligned phase search (location 29308: 641 x 419 px, split 6% / 94%). A quarter-step lattice would fix only 1,234 of them; centring a window on the mask (clamped to contain the padded bbox) fixes all. The trainer sees one image per example with no tile-grid awareness, and the client/server fuse aligned 1024 cells at inference, so whole-object crops match inference better than clipped fragments. Image sharing (<code class="docutils literal notranslate"><span class="pre">group_windows</span></code>, identical windows only) is 1.8% of RPC2 v3 images (953 of 52,332), so a mask-specific window costs little. Rejected: quarter-step lattice (user, 2026-10-26; half the cases remain). Open: effect on training is unmeasured; needs a v4 export and a fixed whole-mask validation set. Any change is a new set number (<code class="docutils literal notranslate"><span class="pre">Training-set-naming.mdc</span></code>). Where: <code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/operations/segmentationtraining/geometry.py</span></code> (<code class="docutils literal notranslate"><span class="pre">place_mask_windows</span></code>).</p></li>
 <li><p><strong>2026-10-26 Pyre point registration: send CPU transforms to pool workers; one hovered point per press.</strong> Why: on a real STOS pair (3248 points, CuPy) a point took 3.4-10.1 s because the GPU grid/mesh transform was pickled to each cold worker, which started CUDA and compiled kernels (2.6-2.9 s per worker); a CPU rebuild of the transform brings it to about 0.12 s warm and 0.5-0.6 s on a worker’s first task. Hover-and-Space also added the hovered point to the shared selection, so press N aligned N points; each press now aligns one. The CPU and GPU snapshots differ by a median of 0.7 px (max about 3 px on 30 points), within the run-to-run variation of about 0.9 px, and both are equally accurate against a synthetic ground truth. Rejected: killing in-flight pool workers on cancel (the pool is shared; results are discarded instead). Where: <code class="docutils literal notranslate"><span class="pre">nornir-pyre/pyre/controllers/transformcontroller.py</span></code>.</p></li>
 <li><p><strong>2026-10-25 Carry at export, not in the trainer.</strong> One implementation of the carry for circles and polygons, matched
@@ -266,8 +377,21 @@ adjacent-section prompting can be trained.</p></li>
 Biology</em> 7(3), e1000074. (verify) Used for: the serial-section registration workflow nornir continues.</p></li>
 <li><p>Anscombe, F. J. (1948). The transformation of Poisson, binomial and negative-binomial data. <em>Biometrika</em> 35(3/4),
 246-254. doi:10.2307/2332343 (verify). Used for: the planned variance-stabilised crush ($2\sqrt{N + 3/8}$).</p></li>
+<li><p>Benjamini, Y., &amp; Hochberg, Y. (1995). Controlling the false discovery rate: a practical and powerful approach to
+multiple testing. <em>J. R. Stat. Soc. B</em> 57(1), 289-300. doi:10.1111/j.2517-6161.1995.tb02031.x (verify). Used for:
+calling a section’s overlaps matched at a 5% false discovery rate in the translate report.</p></li>
+<li><p>Clifford, P., Richardson, S., &amp; Hemon, D. (1989). Assessing the significance of the correlation between two
+spatial processes. <em>Biometrics</em> 45(1), 123-134. doi:10.2307/2531734 (verify). Used for: the effective sample size
+of an overlap NCC, since neighbouring pixels are correlated.</p></li>
 <li><p>Donoho, D. L., &amp; Johnstone, I. M. (1994). Ideal spatial adaptation by wavelet shrinkage. <em>Biometrika</em> 81(3),
 425-455. doi:10.1093/biomet/81.3.425 (verify). Used for: the MAD/0.6745 noise estimate on the finest wavelet subband.</p></li>
+<li><p>Padfield, D. (2012). Masked object registration in the Fourier domain. <em>IEEE Transactions on Image Processing</em>
+21(5), 2706-2718. doi:10.1109/TIP.2011.2181402 (verify). Used for: masked NCC over every shift in the set-aside
+translate block recovery (<code class="docutils literal notranslate"><span class="pre">.cursor/issue-handoff/translate-block-recovery.md</span></code>), and the masked registration surface
+(<code class="docutils literal notranslate"><span class="pre">nornir_imageregistration/masked_correlation.py</span></code>).</p></li>
+<li><p>Knutsson, H., &amp; Westin, C.-F. (1993). Normalized and differential convolution: methods for interpolation and
+filtering of incomplete and uncertain data. <em>Proc. IEEE CVPR</em>, 515-523. doi:10.1109/CVPR.1993.341081 (verify).
+Used for: band-passing only the valid pixels before masked NCC.</p></li>
 </ul>
 </section>
 <section id="open-questions-for-a-paper">

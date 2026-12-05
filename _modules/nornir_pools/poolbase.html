@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_pools.poolbase &mdash; Nornir 1.7.6 documentation</title>
+  <title>nornir_pools.poolbase &mdash; Nornir 1.7.30 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=6cfcd222"></script>
+      <script src="../../_static/documentation_options.js?v=82b3627e"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -569,6 +569,79 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">remove_finished_threads</span><span class="p">()</span></div>
 </div>
+
+
+
+<div class="viewcode-block" id="QueueWorker">
+<a class="viewcode-back" href="../../api/nornir_pools.html#nornir_pools.poolbase.QueueWorker">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">QueueWorker</span><span class="p">(</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">,</span> <span class="n">ABC</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Daemon thread running entries from a pool's task queue until it sits idle.</span>
+
+<span class="sd">    The thread and process pools share this loop; a subclass only says how one entry</span>
+<span class="sd">    runs, in ``_execute``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">tasks</span><span class="p">:</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span>
+    <span class="n">deadthreadqueue</span><span class="p">:</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span>
+    <span class="n">shutdown_event</span><span class="p">:</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span>
+    <span class="n">pool</span><span class="p">:</span> <span class="n">LocalThreadPoolBase</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="n">queue_wait_time</span><span class="p">:</span> <span class="nb">float</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span>
+                 <span class="n">tasks</span><span class="p">:</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">,</span>
+                 <span class="n">deadthreadqueue</span><span class="p">:</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">,</span>
+                 <span class="n">shutdown_event</span><span class="p">:</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">,</span>
+                 <span class="n">queue_wait_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+                 <span class="n">pool</span><span class="p">:</span> <span class="n">LocalThreadPoolBase</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                 <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Store the pool's queues and start the thread at once.</span>
+
+<span class="sd">        :param queue_wait_time: Seconds an idle worker waits for an entry before it</span>
+<span class="sd">            retires; ``None`` means 5.</span>
+<span class="sd">        :param pool: The owning pool. ``called_from_pool_worker`` reads it off the</span>
+<span class="sd">            current thread, and the worker reports task starts and finishes to it.</span>
+<span class="sd">        """</span>
+        <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span> <span class="o">=</span> <span class="n">tasks</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">deadthreadqueue</span> <span class="o">=</span> <span class="n">deadthreadqueue</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">shutdown_event</span> <span class="o">=</span> <span class="n">shutdown_event</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pool</span> <span class="o">=</span> <span class="n">pool</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">daemon</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">queue_wait_time</span> <span class="o">=</span> <span class="mi">5</span> <span class="k">if</span> <span class="n">queue_wait_time</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">queue_wait_time</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+
+<div class="viewcode-block" id="QueueWorker.run">
+<a class="viewcode-back" href="../../api/nornir_pools.html#nornir_pools.poolbase.QueueWorker.run">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Run queued entries until none arrives for ``queue_wait_time``, then retire."""</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="c1"># Get next task from the queue (blocks thread if queue is empty until entry arrives)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">entry</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">queue_wait_time</span><span class="p">)</span>
+            <span class="k">except</span> <span class="n">queue</span><span class="o">.</span><span class="n">Empty</span><span class="p">:</span>
+                <span class="c1"># Idle: retire whether or not the pool is shutting down. The pool reaps</span>
+                <span class="c1"># retired workers from deadthreadqueue and starts new ones as work arrives.</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">deadthreadqueue</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+                <span class="k">return</span>
+
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pool</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">pool</span><span class="o">.</span><span class="n">mark_task_started</span><span class="p">()</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_execute</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span>
+            <span class="k">finally</span><span class="p">:</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pool</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">pool</span><span class="o">.</span><span class="n">mark_task_finished</span><span class="p">()</span>
+
+            <span class="c1"># Finish is marked before completion is signalled, so a wait() that returns</span>
+            <span class="c1"># never finds the task still counted in active_tasks.</span>
+            <span class="n">entry</span><span class="o">.</span><span class="n">completed</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">task_done</span><span class="p">()</span></div>
+
+
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">entry</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Run one entry, storing its result or its exception on the entry."""</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">()</span></div>
 
 </pre></div>
 

@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_imageregistration.core._core &mdash; Nornir 1.7.6 documentation</title>
+  <title>nornir_imageregistration.core._core &mdash; Nornir 1.7.30 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6cfcd222"></script>
+      <script src="../../../_static/documentation_options.js?v=82b3627e"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -90,6 +90,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../../nornir_imageregistration.html">nornir_imageregistration</a></li>
       <li class="breadcrumb-item active">nornir_imageregistration.core._core</li>
       <li class="wy-breadcrumbs-aside">
       </li>
@@ -105,7 +106,8 @@
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">bisect</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span>
@@ -114,11 +116,9 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing.sharedctypes</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">errno</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">queue</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">typing</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">weakref</span>
@@ -127,6 +127,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PIL.PngImagePlugin</span><span class="w"> </span><span class="kn">import</span> <span class="n">PngInfo</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_shared.prettyoutput</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">prettyoutput</span>
 
@@ -167,6 +168,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.image_stats</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_pools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_shared.files</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_shared.images</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_shared.prettyoutput</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">prettyoutput</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration</span><span class="w"> </span><span class="kn">import</span> <span class="n">ImageLike</span>
@@ -286,9 +288,38 @@
     <span class="k">return</span> <span class="n">scaled</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_attach_shared_memory_image</span><span class="p">(</span><span class="n">meta</span><span class="p">:</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">Shared_Mem_Metadata</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Attach to the named shared memory block *meta* describes and return a NumPy view of it.</span>
+
+<span class="sd">    The view is read-only when *meta* is. It holds its own handle, recorded in</span>
+<span class="sd">    ``__known_shared_memory_allocations`` and closed by a finalizer when the view is garbage collected.</span>
+<span class="sd">    """</span>
+    <span class="n">shared_mem</span> <span class="o">=</span> <span class="n">shared_memory</span><span class="o">.</span><span class="n">SharedMemory</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">create</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">(</span><span class="n">meta</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">buffer</span><span class="o">=</span><span class="n">shared_mem</span><span class="o">.</span><span class="n">buf</span><span class="p">)</span>
+    <span class="n">image</span><span class="o">.</span><span class="n">setflags</span><span class="p">(</span><span class="n">write</span><span class="o">=</span><span class="ow">not</span> <span class="n">meta</span><span class="o">.</span><span class="n">readonly</span><span class="p">)</span>
+    <span class="n">finalizer</span> <span class="o">=</span> <span class="n">weakref</span><span class="o">.</span><span class="n">finalize</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">close_shared_memory</span><span class="p">,</span> <span class="n">shared_mem</span><span class="p">)</span>
+    <span class="n">__known_shared_memory_allocations</span><span class="p">[</span><span class="n">shared_mem</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">shared_mem</span><span class="p">,</span> <span class="n">finalizer</span>
+    <span class="k">return</span> <span class="n">image</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_open_memmap_image</span><span class="p">(</span><span class="n">meta</span><span class="p">:</span> <span class="n">memmap_metadata</span><span class="p">,</span> <span class="n">dtype</span><span class="p">:</span> <span class="n">DTypeLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">memmap</span> <span class="o">|</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Open the memmap file *meta* describes in its mode.</span>
+
+<span class="sd">    A *dtype* other than the file's gives a cast copy, not a view; integers are not scaled to 0..1.</span>
+<span class="sd">    """</span>
+    <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">memmap</span><span class="p">(</span><span class="n">meta</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">mode</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="n">meta</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># type: ignore[call-overload]</span>
+    <span class="k">if</span> <span class="n">dtype</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">dtype</span> <span class="o">!=</span> <span class="n">meta</span><span class="o">.</span><span class="n">dtype</span><span class="p">:</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">image</span>
+
+
 <div class="viewcode-block" id="ImageParamToNumpyImageArray">
 <a class="viewcode-back" href="../../../api/nornir_imageregistration.html#nornir_imageregistration.core.ImageParamToNumpyImageArray">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">ImageParamToNumpyImageArray</span><span class="p">(</span><span class="n">imageparam</span><span class="p">:</span> <span class="n">ImageLike</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">memmap</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return *imageparam* (array, image path, shared memory or memmap metadata) as a host NumPy array.</span>
+
+<span class="sd">    An integer array asked for as float is scaled to 0..1; shared memory keeps its own dtype.</span>
+<span class="sd">    """</span>
     <span class="n">image</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">imageparam</span><span class="p">,</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
         <span class="n">imageparam</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">imageparam</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>  <span class="c1"># type: ignore[arg-type]</span>
@@ -305,18 +336,9 @@
         <span class="n">image</span> <span class="o">=</span> <span class="n">LoadImage</span><span class="p">(</span><span class="n">imageparam</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
         <span class="n">image</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
     <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">imageparam</span><span class="p">,</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">Shared_Mem_Metadata</span><span class="p">):</span>
-        <span class="n">shared_mem</span> <span class="o">=</span> <span class="n">shared_memory</span><span class="o">.</span><span class="n">SharedMemory</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">imageparam</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">create</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">(</span><span class="n">imageparam</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">imageparam</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">buffer</span><span class="o">=</span><span class="n">shared_mem</span><span class="o">.</span><span class="n">buf</span><span class="p">)</span>
-        <span class="n">image</span><span class="o">.</span><span class="n">setflags</span><span class="p">(</span><span class="n">write</span><span class="o">=</span><span class="ow">not</span> <span class="n">imageparam</span><span class="o">.</span><span class="n">readonly</span><span class="p">)</span>
-        <span class="n">finalizer</span> <span class="o">=</span> <span class="n">weakref</span><span class="o">.</span><span class="n">finalize</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">close_shared_memory</span><span class="p">,</span> <span class="n">shared_mem</span><span class="p">)</span>
-        <span class="n">__known_shared_memory_allocations</span><span class="p">[</span><span class="n">shared_mem</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">shared_mem</span><span class="p">,</span> <span class="n">finalizer</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">_attach_shared_memory_image</span><span class="p">(</span><span class="n">imageparam</span><span class="p">)</span>
     <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">imageparam</span><span class="p">,</span> <span class="n">memmap_metadata</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">dtype</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">dtype</span> <span class="o">=</span> <span class="n">imageparam</span><span class="o">.</span><span class="n">dtype</span>
-
-        <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">memmap</span><span class="p">(</span><span class="n">imageparam</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">imageparam</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="n">imageparam</span><span class="o">.</span><span class="n">mode</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="n">imageparam</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># type: ignore[call-overload]</span>
-        <span class="k">if</span> <span class="n">dtype</span> <span class="o">!=</span> <span class="n">imageparam</span><span class="o">.</span><span class="n">dtype</span><span class="p">:</span>
-            <span class="n">image</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">_open_memmap_image</span><span class="p">(</span><span class="n">imageparam</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">image</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Image param </span><span class="si">%s</span><span class="s2"> is not a numpy array or image file"</span> <span class="o">%</span> <span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">imageparam</span><span class="p">)))</span>
@@ -328,10 +350,15 @@
 <div class="viewcode-block" id="ImageParamToImageArray">
 <a class="viewcode-back" href="../../../api/nornir_imageregistration.html#nornir_imageregistration.core.ImageParamToImageArray">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">ImageParamToImageArray</span><span class="p">(</span><span class="n">imageparam</span><span class="p">:</span> <span class="n">ImageLike</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return *imageparam* (array, image path, shared memory or memmap metadata) as an image array.</span>
+
+<span class="sd">    NumPy and CuPy arrays keep their backend; an integer array asked for as float is scaled to 0..1.</span>
+<span class="sd">    Shared memory and memmap metadata always give host NumPy arrays.</span>
+<span class="sd">    """</span>
     <span class="n">image</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">xp</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">GetComputationModule</span><span class="p">()</span>
 
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">imageparam</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">imageparam</span><span class="p">,</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">imageparam</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)):</span>
         <span class="n">xp</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">get_array_module</span><span class="p">(</span><span class="n">imageparam</span><span class="p">)</span>  <span class="c1"># type: ignore[arg-type]</span>
         <span class="k">if</span> <span class="n">dtype</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">image</span> <span class="o">=</span> <span class="n">imageparam</span>
@@ -344,18 +371,9 @@
         <span class="n">image</span> <span class="o">=</span> <span class="n">LoadImage</span><span class="p">(</span><span class="n">imageparam</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
     <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">imageparam</span><span class="p">,</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">Shared_Mem_Metadata</span><span class="p">):</span>
         <span class="c1"># POSIX shared memory is host memory; always use NumPy views (explicit CPU boundary).</span>
-        <span class="n">shared_mem</span> <span class="o">=</span> <span class="n">shared_memory</span><span class="o">.</span><span class="n">SharedMemory</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">imageparam</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">create</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">(</span><span class="n">imageparam</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">imageparam</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">buffer</span><span class="o">=</span><span class="n">shared_mem</span><span class="o">.</span><span class="n">buf</span><span class="p">)</span>
-        <span class="n">image</span><span class="o">.</span><span class="n">setflags</span><span class="p">(</span><span class="n">write</span><span class="o">=</span><span class="ow">not</span> <span class="n">imageparam</span><span class="o">.</span><span class="n">readonly</span><span class="p">)</span>
-        <span class="n">finalizer</span> <span class="o">=</span> <span class="n">weakref</span><span class="o">.</span><span class="n">finalize</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">close_shared_memory</span><span class="p">,</span> <span class="n">shared_mem</span><span class="p">)</span>
-        <span class="n">__known_shared_memory_allocations</span><span class="p">[</span><span class="n">shared_mem</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">shared_mem</span><span class="p">,</span> <span class="n">finalizer</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">_attach_shared_memory_image</span><span class="p">(</span><span class="n">imageparam</span><span class="p">)</span>
     <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">imageparam</span><span class="p">,</span> <span class="n">memmap_metadata</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">dtype</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">dtype</span> <span class="o">=</span> <span class="n">imageparam</span><span class="o">.</span><span class="n">dtype</span>
-
-        <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">memmap</span><span class="p">(</span><span class="n">imageparam</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">imageparam</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="n">imageparam</span><span class="o">.</span><span class="n">mode</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="n">imageparam</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># type: ignore[call-overload]</span>
-        <span class="k">if</span> <span class="n">dtype</span> <span class="o">!=</span> <span class="n">imageparam</span><span class="o">.</span><span class="n">dtype</span><span class="p">:</span>
-            <span class="n">image</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">_open_memmap_image</span><span class="p">(</span><span class="n">imageparam</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">image</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Image param </span><span class="si">%s</span><span class="s2"> is not a numpy array or image file"</span> <span class="o">%</span> <span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">imageparam</span><span class="p">)))</span>
@@ -559,6 +577,12 @@
             <span class="n">resample</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">Resampling</span><span class="o">.</span><span class="n">LANCZOS</span>
 
     <span class="k">with</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">InFile</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">img</span><span class="p">:</span>
+        <span class="k">if</span> <span class="s1">'pnginfo'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">kwargs</span> <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">OutFile</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'.png'</span><span class="p">):</span>
+            <span class="n">crush_text</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">noise_crush</span><span class="o">.</span><span class="n">PNG_TEXT_KEY</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">crush_text</span><span class="p">:</span>
+                <span class="c1"># A shrunk crushed tile holds the same codes, so it keeps the crush parameters.</span>
+                <span class="n">kwargs</span><span class="p">[</span><span class="s1">'pnginfo'</span><span class="p">]</span> <span class="o">=</span> <span class="n">PngInfo</span><span class="p">()</span>
+                <span class="n">kwargs</span><span class="p">[</span><span class="s1">'pnginfo'</span><span class="p">]</span><span class="o">.</span><span class="n">add_text</span><span class="p">(</span><span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">noise_crush</span><span class="o">.</span><span class="n">PNG_TEXT_KEY</span><span class="p">,</span> <span class="n">crush_text</span><span class="p">)</span>
 
         <span class="n">dims</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">img</span><span class="o">.</span><span class="n">size</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
         <span class="n">desired_dims</span> <span class="o">=</span> <span class="n">dims</span> <span class="o">*</span> <span class="n">Scalar</span>
@@ -624,10 +648,17 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_ConvertSingleImage</span><span class="p">(</span><span class="n">input_image_param</span><span class="p">,</span> <span class="n">Flip</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">Flop</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
                         <span class="n">Bpp</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Invert</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
                         <span class="n">MinMax</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-                        <span class="n">Gamma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+                        <span class="n">Gamma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Gain</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">UnitRange</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Converts a single image according to the passed parameters (NumPy or CuPy, matching input backend).</span>
 <span class="sd">    Image returned will match the dtype of the loaded image</span>
+
+<span class="sd">    ``Gain`` divides the pixel values (a tile's brightness gain) before ``MinMax`` stretches them; values pushed past</span>
+<span class="sd">    the range are clipped by that stretch.</span>
+
+<span class="sd">    ``UnitRange`` returns the result as floats in 0..1 instead of scaling back to the input dtype, so the caller can</span>
+<span class="sd">    quantize with a fixed scale (``image_to_uint8`` rescales an integer tile by that tile's own maximum, which differs</span>
+<span class="sd">    from tile to tile once gains stop the brightest tiles reaching saturation).</span>
 
 <span class="sd">    File loads always stay on NumPy so process-pool convert workers never upload</span>
 <span class="sd">    per-tile arrays to the GPU under a global CuPy setting.</span>
@@ -662,6 +693,10 @@
 
         <span class="n">image</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span>
             <span class="n">working_dtype</span><span class="p">)</span> <span class="o">/</span> <span class="n">max_possible_int_val</span>  <span class="c1"># Always use float32 to prevent overflow errors.  We can downconvert later</span>
+
+    <span class="k">if</span> <span class="n">Gain</span> <span class="o">!=</span> <span class="mf">1.0</span><span class="p">:</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">image</span> <span class="o">/</span> <span class="n">Gain</span>
+        <span class="n">NeedsClip</span> <span class="o">=</span> <span class="kc">True</span>
 
     <span class="k">if</span> <span class="n">Flip</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">Flip</span><span class="p">:</span>
         <span class="n">image</span> <span class="o">=</span> <span class="n">xp</span><span class="o">.</span><span class="n">flip</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
@@ -705,6 +740,9 @@
     <span class="k">if</span> <span class="n">Invert</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">Invert</span><span class="p">:</span>
         <span class="n">image</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">image</span>
 
+    <span class="k">if</span> <span class="n">UnitRange</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">image</span>
+
     <span class="k">if</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">IsIntArray</span><span class="p">(</span><span class="n">original_dtype</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
         <span class="n">image</span> <span class="o">*=</span> <span class="n">max_possible_int_val</span>  <span class="c1"># type: ignore[operator]</span>
 
@@ -715,17 +753,24 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_ConvertSingleImageToFile</span><span class="p">(</span><span class="n">input_image_param</span><span class="p">,</span> <span class="n">output_filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">Flip</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">Flop</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
                               <span class="n">InputBpp</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">OutputBpp</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-                              <span class="n">Invert</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">MinMax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">Gamma</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-    <span class="n">image</span> <span class="o">=</span> <span class="n">_ConvertSingleImage</span><span class="p">(</span><span class="n">input_image_param</span><span class="p">,</span>
-                                <span class="n">Flip</span><span class="o">=</span><span class="n">Flip</span><span class="p">,</span>
-                                <span class="n">Flop</span><span class="o">=</span><span class="n">Flop</span><span class="p">,</span>
-                                <span class="n">Bpp</span><span class="o">=</span><span class="n">InputBpp</span><span class="p">,</span>
-                                <span class="n">Invert</span><span class="o">=</span><span class="n">Invert</span><span class="p">,</span>
-                                <span class="n">MinMax</span><span class="o">=</span><span class="n">MinMax</span><span class="p">,</span>
-                                <span class="n">Gamma</span><span class="o">=</span><span class="n">Gamma</span><span class="p">)</span>
-
+                              <span class="n">Invert</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">MinMax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">Gamma</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">Gain</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">FixedScale</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
     <span class="k">if</span> <span class="n">OutputBpp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">OutputBpp</span> <span class="o">=</span> <span class="n">InputBpp</span>
+
+    <span class="k">if</span> <span class="n">FixedScale</span> <span class="ow">and</span> <span class="n">OutputBpp</span> <span class="o">==</span> <span class="mi">8</span><span class="p">:</span>
+        <span class="c1"># Gain-first legacy import: the same stretch maps every tile, so 255 is the same raw value in every tile.</span>
+        <span class="n">unit</span> <span class="o">=</span> <span class="n">_ConvertSingleImage</span><span class="p">(</span><span class="n">input_image_param</span><span class="p">,</span> <span class="n">Flip</span><span class="o">=</span><span class="n">Flip</span><span class="p">,</span> <span class="n">Flop</span><span class="o">=</span><span class="n">Flop</span><span class="p">,</span> <span class="n">Bpp</span><span class="o">=</span><span class="n">InputBpp</span><span class="p">,</span> <span class="n">Invert</span><span class="o">=</span><span class="n">Invert</span><span class="p">,</span>
+                                   <span class="n">MinMax</span><span class="o">=</span><span class="n">MinMax</span><span class="p">,</span> <span class="n">Gamma</span><span class="o">=</span><span class="n">Gamma</span><span class="p">,</span> <span class="n">Gain</span><span class="o">=</span><span class="n">Gain</span><span class="p">,</span> <span class="n">UnitRange</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="mf">255.0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">image</span> <span class="o">=</span> <span class="n">_ConvertSingleImage</span><span class="p">(</span><span class="n">input_image_param</span><span class="p">,</span>
+                                    <span class="n">Flip</span><span class="o">=</span><span class="n">Flip</span><span class="p">,</span>
+                                    <span class="n">Flop</span><span class="o">=</span><span class="n">Flop</span><span class="p">,</span>
+                                    <span class="n">Bpp</span><span class="o">=</span><span class="n">InputBpp</span><span class="p">,</span>
+                                    <span class="n">Invert</span><span class="o">=</span><span class="n">Invert</span><span class="p">,</span>
+                                    <span class="n">MinMax</span><span class="o">=</span><span class="n">MinMax</span><span class="p">,</span>
+                                    <span class="n">Gamma</span><span class="o">=</span><span class="n">Gamma</span><span class="p">,</span>
+                                    <span class="n">Gain</span><span class="o">=</span><span class="n">Gain</span><span class="p">)</span>
 
     <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">ext</span><span class="p">)</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">output_filename</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">ext</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s1">'.png'</span><span class="p">:</span>
@@ -743,15 +788,15 @@
 <a class="viewcode-back" href="../../../api/nornir_imageregistration.html#nornir_imageregistration.core.ConvertImagesInDict">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">ConvertImagesInDict</span><span class="p">(</span><span class="n">ImagesToConvertDict</span><span class="p">,</span> <span class="n">Flip</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">Flop</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">InputBpp</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                         <span class="n">OutputBpp</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Invert</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-                        <span class="n">bDeleteOriginal</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">RightLeftShift</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-                        <span class="n">AndValue</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">MinMax</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                        <span class="n">bDeleteOriginal</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">MinMax</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                         <span class="n">Gamma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">progress_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-                        <span class="n">progress_task_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+                        <span class="n">progress_task_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">SourceGains</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    The key and value in the dictionary have the full path of an image to convert.</span>
+<span class="sd">    SourceGains maps an input path to the gain its pixel values are divided by before the MinMax stretch. Giving it</span>
+<span class="sd">    also fixes the 8-bit scale: every tile is quantized with the same 0..1 -&gt; 0..255 mapping, not rescaled by its own</span>
+<span class="sd">    maximum.</span>
 <span class="sd">    MinMax is a tuple [Min,Max] passed to the -level parameter if it is not None</span>
-<span class="sd">    RightLeftShift is a tuple containing a right then left then return to center shift which should be done to remove useless bits from the data</span>
-<span class="sd">    I do not use an and because I do not calculate ImageMagick's quantum size yet.</span>
 <span class="sd">    Every image must share the same colorspace</span>
 
 <span class="sd">    :return: True if images were converted</span>
@@ -791,7 +836,9 @@
                              <span class="n">OutputBpp</span><span class="o">=</span><span class="n">OutputBpp</span><span class="p">,</span>
                              <span class="n">Invert</span><span class="o">=</span><span class="n">Invert</span><span class="p">,</span>
                              <span class="n">MinMax</span><span class="o">=</span><span class="n">MinMax</span><span class="p">,</span>
-                             <span class="n">Gamma</span><span class="o">=</span><span class="n">Gamma</span><span class="p">)</span>
+                             <span class="n">Gamma</span><span class="o">=</span><span class="n">Gamma</span><span class="p">,</span>
+                             <span class="n">Gain</span><span class="o">=</span><span class="mf">1.0</span> <span class="k">if</span> <span class="n">SourceGains</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">SourceGains</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">input_image</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+                             <span class="n">FixedScale</span><span class="o">=</span><span class="n">SourceGains</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">tasks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">task</span><span class="p">,</span> <span class="n">input_image</span><span class="p">))</span>
 
     <span class="n">task_key</span> <span class="o">=</span> <span class="n">progress_task_key</span> <span class="ow">or</span> <span class="s1">'ConvertImagesInDict'</span>
@@ -1038,14 +1085,65 @@
             <span class="n">task</span><span class="o">.</span><span class="n">returned_value</span> <span class="o">=</span> <span class="kc">None</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_free_cupy_convert_pools</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return CuPy device and pinned blocks to the driver after a convert call."""</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">HasCupy</span><span class="p">():</span>
-        <span class="k">return</span>
-    <span class="n">cp</span><span class="o">.</span><span class="n">get_default_memory_pool</span><span class="p">()</span><span class="o">.</span><span class="n">free_all_blocks</span><span class="p">()</span>
-    <span class="n">pinned_pool</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">cp</span><span class="p">,</span> <span class="s1">'get_default_pinned_memory_pool'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">pinned_pool</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">pinned_pool</span><span class="p">()</span><span class="o">.</span><span class="n">free_all_blocks</span><span class="p">()</span>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_ContrastSettings</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Bit depths, intensity cutoffs and gamma of one ConvertImagesInDict* call, with its defaults applied.</span>
+
+<span class="sd">    Built once per call by :meth:`resolve`; the per-tile steps read it instead of four loose parameters.</span>
+<span class="sd">    """</span>
+
+    <span class="n">InputBpp</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="n">OutputBpp</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="n">MinMax</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="n">Gamma</span><span class="p">:</span> <span class="nb">float</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">caller</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">ImagesToConvertDict</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="n">InputBpp</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="n">OutputBpp</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">MinMax</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+                <span class="n">Gamma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s1">'_ContrastSettings'</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Check MinMax and fill the defaults.</span>
+
+<span class="sd">        InputBpp is read from the first input path that exists, OutputBpp defaults to InputBpp, Gamma to 1.0.</span>
+
+<span class="sd">        :raises ValueError: MinMax has its minimum above its maximum; the message names *caller*.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">MinMax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">MinMax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">MinMax</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid MinMax parameter passed to </span><span class="si">{</span><span class="n">caller</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">InputBpp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">ImagesToConvertDict</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+                    <span class="n">InputBpp</span> <span class="o">=</span> <span class="n">nornir_shared</span><span class="o">.</span><span class="n">images</span><span class="o">.</span><span class="n">GetImageBpp</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+                    <span class="k">break</span>
+
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">InputBpp</span><span class="o">=</span><span class="n">InputBpp</span><span class="p">,</span>
+                   <span class="n">OutputBpp</span><span class="o">=</span><span class="n">InputBpp</span> <span class="k">if</span> <span class="n">OutputBpp</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">OutputBpp</span><span class="p">,</span>
+                   <span class="n">MinMax</span><span class="o">=</span><span class="n">MinMax</span><span class="p">,</span>
+                   <span class="n">Gamma</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">Gamma</span><span class="p">)</span> <span class="k">if</span> <span class="n">Gamma</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="mf">1.0</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">unit_min_max</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">max_int_val</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""MinMax in the 0..1 float space the GPU contrast kernel works in.</span>
+
+<span class="sd">        :param max_int_val: Largest value of an integer source dtype, or ``None`` for float sources (no scaling).</span>
+<span class="sd">        :return: ``(0.0, 1.0)`` when MinMax is ``None``.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">MinMax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span>
+        <span class="n">min_val</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">MinMax</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">max_val</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">MinMax</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">max_int_val</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">min_val</span> <span class="o">/=</span> <span class="n">max_int_val</span>
+            <span class="n">max_val</span> <span class="o">/=</span> <span class="n">max_int_val</span>
+        <span class="k">return</span> <span class="n">min_val</span><span class="p">,</span> <span class="n">max_val</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">convert</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">image</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">,</span> <span class="n">Flip</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">Flop</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Contrast-adjust one image on the CPU path (:func:`_ConvertSingleImage`)."""</span>
+        <span class="k">return</span> <span class="n">_ConvertSingleImage</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">Flip</span><span class="o">=</span><span class="n">Flip</span><span class="p">,</span> <span class="n">Flop</span><span class="o">=</span><span class="n">Flop</span><span class="p">,</span> <span class="n">MinMax</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">MinMax</span><span class="p">,</span> <span class="n">Gamma</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">Gamma</span><span class="p">,</span>
+                                   <span class="n">Bpp</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">InputBpp</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">image</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Save one output image at OutputBpp, optimized when it is a PNG."""</span>
+        <span class="n">SaveImage</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">image</span><span class="p">,</span> <span class="n">bpp</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">OutputBpp</span><span class="p">,</span> <span class="o">**</span><span class="n">_save_image_ext_defaults</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
 
 
 <div class="viewcode-block" id="ConvertImagesInDictGpu">
@@ -1126,19 +1224,8 @@
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ImagesToConvertDict</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>
 
-    <span class="k">if</span> <span class="n">MinMax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">MinMax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">MinMax</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid MinMax parameter passed to ConvertImagesInDictGpu"</span><span class="p">)</span>
-
-    <span class="k">if</span> <span class="n">InputBpp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">ImagesToConvertDict</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
-            <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
-                <span class="n">InputBpp</span> <span class="o">=</span> <span class="n">nornir_shared</span><span class="o">.</span><span class="n">images</span><span class="o">.</span><span class="n">GetImageBpp</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
-                <span class="k">break</span>
-
-    <span class="k">if</span> <span class="n">OutputBpp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">OutputBpp</span> <span class="o">=</span> <span class="n">InputBpp</span>
-
-    <span class="n">gamma_val</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Gamma</span><span class="p">)</span> <span class="k">if</span> <span class="n">Gamma</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="mf">1.0</span>
+    <span class="n">settings</span> <span class="o">=</span> <span class="n">_ContrastSettings</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="s2">"ConvertImagesInDictGpu"</span><span class="p">,</span> <span class="n">ImagesToConvertDict</span><span class="p">,</span>
+                                         <span class="n">InputBpp</span><span class="p">,</span> <span class="n">OutputBpp</span><span class="p">,</span> <span class="n">MinMax</span><span class="p">,</span> <span class="n">Gamma</span><span class="p">)</span>
     <span class="n">do_flip</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">Flip</span><span class="p">)</span>
     <span class="n">do_flop</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">Flop</span><span class="p">)</span>
 
@@ -1213,15 +1300,8 @@
     <span class="n">max_int_val</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">ImageMaxPixelValue</span><span class="p">(</span><span class="n">first_array</span><span class="p">))</span> <span class="k">if</span> <span class="n">is_int</span> <span class="k">else</span> <span class="kc">None</span>
     <span class="n">scale</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">max_int_val</span><span class="p">)</span> <span class="k">if</span> <span class="n">max_int_val</span> <span class="k">else</span> <span class="mf">1.0</span>
 
-    <span class="c1"># Normalise MinMax to [0, 1] float space once.  For int sources divide by max_int_val.</span>
-    <span class="k">if</span> <span class="n">MinMax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">min_val</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">MinMax</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-        <span class="n">max_val</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">MinMax</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-        <span class="k">if</span> <span class="n">is_int</span> <span class="ow">and</span> <span class="n">max_int_val</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">min_val</span> <span class="o">/=</span> <span class="n">max_int_val</span>
-            <span class="n">max_val</span> <span class="o">/=</span> <span class="n">max_int_val</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">min_val</span><span class="p">,</span> <span class="n">max_val</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span>
+    <span class="c1"># Normalise MinMax to [0, 1] float space once.</span>
+    <span class="n">min_val</span><span class="p">,</span> <span class="n">max_val</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">unit_min_max</span><span class="p">(</span><span class="n">max_int_val</span><span class="p">)</span>
 
     <span class="c1"># Chunk size from batch_bytes budget.</span>
     <span class="n">tile_float32_elems</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">tile_shape</span><span class="p">))</span>
@@ -1326,13 +1406,9 @@
                     <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">out_path</span><span class="p">,</span> <span class="n">arr</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">chunk_out</span><span class="p">,</span> <span class="n">arrays_chunk</span><span class="p">)):</span>
                         <span class="k">if</span> <span class="n">arr</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                             <span class="k">continue</span>
-                        <span class="n">result</span> <span class="o">=</span> <span class="n">_ConvertSingleImage</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">Flip</span><span class="o">=</span><span class="n">do_flip</span><span class="p">,</span> <span class="n">Flop</span><span class="o">=</span><span class="n">do_flop</span><span class="p">,</span>
-                                                     <span class="n">MinMax</span><span class="o">=</span><span class="n">MinMax</span><span class="p">,</span> <span class="n">Gamma</span><span class="o">=</span><span class="n">gamma_val</span><span class="p">,</span> <span class="n">Bpp</span><span class="o">=</span><span class="n">InputBpp</span><span class="p">)</span>
-                        <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">ext</span><span class="p">)</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">out_path</span><span class="p">)</span>
-                        <span class="n">kw</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'optimize'</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span> <span class="k">if</span> <span class="n">ext</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s1">'.png'</span> <span class="k">else</span> <span class="p">{}</span>
+                        <span class="n">result</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">Flip</span><span class="o">=</span><span class="n">do_flip</span><span class="p">,</span> <span class="n">Flop</span><span class="o">=</span><span class="n">do_flop</span><span class="p">)</span>
                         <span class="n">fallback_saves</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                            <span class="n">save_pool</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="sa">f</span><span class="s2">"save </span><span class="si">{</span><span class="n">out_path</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">SaveImage</span><span class="p">,</span>
-                                               <span class="n">out_path</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">bpp</span><span class="o">=</span><span class="n">OutputBpp</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">))</span>
+                            <span class="n">save_pool</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="sa">f</span><span class="s2">"save </span><span class="si">{</span><span class="n">out_path</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">settings</span><span class="o">.</span><span class="n">save</span><span class="p">,</span> <span class="n">out_path</span><span class="p">,</span> <span class="n">result</span><span class="p">))</span>
                         <span class="n">tiles_completed</span> <span class="o">+=</span> <span class="mi">1</span>
                         <span class="n">in_path</span> <span class="o">=</span> <span class="n">input_paths</span><span class="p">[</span><span class="n">start</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span>
                         <span class="n">reporter</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
@@ -1360,7 +1436,7 @@
                     <span class="n">batch</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">flip</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">do_flop</span><span class="p">:</span>
                     <span class="n">batch</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">flip</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-                <span class="n">batch</span> <span class="o">=</span> <span class="n">_apply_contrast_gpu</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">min_val</span><span class="p">,</span> <span class="n">max_val</span><span class="p">,</span> <span class="n">gamma_val</span><span class="p">,</span>
+                <span class="n">batch</span> <span class="o">=</span> <span class="n">_apply_contrast_gpu</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">min_val</span><span class="p">,</span> <span class="n">max_val</span><span class="p">,</span> <span class="n">settings</span><span class="o">.</span><span class="n">Gamma</span><span class="p">,</span>
                                              <span class="n">max_int_val</span> <span class="k">if</span> <span class="n">is_int</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
                 <span class="n">batch</span> <span class="o">=</span> <span class="n">batch</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">original_dtype</span><span class="p">)</span>
                 <span class="n">result_np</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">asnumpy</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span>
@@ -1371,11 +1447,8 @@
                 <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">out_path</span><span class="p">,</span> <span class="n">arr</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">chunk_out</span><span class="p">,</span> <span class="n">arrays_chunk</span><span class="p">)):</span>
                     <span class="k">if</span> <span class="n">arr</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                         <span class="k">continue</span>
-                    <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">ext</span><span class="p">)</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">out_path</span><span class="p">)</span>
-                    <span class="n">kw</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'optimize'</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span> <span class="k">if</span> <span class="n">ext</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s1">'.png'</span> <span class="k">else</span> <span class="p">{}</span>
                     <span class="n">chunk_saves</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                        <span class="n">save_pool</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="sa">f</span><span class="s2">"save </span><span class="si">{</span><span class="n">out_path</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">SaveImage</span><span class="p">,</span>
-                                           <span class="n">out_path</span><span class="p">,</span> <span class="n">result_np</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">bpp</span><span class="o">=</span><span class="n">OutputBpp</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">))</span>
+                        <span class="n">save_pool</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="sa">f</span><span class="s2">"save </span><span class="si">{</span><span class="n">out_path</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">settings</span><span class="o">.</span><span class="n">save</span><span class="p">,</span> <span class="n">out_path</span><span class="p">,</span> <span class="n">result_np</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span>
                     <span class="n">last_input_path</span> <span class="o">=</span> <span class="n">input_paths</span><span class="p">[</span><span class="n">start</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span>
 
                 <span class="n">tiles_completed</span> <span class="o">+=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">arrays_chunk</span> <span class="k">if</span> <span class="n">a</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span>
@@ -1413,7 +1486,7 @@
         <span class="c1"># does not ratchet across section converts via CuPy's retained blocks.</span>
         <span class="n">pinned_buf</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="n">pinned</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="n">_free_cupy_convert_pools</span><span class="p">()</span>
+        <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">ReleaseCupyMemoryPools</span><span class="p">()</span>
 
     <span class="k">return</span> <span class="n">n_tiles</span> <span class="o">&gt;</span> <span class="mi">0</span></div>
 
@@ -1426,10 +1499,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_convert_and_build_pyramid_tile</span><span class="p">(</span>
     <span class="n">input_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">all_output_paths</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-    <span class="n">MinMax</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">gamma_val</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-    <span class="n">InputBpp</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">OutputBpp</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">settings</span><span class="p">:</span> <span class="n">_ContrastSettings</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Load one tile, contrast-adjust it, and build all pyramid levels (CPU, single-tile).</span>
 
@@ -1438,28 +1508,18 @@
 <span class="sd">        The first entry is the contrast-adjusted full-resolution output; subsequent</span>
 <span class="sd">        entries receive 2× area-average downsampled versions, chained from the</span>
 <span class="sd">        previous level.</span>
-<span class="sd">    :param MinMax: Intensity cutoff tuple, or ``None``.</span>
-<span class="sd">    :param gamma_val: Gamma exponent (1.0 = no correction).</span>
-<span class="sd">    :param InputBpp: Bits-per-pixel of the source image (used by</span>
-<span class="sd">        :func:`_ConvertSingleImage`).</span>
-<span class="sd">    :param OutputBpp: Bits-per-pixel for all output images.</span>
+<span class="sd">    :param settings: Contrast and bit depths; every level is saved at its OutputBpp.</span>
 <span class="sd">    """</span>
     <span class="n">arr</span> <span class="o">=</span> <span class="n">_LoadImageByExtension</span><span class="p">(</span><span class="n">input_path</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">arr</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span>
 
-    <span class="n">result</span> <span class="o">=</span> <span class="n">_ConvertSingleImage</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">MinMax</span><span class="o">=</span><span class="n">MinMax</span><span class="p">,</span> <span class="n">Gamma</span><span class="o">=</span><span class="n">gamma_val</span><span class="p">,</span> <span class="n">Bpp</span><span class="o">=</span><span class="n">InputBpp</span><span class="p">)</span>
+    <span class="n">prev</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">arr</span><span class="p">)</span>
+    <span class="n">settings</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">all_output_paths</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">prev</span><span class="p">)</span>
 
-    <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">ext</span><span class="p">)</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">all_output_paths</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-    <span class="n">kw</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'optimize'</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span> <span class="k">if</span> <span class="n">ext</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s1">'.png'</span> <span class="k">else</span> <span class="p">{}</span>
-    <span class="n">SaveImage</span><span class="p">(</span><span class="n">all_output_paths</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">result</span><span class="p">,</span> <span class="n">bpp</span><span class="o">=</span><span class="n">OutputBpp</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
-
-    <span class="n">prev</span> <span class="o">=</span> <span class="n">result</span>
     <span class="k">for</span> <span class="n">out_path</span> <span class="ow">in</span> <span class="n">all_output_paths</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
         <span class="n">prev</span> <span class="o">=</span> <span class="n">_downsample2x_cpu</span><span class="p">(</span><span class="n">prev</span><span class="p">)</span>
-        <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">ext</span><span class="p">)</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">out_path</span><span class="p">)</span>
-        <span class="n">kw</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'optimize'</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span> <span class="k">if</span> <span class="n">ext</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s1">'.png'</span> <span class="k">else</span> <span class="p">{}</span>
-        <span class="n">SaveImage</span><span class="p">(</span><span class="n">out_path</span><span class="p">,</span> <span class="n">prev</span><span class="p">,</span> <span class="n">bpp</span><span class="o">=</span><span class="n">OutputBpp</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+        <span class="n">settings</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">out_path</span><span class="p">,</span> <span class="n">prev</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_save_image_ext_defaults</span><span class="p">(</span><span class="n">out_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
@@ -1628,19 +1688,8 @@
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ImagesToConvertDict</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>
 
-    <span class="k">if</span> <span class="n">MinMax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">MinMax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">MinMax</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid MinMax parameter passed to ConvertImagesInDictPyramid"</span><span class="p">)</span>
-
-    <span class="k">if</span> <span class="n">InputBpp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">ImagesToConvertDict</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
-            <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
-                <span class="n">InputBpp</span> <span class="o">=</span> <span class="n">nornir_shared</span><span class="o">.</span><span class="n">images</span><span class="o">.</span><span class="n">GetImageBpp</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
-                <span class="k">break</span>
-
-    <span class="k">if</span> <span class="n">OutputBpp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">OutputBpp</span> <span class="o">=</span> <span class="n">InputBpp</span>
-
-    <span class="n">gamma_val</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Gamma</span><span class="p">)</span> <span class="k">if</span> <span class="n">Gamma</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="mf">1.0</span>
+    <span class="n">settings</span> <span class="o">=</span> <span class="n">_ContrastSettings</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="s2">"ConvertImagesInDictPyramid"</span><span class="p">,</span> <span class="n">ImagesToConvertDict</span><span class="p">,</span>
+                                         <span class="n">InputBpp</span><span class="p">,</span> <span class="n">OutputBpp</span><span class="p">,</span> <span class="n">MinMax</span><span class="p">,</span> <span class="n">Gamma</span><span class="p">)</span>
 
     <span class="n">prettyoutput</span><span class="o">.</span><span class="n">CurseString</span><span class="p">(</span><span class="s1">'Stage'</span><span class="p">,</span> <span class="s2">"ConvertImagesInDictPyramid"</span><span class="p">)</span>
 
@@ -1658,7 +1707,7 @@
         <span class="n">t</span> <span class="o">=</span> <span class="n">pool</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"convert+pyramid </span><span class="si">{</span><span class="n">input_path</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="n">_convert_and_build_pyramid_tile</span><span class="p">,</span>
-            <span class="n">input_path</span><span class="p">,</span> <span class="n">all_output_paths</span><span class="p">,</span> <span class="n">MinMax</span><span class="p">,</span> <span class="n">gamma_val</span><span class="p">,</span> <span class="n">InputBpp</span><span class="p">,</span> <span class="n">OutputBpp</span><span class="p">,</span>
+            <span class="n">input_path</span><span class="p">,</span> <span class="n">all_output_paths</span><span class="p">,</span> <span class="n">settings</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">tasks</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">t</span><span class="p">,</span> <span class="n">input_path</span><span class="p">))</span>
 
@@ -1746,19 +1795,8 @@
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ImagesToConvertDict</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>
 
-    <span class="k">if</span> <span class="n">MinMax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">MinMax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">MinMax</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Invalid MinMax parameter passed to ConvertImagesInDictGpuPyramid"</span><span class="p">)</span>
-
-    <span class="k">if</span> <span class="n">InputBpp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">ImagesToConvertDict</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
-            <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
-                <span class="n">InputBpp</span> <span class="o">=</span> <span class="n">nornir_shared</span><span class="o">.</span><span class="n">images</span><span class="o">.</span><span class="n">GetImageBpp</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
-                <span class="k">break</span>
-
-    <span class="k">if</span> <span class="n">OutputBpp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">OutputBpp</span> <span class="o">=</span> <span class="n">InputBpp</span>
-
-    <span class="n">gamma_val</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Gamma</span><span class="p">)</span> <span class="k">if</span> <span class="n">Gamma</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="mf">1.0</span>
+    <span class="n">settings</span> <span class="o">=</span> <span class="n">_ContrastSettings</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="s2">"ConvertImagesInDictGpuPyramid"</span><span class="p">,</span> <span class="n">ImagesToConvertDict</span><span class="p">,</span>
+                                         <span class="n">InputBpp</span><span class="p">,</span> <span class="n">OutputBpp</span><span class="p">,</span> <span class="n">MinMax</span><span class="p">,</span> <span class="n">Gamma</span><span class="p">)</span>
 
     <span class="n">prettyoutput</span><span class="o">.</span><span class="n">CurseString</span><span class="p">(</span><span class="s1">'Stage'</span><span class="p">,</span> <span class="s2">"ConvertImagesInDictGpuPyramid"</span><span class="p">)</span>
 
@@ -1788,15 +1826,7 @@
     <span class="n">is_int</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">IsIntArray</span><span class="p">(</span><span class="n">original_dtype</span><span class="p">)</span>
     <span class="n">max_int_val</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">ImageMaxPixelValue</span><span class="p">(</span><span class="n">first_array</span><span class="p">))</span> <span class="k">if</span> <span class="n">is_int</span> <span class="k">else</span> <span class="kc">None</span>
     <span class="n">scale</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">max_int_val</span><span class="p">)</span> <span class="k">if</span> <span class="n">max_int_val</span> <span class="k">else</span> <span class="mf">1.0</span>
-
-    <span class="k">if</span> <span class="n">MinMax</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">min_val</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">MinMax</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-        <span class="n">max_val</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">MinMax</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-        <span class="k">if</span> <span class="n">is_int</span> <span class="ow">and</span> <span class="n">max_int_val</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">min_val</span> <span class="o">/=</span> <span class="n">max_int_val</span>
-            <span class="n">max_val</span> <span class="o">/=</span> <span class="n">max_int_val</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">min_val</span><span class="p">,</span> <span class="n">max_val</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span>
+    <span class="n">min_val</span><span class="p">,</span> <span class="n">max_val</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">unit_min_max</span><span class="p">(</span><span class="n">max_int_val</span><span class="p">)</span>
 
     <span class="n">tile_float32_elems</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">tile_shape</span><span class="p">))</span>
     <span class="n">tile_float32_bytes</span> <span class="o">=</span> <span class="n">tile_float32_elems</span> <span class="o">*</span> <span class="mi">4</span>
@@ -1840,9 +1870,6 @@
     <span class="n">pinned_buf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">frombuffer</span><span class="p">(</span><span class="n">pinned</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span>
                                <span class="n">count</span><span class="o">=</span><span class="n">tile_float32_elems</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">tile_shape</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_png_kw</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-        <span class="k">return</span> <span class="p">{</span><span class="s1">'optimize'</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span> <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">path</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s1">'.png'</span> <span class="k">else</span> <span class="p">{}</span>
-
     <span class="k">def</span><span class="w"> </span><span class="nf">_process_tile</span><span class="p">(</span><span class="n">in_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">out_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">arr</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Contrast-adjust one tile and write its full pyramid (GPU, CPU fallback)."""</span>
         <span class="k">if</span> <span class="n">arr</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -1854,17 +1881,14 @@
             <span class="n">prettyoutput</span><span class="o">.</span><span class="n">Log</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"ConvertImagesInDictGpuPyramid: tile shape </span><span class="si">{</span><span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2"> != </span><span class="si">{</span><span class="n">tile_shape</span><span class="si">}</span><span class="s2">; "</span>
                 <span class="sa">f</span><span class="s2">"processing </span><span class="si">{</span><span class="n">in_path</span><span class="si">}</span><span class="s2"> on CPU"</span><span class="p">)</span>
-            <span class="n">result</span> <span class="o">=</span> <span class="n">_ConvertSingleImage</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">MinMax</span><span class="o">=</span><span class="n">MinMax</span><span class="p">,</span> <span class="n">Gamma</span><span class="o">=</span><span class="n">gamma_val</span><span class="p">,</span> <span class="n">Bpp</span><span class="o">=</span><span class="n">InputBpp</span><span class="p">)</span>
-            <span class="n">save_pool</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="sa">f</span><span class="s2">"save </span><span class="si">{</span><span class="n">out_path</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">SaveImage</span><span class="p">,</span>
-                               <span class="n">out_path</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">bpp</span><span class="o">=</span><span class="n">OutputBpp</span><span class="p">,</span> <span class="o">**</span><span class="n">_png_kw</span><span class="p">(</span><span class="n">out_path</span><span class="p">))</span>
-            <span class="n">prev_cpu</span> <span class="o">=</span> <span class="n">result</span>
+            <span class="n">prev_cpu</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">arr</span><span class="p">)</span>
+            <span class="n">save_pool</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="sa">f</span><span class="s2">"save </span><span class="si">{</span><span class="n">out_path</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">settings</span><span class="o">.</span><span class="n">save</span><span class="p">,</span> <span class="n">out_path</span><span class="p">,</span> <span class="n">prev_cpu</span><span class="p">)</span>
             <span class="k">for</span> <span class="n">pyr_output_dict</span> <span class="ow">in</span> <span class="n">PyramidOutputDicts</span><span class="p">:</span>
                 <span class="n">prev_cpu</span> <span class="o">=</span> <span class="n">_downsample2x_cpu</span><span class="p">(</span><span class="n">prev_cpu</span><span class="p">)</span>
                 <span class="n">pyr_out</span> <span class="o">=</span> <span class="n">pyr_output_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">in_path</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">pyr_out</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                     <span class="k">continue</span>
-                <span class="n">save_pool</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="sa">f</span><span class="s2">"save </span><span class="si">{</span><span class="n">pyr_out</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">SaveImage</span><span class="p">,</span>
-                                   <span class="n">pyr_out</span><span class="p">,</span> <span class="n">prev_cpu</span><span class="p">,</span> <span class="n">bpp</span><span class="o">=</span><span class="n">OutputBpp</span><span class="p">,</span> <span class="o">**</span><span class="n">_png_kw</span><span class="p">(</span><span class="n">pyr_out</span><span class="p">))</span>
+                <span class="n">save_pool</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="sa">f</span><span class="s2">"save </span><span class="si">{</span><span class="n">pyr_out</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">settings</span><span class="o">.</span><span class="n">save</span><span class="p">,</span> <span class="n">pyr_out</span><span class="p">,</span> <span class="n">prev_cpu</span><span class="p">)</span>
             <span class="k">return</span>
 
         <span class="c1"># Single-pass cast + normalise into the reused pinned buffer.</span>
@@ -1874,13 +1898,12 @@
         <span class="n">gpu_tile</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">pinned_buf</span><span class="p">)</span>
 
         <span class="c1"># GPU: level / gamma / clip (operates on (H, W) via ... indexing).</span>
-        <span class="n">gpu_tile</span> <span class="o">=</span> <span class="n">_apply_contrast_gpu</span><span class="p">(</span><span class="n">gpu_tile</span><span class="p">,</span> <span class="n">min_val</span><span class="p">,</span> <span class="n">max_val</span><span class="p">,</span> <span class="n">gamma_val</span><span class="p">,</span>
+        <span class="n">gpu_tile</span> <span class="o">=</span> <span class="n">_apply_contrast_gpu</span><span class="p">(</span><span class="n">gpu_tile</span><span class="p">,</span> <span class="n">min_val</span><span class="p">,</span> <span class="n">max_val</span><span class="p">,</span> <span class="n">settings</span><span class="o">.</span><span class="n">Gamma</span><span class="p">,</span>
                                        <span class="n">max_int_val</span> <span class="k">if</span> <span class="n">is_int</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
 
         <span class="c1"># Level 1: D→H (fresh host array, independent of pinned_buf) and save.</span>
         <span class="n">result_l1</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">asnumpy</span><span class="p">(</span><span class="n">gpu_tile</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">original_dtype</span><span class="p">))</span>
-        <span class="n">save_pool</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="sa">f</span><span class="s2">"save </span><span class="si">{</span><span class="n">out_path</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">SaveImage</span><span class="p">,</span>
-                           <span class="n">out_path</span><span class="p">,</span> <span class="n">result_l1</span><span class="p">,</span> <span class="n">bpp</span><span class="o">=</span><span class="n">OutputBpp</span><span class="p">,</span> <span class="o">**</span><span class="n">_png_kw</span><span class="p">(</span><span class="n">out_path</span><span class="p">))</span>
+        <span class="n">save_pool</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="sa">f</span><span class="s2">"save </span><span class="si">{</span><span class="n">out_path</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">settings</span><span class="o">.</span><span class="n">save</span><span class="p">,</span> <span class="n">out_path</span><span class="p">,</span> <span class="n">result_l1</span><span class="p">)</span>
 
         <span class="c1"># Pyramid levels: chain 2× downsamples in float32 on the GPU; for each</span>
         <span class="c1"># requested level convert to target dtype, D→H, and dispatch the save.</span>
@@ -1891,8 +1914,7 @@
             <span class="k">if</span> <span class="n">pyr_out</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">continue</span>
             <span class="n">result_pyr</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">asnumpy</span><span class="p">(</span><span class="n">prev</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">original_dtype</span><span class="p">))</span>
-            <span class="n">save_pool</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="sa">f</span><span class="s2">"save </span><span class="si">{</span><span class="n">pyr_out</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">SaveImage</span><span class="p">,</span>
-                               <span class="n">pyr_out</span><span class="p">,</span> <span class="n">result_pyr</span><span class="p">,</span> <span class="n">bpp</span><span class="o">=</span><span class="n">OutputBpp</span><span class="p">,</span> <span class="o">**</span><span class="n">_png_kw</span><span class="p">(</span><span class="n">pyr_out</span><span class="p">))</span>
+            <span class="n">save_pool</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="sa">f</span><span class="s2">"save </span><span class="si">{</span><span class="n">pyr_out</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">settings</span><span class="o">.</span><span class="n">save</span><span class="p">,</span> <span class="n">pyr_out</span><span class="p">,</span> <span class="n">result_pyr</span><span class="p">)</span>
 
         <span class="k">del</span> <span class="n">gpu_tile</span><span class="p">,</span> <span class="n">prev</span>
 
@@ -2199,8 +2221,13 @@
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_np_array_to_memmap_pool_file</span><span class="p">(</span><span class="n">host_arr</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">,</span> <span class="n">read_only</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">memmap_metadata</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Copy *host_arr* to a temp file and open it as memmap for multiprocess pool handoff."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_memmap_pool_file</span><span class="p">(</span><span class="n">shape</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span> <span class="n">dtype</span><span class="p">:</span> <span class="n">DTypeLike</span><span class="p">,</span> <span class="n">read_only</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+                      <span class="n">host_arr</span><span class="p">:</span> <span class="n">NDArray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">memmap_metadata</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Create a temp-file memmap for multiprocess pool handoff, filled from *host_arr* or zeros.</span>
+
+<span class="sd">    The returned array is writable unless *host_arr* was given and *read_only* is set; *read_only* sets the mode</span>
+<span class="sd">    other processes open the file with. The file is deleted when the returned array is garbage collected or by</span>
+<span class="sd">    :func:`unlink_shared_memory`, so the creator must keep the array alive while workers use the file."""</span>
     <span class="n">fallback_root</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"NORNIR_MEMMAP_POOL_DIR"</span><span class="p">)</span>
         <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"TESTOUTPUTPATH"</span><span class="p">)</span>
@@ -2209,20 +2236,26 @@
     <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">fallback_root</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">fd</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkstemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">"nir-pool-"</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="s2">".shm-fallback"</span><span class="p">,</span> <span class="nb">dir</span><span class="o">=</span><span class="n">fallback_root</span><span class="p">)</span>
     <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span>
-    <span class="n">shape_tuple</span> <span class="o">=</span> <span class="n">host_arr</span><span class="o">.</span><span class="n">shape</span>
-    <span class="n">mmw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">memmap</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">host_arr</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape_tuple</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"w+"</span><span class="p">)</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">copyto</span><span class="p">(</span><span class="n">mmw</span><span class="p">,</span> <span class="n">host_arr</span><span class="p">)</span>
+    <span class="n">mmw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">memmap</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"w+"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">host_arr</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">copyto</span><span class="p">(</span><span class="n">mmw</span><span class="p">,</span> <span class="n">host_arr</span><span class="p">)</span>
     <span class="n">mmw</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
     <span class="k">del</span> <span class="n">mmw</span>
     <span class="n">mmap_mode</span> <span class="o">=</span> <span class="s2">"r"</span> <span class="k">if</span> <span class="n">read_only</span> <span class="k">else</span> <span class="s2">"r+"</span>
-    <span class="n">mm</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">memmap</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">host_arr</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape_tuple</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="n">mmap_mode</span><span class="p">)</span>
+    <span class="n">mm</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">memmap</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"r"</span> <span class="k">if</span> <span class="n">read_only</span> <span class="ow">and</span> <span class="n">host_arr</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"r+"</span><span class="p">)</span>
     <span class="n">meta</span> <span class="o">=</span> <span class="n">memmap_metadata</span><span class="p">(</span>
         <span class="n">path</span><span class="p">,</span>
-        <span class="n">shape</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">shape_tuple</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span>
-        <span class="n">dtype</span><span class="o">=</span><span class="n">host_arr</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span>
+        <span class="n">shape</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span>
+        <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">dtype</span><span class="p">),</span>
         <span class="n">mode</span><span class="o">=</span><span class="n">mmap_mode</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">weakref</span><span class="o">.</span><span class="n">finalize</span><span class="p">(</span><span class="n">mm</span><span class="p">,</span> <span class="n">_unlink_memmap_path_quiet</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">meta</span><span class="p">,</span> <span class="n">mm</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_np_array_to_memmap_pool_file</span><span class="p">(</span><span class="n">host_arr</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">,</span> <span class="n">read_only</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">memmap_metadata</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Copy *host_arr* to a temp file and open it as memmap for multiprocess pool handoff."""</span>
+    <span class="n">meta</span><span class="p">,</span> <span class="n">mm</span> <span class="o">=</span> <span class="n">_memmap_pool_file</span><span class="p">(</span><span class="n">host_arr</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">host_arr</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">read_only</span><span class="p">,</span> <span class="n">host_arr</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">meta</span><span class="p">,</span> <span class="n">mm</span>
 
 
@@ -2267,9 +2300,10 @@
 <a class="viewcode-back" href="../../../api/nornir_imageregistration.html#nornir_imageregistration.core.create_shared_memory_array">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">create_shared_memory_array</span><span class="p">(</span><span class="n">shape</span><span class="p">:</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">ShapeLike</span><span class="p">,</span> <span class="n">dtype</span><span class="p">:</span> <span class="n">DTypeLike</span><span class="p">,</span>
                                <span class="n">read_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span>
-    <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">Shared_Mem_Metadata</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Creates a shared memory block and copies the input array to shared memory.  This memory block must be unlinked</span>
-<span class="sd">    when it is no longer in use.</span>
+    <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">Shared_Mem_Metadata</span> <span class="o">|</span> <span class="n">memmap_metadata</span><span class="p">,</span> <span class="n">NDArray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Creates a zero-filled shared memory block (or a file-backed memmap if /dev/shm is too small, as</span>
+<span class="sd">    :func:`npArrayToSharedArray` does).  It must be released with :func:`unlink_shared_memory` when no longer in use.</span>
+<span class="sd">    The returned array is always writable; *read_only* sets how other processes attach.</span>
 
 <span class="sd">    :param shape: Output shape.  Any shape-like is accepted: tuple, list, NumPy array or CuPy</span>
 <span class="sd">        array.  The backing buffer is always host memory, so a device-resident shape is brought</span>
@@ -2285,6 +2319,9 @@
 
     <span class="c1"># shared_memory_manager = nornir_pools.get_or_create_shared_memory_manager()</span>
     <span class="n">byte_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">shape</span><span class="p">))</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">dtype</span><span class="p">)</span><span class="o">.</span><span class="n">itemsize</span>
+    <span class="n">avail</span> <span class="o">=</span> <span class="n">_posix_dev_shm_avail_bytes</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">avail</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">byte_size</span> <span class="o">+</span> <span class="n">_NP_POOL_SHM_HEADROOM</span> <span class="o">&gt;</span> <span class="n">avail</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_memmap_pool_file</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">read_only</span><span class="p">)</span>
     <span class="c1"># shared_mem = shared_memory_manager.SharedMemory(size=int(byte_size))</span>
     <span class="n">shared_mem</span> <span class="o">=</span> <span class="n">SharedMemory</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">byte_size</span><span class="p">),</span> <span class="n">create</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">shared_array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">,</span> <span class="n">buffer</span><span class="o">=</span><span class="n">shared_mem</span><span class="o">.</span><span class="n">buf</span><span class="p">)</span>
@@ -2454,9 +2491,7 @@
 
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">image_param</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">nornir_shared</span><span class="o">.</span><span class="n">images</span><span class="o">.</span><span class="n">GetImageSize</span><span class="p">(</span><span class="n">image_param</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">image_param</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">image_param</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">image_param</span><span class="p">,</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">image_param</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)):</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">image_param</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
     <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">image_param</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="n">GetImageSize</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">image_param</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
@@ -2665,17 +2700,11 @@
                 <span class="n">Uint8_image</span> <span class="o">=</span> <span class="n">image_to_uint8</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
                 <span class="n">im</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">fromarray</span><span class="p">(</span><span class="n">Uint8_image</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"L"</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="n">uint16_image</span> <span class="o">=</span> <span class="n">uint16_img_from_float_array</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">ext</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s1">'.png'</span><span class="p">:</span>
-                    <span class="n">im</span> <span class="o">=</span> <span class="n">uint16_img_from_uint16_array</span><span class="p">(</span><span class="n">uint16_image</span><span class="p">)</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">im</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">fromarray</span><span class="p">(</span><span class="n">uint16_image</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"I;16"</span><span class="p">)</span>
+                <span class="n">im</span> <span class="o">=</span> <span class="n">uint16_img_from_uint16_array</span><span class="p">(</span><span class="n">uint16_img_from_float_array</span><span class="p">(</span><span class="n">image</span><span class="p">))</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">ext</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s1">'.png'</span> <span class="ow">or</span> <span class="n">bpp</span> <span class="o">&gt;</span> <span class="mi">16</span><span class="p">:</span>
-                <span class="c1"># Pillow has no 32-bit unsigned mode and PNG tops out at 16 bits.</span>
-                <span class="n">im</span> <span class="o">=</span> <span class="n">uint16_img_from_uint16_array</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">im</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">fromarray</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="sa">f</span><span class="s2">"I;</span><span class="si">{</span><span class="n">bpp</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="c1"># Pillow has no 32-bit unsigned mode and PNG tops out at 16 bits. Pillow 13 also rejects</span>
+            <span class="c1"># fromarray(uint16, mode="I;16"); without a mode a uint16 array already becomes I;16.</span>
+            <span class="n">im</span> <span class="o">=</span> <span class="n">uint16_img_from_uint16_array</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
 
         <span class="k">try</span><span class="p">:</span>
             <span class="n">im</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">ImageFullPath</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
@@ -2711,30 +2740,31 @@
 <span class="c1"># Legacy: SaveImage_JPeg2000_Tile (PIL tile save) not used; current save path uses other methods.</span>
 <span class="c1">#</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_LoadImageByExtension</span><span class="p">(</span><span class="n">ImageFullPath</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dtype</span><span class="p">:</span> <span class="n">DTypeLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_LoadImageByExtension</span><span class="p">(</span><span class="n">ImageFullPath</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dtype</span><span class="p">:</span> <span class="n">DTypeLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">value_scale</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                          <span class="n">crush_gain</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Load an image, retrying when the filesystem asks us to try again.</span>
 
-<span class="sd">    CIFS returns ``EAGAIN`` (errno 11) when too many opens are in flight.</span>
-<span class="sd">    A short backoff lets that credit recover instead of failing the tile.</span>
+<span class="sd">    CIFS returns ``EAGAIN`` (errno 11) when too many opens are in flight, and ``ECONNABORTED``/``EIO`` while the</span>
+<span class="sd">    share reconnects. A backoff (``nornir_shared.files.retry_transient_read``) rides that out instead of failing</span>
+<span class="sd">    the tile.</span>
 <span class="sd">    """</span>
-    <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">):</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">_load_image_by_extension_once</span><span class="p">(</span><span class="n">ImageFullPath</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-            <span class="n">transient</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="s2">"errno"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span>
-                <span class="n">errno</span><span class="o">.</span><span class="n">EAGAIN</span><span class="p">,</span> <span class="n">errno</span><span class="o">.</span><span class="n">EWOULDBLOCK</span><span class="p">,</span> <span class="n">errno</span><span class="o">.</span><span class="n">EBUSY</span><span class="p">)</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">transient</span> <span class="ow">or</span> <span class="n">attempt</span> <span class="o">==</span> <span class="mi">5</span><span class="p">:</span>
-                <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span>
-                    <span class="s2">"IO error loading image </span><span class="si">{0}</span><span class="se">\n</span><span class="si">{1}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">ImageFullPath</span><span class="p">,</span> <span class="n">exc</span><span class="p">))</span>
-                <span class="k">raise</span>
-            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span> <span class="o">**</span> <span class="n">attempt</span><span class="p">))</span>
-    <span class="k">raise</span> <span class="ne">OSError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unable to load image: </span><span class="si">{</span><span class="n">ImageFullPath</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">nornir_shared</span><span class="o">.</span><span class="n">files</span><span class="o">.</span><span class="n">retry_transient_read</span><span class="p">(</span>
+            <span class="k">lambda</span><span class="p">:</span> <span class="n">_load_image_by_extension_once</span><span class="p">(</span><span class="n">ImageFullPath</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">value_scale</span><span class="p">,</span> <span class="n">crush_gain</span><span class="p">),</span> <span class="n">ImageFullPath</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="s2">"IO error loading image </span><span class="si">{0}</span><span class="se">\n</span><span class="si">{1}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">ImageFullPath</span><span class="p">,</span> <span class="n">exc</span><span class="p">))</span>
+        <span class="k">raise</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_load_image_by_extension_once</span><span class="p">(</span><span class="n">ImageFullPath</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dtype</span><span class="p">:</span> <span class="n">DTypeLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_load_image_by_extension_once</span><span class="p">(</span><span class="n">ImageFullPath</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dtype</span><span class="p">:</span> <span class="n">DTypeLike</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">value_scale</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                                  <span class="n">crush_gain</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Loads an image file and returns an ndarray of dtype</span>
 <span class="sd">    :param dtype dtype: Numpy datatype of returned array. If the type is a float then the returned array is in the range 0 to 1.  Otherwise it is whatever pillow and numpy decide.</span>
+<span class="sd">    :param value_scale: For integer images loaded as float, divide by this fixed value instead of the dtype's maximum</span>
+<span class="sd">        (255 for 8-bit, 65535 for 16-bit)</span>
+<span class="sd">    :param crush_gain: With value_scale, apply the gain in the image's ``nornir_crush`` chunk (see</span>
+<span class="sd">        ``noise_crush.unit_gain_correction``)</span>
 <span class="sd">    """</span>
     <span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">ext</span><span class="p">)</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">ImageFullPath</span><span class="p">)</span>
 
@@ -2765,9 +2795,19 @@
                         <span class="k">else</span><span class="p">:</span>
                             <span class="n">image</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="p">)</span>
 
-                        <span class="n">max_val</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+                        <span class="c1"># The dtype's maximum, not this image's: tiles of one mosaic must share a scale, or each</span>
+                        <span class="c1"># is brightened by 255 / its own max when assembled (RC3 516, 2026-11-10; image.max()</span>
+                        <span class="c1"># was used from 83e125c, 2021-01-22).</span>
+                        <span class="n">max_val</span> <span class="o">=</span> <span class="n">max_pixel_val</span> <span class="k">if</span> <span class="n">value_scale</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">value_scale</span>
                         <span class="k">if</span> <span class="n">max_val</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
                             <span class="n">image</span> <span class="o">/=</span> <span class="n">max_val</span>
+
+                        <span class="k">if</span> <span class="n">crush_gain</span> <span class="ow">and</span> <span class="n">value_scale</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                            <span class="n">correction</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">noise_crush</span><span class="o">.</span><span class="n">unit_gain_correction</span><span class="p">(</span>
+                                <span class="nb">getattr</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="s1">'text'</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">noise_crush</span><span class="o">.</span><span class="n">PNG_TEXT_KEY</span><span class="p">))</span>
+                            <span class="k">if</span> <span class="n">correction</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                                <span class="n">image</span> <span class="o">*=</span> <span class="n">correction</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                                <span class="n">image</span> <span class="o">+=</span> <span class="n">correction</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
                     <span class="k">elif</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">IsFloatArray</span><span class="p">(</span><span class="n">dtype</span><span class="p">):</span>
                         <span class="c1"># Ensure data is in the range 0 to 1 for floating types</span>
                         <span class="k">if</span> <span class="n">im</span><span class="o">.</span><span class="n">mode</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'F'</span><span class="p">:</span>
@@ -2807,7 +2847,9 @@
               <span class="n">ImageMaskFullPath</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
               <span class="n">MaxDimension</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
               <span class="n">dtype</span><span class="p">:</span> <span class="n">DTypeLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-              <span class="n">backend</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"numpy"</span><span class="p">,</span> <span class="s2">"cupy"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+              <span class="n">backend</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"numpy"</span><span class="p">,</span> <span class="s2">"cupy"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+              <span class="n">value_scale</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+              <span class="n">crush_gain</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Loads an image converts to greyscale, masks it, and removes extrema pixels.</span>
 
@@ -2816,6 +2858,10 @@
 <span class="sd">    :param str ImageMaskFullPath: Path to mask, dimension should match input image</span>
 <span class="sd">    :param MaxDimension: Limit the largest dimension of the returned image to this size.  Downsample if necessary.</span>
 <span class="sd">    :param backend: If "numpy", return a NumPy array (error if conversion fails). If "cupy", return a CuPy array (error if CuPy not available). If None, use the active computation backend (current behaviour).</span>
+<span class="sd">    :param value_scale: When an integer image is loaded as a float dtype, divide by this fixed value instead of the</span>
+<span class="sd">        dtype's maximum (255 for 8-bit, 65535 for 16-bit), so tiles that share a value unit (crushed codes) keep it.</span>
+<span class="sd">        None uses the dtype's maximum, so tiles of a mosaic always share one scale.</span>
+<span class="sd">    :param crush_gain: With value_scale, correct a crushed tile by the gain recorded in its ``nornir_crush`` chunk.</span>
 <span class="sd">    :returns: Loaded image.  Masked areas and extrema pixel values are replaced with gaussian noise matching the median and std. dev. of the unmasked image.</span>
 <span class="sd">    :rtype: ndimage</span>
 <span class="sd">    """</span>
@@ -2826,7 +2872,7 @@
 
     <span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">ext</span><span class="p">)</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">ImageFullPath</span><span class="p">)</span>
 
-    <span class="n">image</span> <span class="o">=</span> <span class="n">_LoadImageByExtension</span><span class="p">(</span><span class="n">ImageFullPath</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span>
+    <span class="n">image</span> <span class="o">=</span> <span class="n">_LoadImageByExtension</span><span class="p">(</span><span class="n">ImageFullPath</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">value_scale</span><span class="p">,</span> <span class="n">crush_gain</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">MaxDimension</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">scalar</span> <span class="o">=</span> <span class="n">ScalarForMaxDimension</span><span class="p">(</span><span class="n">MaxDimension</span><span class="p">,</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
@@ -3171,7 +3217,7 @@
 
         <span class="n">label_sums</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">ndimage</span><span class="o">.</span><span class="n">sum_labels</span><span class="p">(</span>
             <span class="n">extrema_mask</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">xp</span><span class="o">.</span><span class="n">int32</span><span class="p">),</span> <span class="n">extrema_mask_label</span><span class="p">,</span>
-            <span class="n">xp</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">nLabels</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">xp</span><span class="o">.</span><span class="n">int32</span><span class="p">))</span>
+            <span class="n">xp</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">nLabels</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">xp</span><span class="o">.</span><span class="n">int32</span><span class="p">))</span>  <span class="c1"># Labels run 0..nLabels; omitting nLabels masked the last region regardless of size</span>
 
         <span class="n">cutoff_value</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="c1"># if cutoff value is less than one treat it as a fraction of total area</span>
