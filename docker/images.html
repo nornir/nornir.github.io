@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Image catalogue &mdash; Nornir 1.7.30 documentation</title>
+  <title>Image catalogue &mdash; Nornir 1.7.31 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=82b3627e"></script>
+      <script src="../_static/documentation_options.js?v=26cbe667"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -56,6 +56,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../overview_alignment_theory.html">Overview of volume building</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">Architecture: package dependencies</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Guides</span></p>
 <ul>
@@ -195,7 +196,7 @@ same local metadata before push and warns if the floating tag looks stale.</p>
 <p>Optional build-arg overrides: place <code class="docutils literal notranslate"><span class="pre">build.env</span></code> (shared) and <code class="docutils literal notranslate"><span class="pre">.build.&lt;id&gt;.env</span></code> per image (<code class="docutils literal notranslate"><span class="pre">&lt;id&gt;</span></code> is the tag with <code class="docutils literal notranslate"><span class="pre">:</span></code> replaced by <code class="docutils literal notranslate"><span class="pre">-</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">.build.nornir-dev.env</span></code>) in that <strong>invocation</strong> directory. The script does not read committed <code class="docutils literal notranslate"><span class="pre">example.*.build.env</span></code> files; use those files in the repo only as templates.</p>
 <p><code class="docutils literal notranslate"><span class="pre">docker-build.ps1</span></code> reads <code class="docutils literal notranslate"><span class="pre">VERSION</span></code>, the git SHA, and the build time, and embeds a
 base64-encoded JSON bill of materials. Run the built images with <code class="docutils literal notranslate"><span class="pre">stack.ps1</span></code>
-(<a class="reference internal" href="../deployment/stacks_and_commands.html"><span class="doc">Stacks and commands</span></a>).</p>
+(<a class="reference external" href="https://connectomes.pitt.edu/reference/stack-commands.html">Stack commands</a>).</p>
 <p>Manual <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">build</span></code> (from monorepo root):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">docker</span> <span class="n">build</span> <span class="o">-</span><span class="n">f</span> <span class="n">nornir</span><span class="o">-</span><span class="n">docker</span><span class="o">/</span><span class="n">dev</span><span class="o">/</span><span class="n">Dockerfile</span> <span class="o">-</span><span class="n">t</span> <span class="n">nornir</span><span class="p">:</span><span class="n">dev</span> <span class="o">.</span>
 <span class="n">docker</span> <span class="n">build</span> <span class="o">-</span><span class="n">f</span> <span class="n">nornir</span><span class="o">-</span><span class="n">docker</span><span class="o">/</span><span class="n">prod</span><span class="o">/</span><span class="n">Dockerfile</span> <span class="o">-</span><span class="n">t</span> <span class="n">nornir</span><span class="p">:</span><span class="n">prod</span> <span class="o">.</span>
@@ -262,13 +263,13 @@ your env file:</p>
 </div>
 <p>Or use <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span> <span class="pre">-f</span> <span class="pre">nornir-docker/compose.cursor-dev.yaml</span> <span class="pre">run</span> <span class="pre">--rm</span> <span class="pre">cursor-dev</span></code>, which
 wires <code class="docutils literal notranslate"><span class="pre">NORNIR_TESTDATA_HOST</span></code>, <code class="docutils literal notranslate"><span class="pre">TESTINPUTPATH</span></code>, and <code class="docutils literal notranslate"><span class="pre">cursor-dev-entry.sh</span></code> for bind-mounted sources (service <strong>cursor-dev</strong>), or use <code class="docutils literal notranslate"><span class="pre">cursor-dev-clone</span></code> for a named-volume clone (see
-<a class="reference internal" href="../deployment/nornir_dev_and_worker.html"><span class="doc">Programmer shell and Cursor worker</span></a>).</p>
+<a class="reference external" href="https://connectomes.pitt.edu/how-to/nornir-programmer-shell.html">Nornir programmer shell</a>).</p>
 </li>
 </ul>
 </section>
 <section id="gpu-runtime">
 <h2>GPU runtime<a class="headerlink" href="#gpu-runtime" title="Link to this heading"></a></h2>
-<p>Use <code class="docutils literal notranslate"><span class="pre">nd-build</span> <span class="pre">-Gpu</span></code> (<a class="reference internal" href="../deployment/stacks_and_commands.html"><span class="doc">Stacks and commands</span></a>) / <code class="docutils literal notranslate"><span class="pre">NORNIR_DOCKER_GPU=1</span></code> or <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">run</span> <span class="pre">--gpus</span> <span class="pre">all</span></code> to expose NVIDIA
+<p>Use <code class="docutils literal notranslate"><span class="pre">nd-build</span> <span class="pre">-Gpu</span></code> (<a class="reference external" href="https://connectomes.pitt.edu/reference/stack-commands.html">Stack commands</a>) / <code class="docutils literal notranslate"><span class="pre">NORNIR_DOCKER_GPU=1</span></code> or <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">run</span> <span class="pre">--gpus</span> <span class="pre">all</span></code> to expose NVIDIA
 devices. A GPU is <strong>not</strong> required at image build time.</p>
 </section>
 </section>

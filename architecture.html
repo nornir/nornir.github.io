@@ -1,0 +1,322 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Architecture: package dependencies &mdash; Nornir 1.7.31 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=26cbe667"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Guides" href="guides/index.html" />
+    <link rel="prev" title="Overview of volume building" href="overview_alignment_theory.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Nornir
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="start.html">Start here</a></li>
+<li class="toctree-l1"><a class="reference internal" href="host_requirements.html">Host requirements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Overview</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Deployment &amp; Configuration</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="deployment/index.html">Deployment and configuration</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Concepts</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="concepts.html">Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="overview_alignment_theory.html">Overview of volume building</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Architecture: package dependencies</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#components">Components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#dependencies">Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#enforced-rules">Enforced rules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#open-decisions">Open decisions</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="guides/index.html">Guides</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Agents and contributors</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="agents.html">Agents and contributors</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Performance</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="performance/index.html">Performance</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="packages/index.html">Packages</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pipelines.html">Pipeline catalogue</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api/index.html">API reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docker/index.html">Docker images</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development/index.html">Development</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Nornir</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Architecture: package dependencies</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/architecture.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="architecture-package-dependencies">
+<h1>Architecture: package dependencies<a class="headerlink" href="#architecture-package-dependencies" title="Link to this heading"></a></h1>
+<p><em>Page kind: Explanation (C4 component level).</em> This page shows which of the monorepo’s own top-level Python packages
+import which others, which dependency rules are enforced, and which are still open decisions. The context and
+container levels (lab users, SerialEM, storage servers, Viking, the build hosts) are on the umbrella site,
+<a class="reference external" href="https://connectomes.pitt.edu/">https://connectomes.pitt.edu/</a>. Package contents are in <a class="reference internal" href="packages/index.html"><span class="doc">Packages</span></a>.</p>
+<p>Every edge below comes from the import graph, not from this page’s author. To check a statement here, regenerate the
+graph and the rule results with the monorepo’s Python:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">venv</span>\<span class="n">pyre314</span>\<span class="n">Scripts</span>\<span class="n">python</span><span class="o">.</span><span class="n">exe</span> <span class="o">-</span><span class="n">I</span> <span class="o">.</span><span class="n">cursor</span>\<span class="n">skills</span>\<span class="n">nornir</span><span class="o">-</span><span class="n">improve</span><span class="o">-</span><span class="n">loop</span>\<span class="n">architecture</span><span class="o">.</span><span class="n">py</span> <span class="n">graph</span> <span class="o">&lt;</span><span class="n">out</span><span class="o">.</span><span class="n">json</span><span class="o">&gt;</span>
+<span class="n">venv</span>\<span class="n">pyre314</span>\<span class="n">Scripts</span>\<span class="n">python</span><span class="o">.</span><span class="n">exe</span> <span class="o">-</span><span class="n">I</span> <span class="o">.</span><span class="n">cursor</span>\<span class="n">skills</span>\<span class="n">nornir</span><span class="o">-</span><span class="n">improve</span><span class="o">-</span><span class="n">loop</span>\<span class="n">architecture</span><span class="o">.</span><span class="n">py</span> <span class="n">check</span>
+</pre></div>
+</div>
+<p>The graph lists each edge with its import count and the files that make it; the counts are not repeated here.</p>
+<section id="components">
+<h2>Components<a class="headerlink" href="#components" title="Link to this heading"></a></h2>
+<p>A component is a top-level package that sits directly in a <code class="docutils literal notranslate"><span class="pre">nornir-*</span></code> submodule folder (or <code class="docutils literal notranslate"><span class="pre">dm4</span></code>).</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 24.0%" />
+<col style="width: 48.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Package</p></th>
+<th class="head"><p>Folder</p></th>
+<th class="head"><p>Role</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_shared</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-shared</span></code></p></td>
+<td><p>Base library under every other package (logging, console output, MQTT telemetry helpers).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_pools</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-pools</span></code></p></td>
+<td><p>Thread and process pools.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_imageregistration</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration</span></code></p></td>
+<td><p>Image registration, transforms, mosaics.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_volumemodel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-volumemodel</span></code></p></td>
+<td><p>Volume model library.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dm4</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dm4</span></code></p></td>
+<td><p>DM4 image reader.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">annotation_crops</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-buildmanager</span></code></p></td>
+<td><p>Annotation crop export, shipped in the build manager’s folder as its own package.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_buildmanager</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-buildmanager</span></code></p></td>
+<td><p>Application: <code class="docutils literal notranslate"><span class="pre">nornir-build</span></code> pipelines.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pyre</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-pyre</span></code></p></td>
+<td><p>Application: Pyre registration GUI.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_web</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-web</span></code></p></td>
+<td><p>Application: web front end.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cherrypyhost</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-web</span></code></p></td>
+<td><p>CherryPy host, shipped in the web folder as its own package.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_dashboard</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-builddashboard</span></code></p></td>
+<td><p>Application: build dashboard.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_volumecontroller</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-volumecontroller</span></code></p></td>
+<td><p>Application: volume controller.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="dependencies">
+<h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
+<p>Each row is one package and the packages it imports, taken from the graph’s edges.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Package</p></th>
+<th class="head"><p>Imports</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pyre</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir_imageregistration</span></code>, <code class="docutils literal notranslate"><span class="pre">nornir_pools</span></code>, <code class="docutils literal notranslate"><span class="pre">nornir_shared</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_buildmanager</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">annotation_crops</span></code>, <code class="docutils literal notranslate"><span class="pre">dm4</span></code>, <code class="docutils literal notranslate"><span class="pre">nornir_imageregistration</span></code>, <code class="docutils literal notranslate"><span class="pre">nornir_pools</span></code>, <code class="docutils literal notranslate"><span class="pre">nornir_shared</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_web</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir_imageregistration</span></code>, <code class="docutils literal notranslate"><span class="pre">nornir_shared</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_dashboard</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir_shared</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_volumecontroller</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir_imageregistration</span></code>, <code class="docutils literal notranslate"><span class="pre">nornir_volumemodel</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_imageregistration</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir_pools</span></code>, <code class="docutils literal notranslate"><span class="pre">nornir_shared</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_pools</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir_shared</span></code>, <code class="docutils literal notranslate"><span class="pre">nornir_imageregistration</span></code> (one guarded lazy import; see the open decision below)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_volumemodel</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir_shared</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nornir_shared</span></code></p></td>
+<td><p>none of the other packages</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dm4</span></code>, <code class="docutils literal notranslate"><span class="pre">annotation_crops</span></code>, <code class="docutils literal notranslate"><span class="pre">cherrypyhost</span></code></p></td>
+<td><p>none of the other packages</p></td>
+</tr>
+</tbody>
+</table>
+<p>The applications are at the top, <code class="docutils literal notranslate"><span class="pre">nornir_imageregistration</span></code> and the other libraries sit in the middle, and
+<code class="docutils literal notranslate"><span class="pre">nornir_shared</span></code> is the base.</p>
+</section>
+<section id="enforced-rules">
+<h2>Enforced rules<a class="headerlink" href="#enforced-rules" title="Link to this heading"></a></h2>
+<p>The contracts are in <code class="docutils literal notranslate"><span class="pre">.importlinter</span></code> at the monorepo root, each with a one-line reason. They run through
+<code class="docutils literal notranslate"><span class="pre">architecture.py</span> <span class="pre">check</span></code> (not plain <code class="docutils literal notranslate"><span class="pre">lint-imports</span></code>, which needs every package installed). All four held when the
+page was written.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 28.0%" />
+<col style="width: 72.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Contract</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">apps-independent</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pyre</span></code>, <code class="docutils literal notranslate"><span class="pre">nornir_buildmanager</span></code>, <code class="docutils literal notranslate"><span class="pre">nornir_web</span></code>, <code class="docutils literal notranslate"><span class="pre">nornir_dashboard</span></code>, <code class="docutils literal notranslate"><span class="pre">nornir_volumecontroller</span></code> and
+<code class="docutils literal notranslate"><span class="pre">cherrypyhost</span></code> never import each other; each ships and deploys on its own.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">package-layers</span></code></p></td>
+<td><p>Applications above <code class="docutils literal notranslate"><span class="pre">nornir_imageregistration</span></code> / <code class="docutils literal notranslate"><span class="pre">nornir_volumemodel</span></code> / <code class="docutils literal notranslate"><span class="pre">dm4</span></code> / <code class="docutils literal notranslate"><span class="pre">annotation_crops</span></code>
+above <code class="docutils literal notranslate"><span class="pre">nornir_shared</span></code>; a lower layer never imports a higher one.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">shared-is-base</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir_shared</span></code> imports no other package of the monorepo.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pools-below-apps</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir_pools</span></code> imports no application and no sibling library other than <code class="docutils literal notranslate"><span class="pre">nornir_imageregistration</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="open-decisions">
+<h2>Open decisions<a class="headerlink" href="#open-decisions" title="Link to this heading"></a></h2>
+<p>These rules fail against the code today, so they are not in <code class="docutils literal notranslate"><span class="pre">.importlinter</span></code> and carry no exemption. Each is waiting
+for a decision (no decision records exist yet under <code class="docutils literal notranslate"><span class="pre">docs/decisions/</span></code>).</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">arch-pools-layer</span></code>: <code class="docutils literal notranslate"><span class="pre">nornir_pools</span></code> should sit below <code class="docutils literal notranslate"><span class="pre">nornir_imageregistration</span></code>. One guarded lazy import in
+<code class="docutils literal notranslate"><span class="pre">nornir-pools/nornir_pools/__init__.py</span></code> (<code class="docutils literal notranslate"><span class="pre">ConfigureForkPoolWorker</span></code>, for forked workers) points back up. It is
+the only package-level cycle (<code class="docutils literal notranslate"><span class="pre">nornir_imageregistration</span></code> and <code class="docutils literal notranslate"><span class="pre">nornir_pools</span></code>). Options: an exemption cited by its
+decision record, a worker-init hook in <code class="docutils literal notranslate"><span class="pre">nornir_pools</span></code> that <code class="docutils literal notranslate"><span class="pre">nornir_imageregistration</span></code> registers, or no rule.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">arch-acyclic-nornir_imageregistration</span></code>, <code class="docutils literal notranslate"><span class="pre">arch-acyclic-nornir_buildmanager</span></code>, <code class="docutils literal notranslate"><span class="pre">arch-acyclic-pyre</span></code>,
+<code class="docutils literal notranslate"><span class="pre">arch-acyclic-nornir_shared</span></code>: each package has cycles between its own subpackages (the graph’s
+<code class="docutils literal notranslate"><span class="pre">subpackageCycles</span></code>). Options per package: break the cycles first, then add the <code class="docutils literal notranslate"><span class="pre">acyclic_siblings</span></code> contract, or
+no rule.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="overview_alignment_theory.html" class="btn btn-neutral float-left" title="Overview of volume building" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="guides/index.html" class="btn btn-neutral float-right" title="Guides" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Nornir contributors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

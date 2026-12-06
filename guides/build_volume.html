@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Build a volume &mdash; Nornir 1.7.30 documentation</title>
+  <title>Build a volume &mdash; Nornir 1.7.31 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=82b3627e"></script>
+      <script src="../_static/documentation_options.js?v=26cbe667"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -56,6 +56,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../overview_alignment_theory.html">Overview of volume building</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">Architecture: package dependencies</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Guides</span></p>
 <ul class="current">
@@ -110,14 +111,7 @@
              
   <section id="build-a-volume">
 <h1>Build a volume<a class="headerlink" href="#build-a-volume" title="Link to this heading"></a></h1>
-<p>The science behind each stage is in <a class="reference internal" href="../overview_alignment_theory.html"><span class="doc">Overview of volume building</span></a>. The lab commands, with the flags the TEM scripts actually pass, are in <a class="reference internal" href="tem_scripts.html"><span class="doc">TEM build scripts</span></a>. This page is the order of the work, not a second recipe. Host sizing is in <a class="reference internal" href="../host_requirements.html"><span class="doc">Host requirements</span></a>. Deploy the machine that runs the scripts with <a class="reference internal" href="../deployment/nornir_build_appliance.html"><span class="doc">Build appliance (nornir-build)</span></a>.</p>
-<ol class="arabic simple">
-<li><p>Import. For SerialEM that is <code class="docutils literal notranslate"><span class="pre">TEMImport</span></code> (<code class="docutils literal notranslate"><span class="pre">ImportIDoc</span></code>). <code class="docutils literal notranslate"><span class="pre">VolumeData.xml</span></code> is written at several levels of the tree, not only at the volume root. Those paths are on <a class="reference internal" href="../packages/nornir_buildmanager.html"><span class="doc">nornir-buildmanager</span></a>.</p></li>
-<li><p>Build each mosaic with <code class="docutils literal notranslate"><span class="pre">TEMBuild</span></code> (<code class="docutils literal notranslate"><span class="pre">TEMBuildLegacy</span></code> for <code class="docutils literal notranslate"><span class="pre">-NoCrush</span></code> imports): prune, tile layout, image pyramids, contrast, a mosaic report, and a mosaic VikingXML file.</p></li>
-<li><p>Align sections with <code class="docutils literal notranslate"><span class="pre">TEMAlign</span></code>: blob filter, brute-force slice-to-slice, grid refine, slice-to-volume, then a VikingXML file whose StosGroup names show up in Viking. A bad brute-force pair is fixed in Pyre (<a class="reference internal" href="pyre_use.html"><span class="doc">Using Pyre</span></a>) before the later grid passes are treated as final.</p></li>
-<li><p>View and annotate in <a class="reference external" href="https://github.com/connectomes/Viking">Viking</a>. Analyze those annotations in <a class="reference external" href="https://github.com/neitzlab/SBFSEM-tools">SBFSEM-tools</a>.</p></li>
-</ol>
-<p><code class="docutils literal notranslate"><span class="pre">nornir-build</span> <span class="pre">&lt;Pipeline&gt;</span> <span class="pre">--help</span></code> lists flags for one stage. The grouped names are <a class="reference internal" href="../pipelines.html"><span class="doc">Pipeline catalogue</span></a>. Those help examples are not the TEM script.</p>
+<p>This page moved to &lt;<a class="reference external" href="https://connectomes.pitt.edu/how-to/build-a-volume.html">https://connectomes.pitt.edu/how-to/build-a-volume.html</a>&gt;.</p>
 </section>
 
 

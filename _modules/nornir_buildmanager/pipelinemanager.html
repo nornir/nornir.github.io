@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager.pipelinemanager &mdash; Nornir 1.7.30 documentation</title>
+  <title>nornir_buildmanager.pipelinemanager &mdash; Nornir 1.7.31 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=82b3627e"></script>
+      <script src="../../_static/documentation_options.js?v=26cbe667"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -53,6 +53,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts.html">Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../overview_alignment_theory.html">Overview of volume building</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture.html">Architecture: package dependencies</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Guides</span></p>
 <ul>
@@ -1341,15 +1342,9 @@
                         <span class="n">errorStr</span> <span class="o">+=</span> <span class="n">traceback</span><span class="o">.</span><span class="n">format_exc</span><span class="p">()</span>
                         <span class="n">errorStr</span> <span class="o">=</span> <span class="n">errorStr</span> <span class="o">+</span> <span class="s1">'-'</span> <span class="o">*</span> <span class="mi">60</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span>
                         <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">errorStr</span><span class="p">)</span>
-                        <span class="n">publish_run_event</span><span class="p">(</span>
-                            <span class="s2">"stage_failed"</span><span class="p">,</span>
-                            <span class="n">module</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">PipelineModule</span><span class="p">),</span>
-                            <span class="n">function</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">PipelineFunction</span><span class="p">),</span>
-                            <span class="o">**</span><span class="n">tele</span><span class="p">)</span>
                         <span class="k">raise</span> <span class="n">PipelineError</span><span class="p">(</span><span class="n">VolumeElem</span><span class="o">=</span><span class="n">VolumeElem</span><span class="p">,</span>
                                             <span class="n">PipelineNode</span><span class="o">=</span><span class="n">PipelineNode</span><span class="p">,</span>
                                             <span class="n">message</span><span class="o">=</span><span class="n">errorStr</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
-
 
                 <span class="k">else</span><span class="p">:</span>
                     <span class="c1"># In debug mode we do not want to catch any exceptions</span>
@@ -1366,6 +1361,11 @@
                     <span class="n">function</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">PipelineFunction</span><span class="p">),</span>
                     <span class="o">**</span><span class="n">tele</span><span class="p">)</span>
 
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="c1"># One report for both paths (-debug included) and for generator stages failing in _SaveNodes.</span>
+                <span class="c1"># A bare raise keeps the exception and its traceback exactly as they were.</span>
+                <span class="n">publish_run_event</span><span class="p">(</span><span class="s2">"stage_failed"</span><span class="p">,</span> <span class="n">module</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">PipelineModule</span><span class="p">),</span> <span class="n">function</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">PipelineFunction</span><span class="p">),</span> <span class="o">**</span><span class="n">tele</span><span class="p">)</span>
+                <span class="k">raise</span>
             <span class="k">finally</span><span class="p">:</span>
                 <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_StageTimer</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">_StageTimer</span><span class="o">.</span><span class="n">End</span><span class="p">(</span><span class="n">stage_key</span><span class="p">,</span> <span class="n">print_elapsed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>

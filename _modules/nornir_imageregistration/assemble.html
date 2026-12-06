@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_imageregistration.assemble &mdash; Nornir 1.7.30 documentation</title>
+  <title>nornir_imageregistration.assemble &mdash; Nornir 1.7.31 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=82b3627e"></script>
+      <script src="../../_static/documentation_options.js?v=26cbe667"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -53,6 +53,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../concepts.html">Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../overview_alignment_theory.html">Overview of volume building</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../architecture.html">Architecture: package dependencies</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Guides</span></p>
 <ul>
@@ -1281,6 +1282,13 @@
         <span class="n">cell_size</span><span class="o">=</span><span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">cell_size</span><span class="p">),</span>
         <span class="n">grid_dims</span><span class="o">=</span><span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">grid_dims</span><span class="p">),</span>
     <span class="p">)</span>
+    <span class="c1"># Copy the source lattice rather than trust the recomputation: after Scale or ScaleWarped it is the scaled</span>
+    <span class="c1"># lattice, which a recomputation from the scaled shape matches only to rounding. For an unscaled grid the values</span>
+    <span class="c1"># are identical.</span>
+    <span class="n">host_grid</span><span class="o">.</span><span class="n">_SourcePoints</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">SourcePoints</span><span class="p">)</span>
+    <span class="n">host_grid</span><span class="o">.</span><span class="n">_axis_points</span> <span class="o">=</span> <span class="p">[</span><span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">axis</span><span class="p">)</span> <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="n">grid</span><span class="o">.</span><span class="n">axis_points</span><span class="p">]</span>
+    <span class="n">host_grid</span><span class="o">.</span><span class="n">_grid_spacing</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">grid_spacing</span><span class="p">)</span>
+    <span class="n">host_grid</span><span class="o">.</span><span class="n">_source_shape</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">source_shape</span><span class="p">)</span>
     <span class="n">host_grid</span><span class="o">.</span><span class="n">TargetPoints</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">EnsureNumpyArray</span><span class="p">(</span><span class="n">target_points</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">host_grid</span>
 

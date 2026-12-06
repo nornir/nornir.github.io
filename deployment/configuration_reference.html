@@ -6,21 +6,21 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Configuration reference &mdash; Nornir 1.7.30 documentation</title>
+  <title>Configuration reference &mdash; Nornir 1.7.31 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=82b3627e"></script>
+      <script src="../_static/documentation_options.js?v=26cbe667"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Accounts and tokens" href="accounts_and_tokens.html" />
-    <link rel="prev" title="Stacks and commands" href="stacks_and_commands.html" /> 
+    <link rel="next" title="Debugging" href="debugging.html" />
+    <link rel="prev" title="Deployment and configuration" href="index.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -51,33 +51,36 @@
 <p class="caption" role="heading"><span class="caption-text">Deployment &amp; Configuration</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Deployment and configuration</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="host_layout.html">Host layout</a></li>
-<li class="toctree-l2"><a class="reference internal" href="stacks_and_commands.html">Stacks and commands</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Configuration reference</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#naming-rules">Naming rules</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#run-host-host-env"><code class="docutils literal notranslate"><span class="pre">Run/_host/host.env</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#run-host-secrets-secrets-env"><code class="docutils literal notranslate"><span class="pre">Run/_host/secrets/secrets.env</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#run-host-targets-psd1"><code class="docutils literal notranslate"><span class="pre">Run/_host/targets.psd1</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#run-nornir-build-nornir-build-run-env"><code class="docutils literal notranslate"><span class="pre">Run/nornir-build/nornir-build.run.env</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#run-nornir-dashboard-nornir-dashboard-run-env"><code class="docutils literal notranslate"><span class="pre">Run/nornir-dashboard/nornir-dashboard.run.env</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#run-nornir-net-mounts"><code class="docutils literal notranslate"><span class="pre">Run/nornir-net-mounts/</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#cursor-dev-run-nornir-dev-env-bridged-to-nornir-docker-env">cursor-dev (<code class="docutils literal notranslate"><span class="pre">Run/nornir-dev/.env</span></code> bridged to <code class="docutils literal notranslate"><span class="pre">nornir-docker/.env</span></code>)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#cursor-worker-run-nornir-cursor-worker-nornir-cursor-worker-run-env">Cursor worker (<code class="docutils literal notranslate"><span class="pre">Run/nornir-cursor-worker/nornir-cursor-worker.run.env</span></code>)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#other-launcher-variables">Other launcher variables</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#viking-keys-that-stack-ps1-checks">Viking keys that <code class="docutils literal notranslate"><span class="pre">stack.ps1</span></code> checks</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#deprecated-names">Deprecated names</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#reference-here">Reference (here)</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#moved-to-the-connectomes-site">Moved to the Connectomes site</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Configuration reference</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#naming-rules">Naming rules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#run-host-host-env"><code class="docutils literal notranslate"><span class="pre">Run/_host/host.env</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#run-host-secrets-secrets-env"><code class="docutils literal notranslate"><span class="pre">Run/_host/secrets/secrets.env</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#run-host-targets-psd1"><code class="docutils literal notranslate"><span class="pre">Run/_host/targets.psd1</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#run-nornir-build-nornir-build-run-env"><code class="docutils literal notranslate"><span class="pre">Run/nornir-build/nornir-build.run.env</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#run-nornir-dashboard-nornir-dashboard-run-env"><code class="docutils literal notranslate"><span class="pre">Run/nornir-dashboard/nornir-dashboard.run.env</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#run-nornir-net-mounts"><code class="docutils literal notranslate"><span class="pre">Run/nornir-net-mounts/</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cursor-dev-run-nornir-dev-env-bridged-to-nornir-docker-env">cursor-dev (<code class="docutils literal notranslate"><span class="pre">Run/nornir-dev/.env</span></code> bridged to <code class="docutils literal notranslate"><span class="pre">nornir-docker/.env</span></code>)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#cursor-worker-run-nornir-cursor-worker-nornir-cursor-worker-run-env">Cursor worker (<code class="docutils literal notranslate"><span class="pre">Run/nornir-cursor-worker/nornir-cursor-worker.run.env</span></code>)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#other-launcher-variables">Other launcher variables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#viking-keys-that-stack-ps1-checks">Viking keys that <code class="docutils literal notranslate"><span class="pre">stack.ps1</span></code> checks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#runtime-tuning-environment-variables">Runtime tuning environment variables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#deprecated-names">Deprecated names</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="accounts_and_tokens.html">Accounts and tokens</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ports_and_remote_access.html">Ports and remote access</a></li>
-<li class="toctree-l2"><a class="reference internal" href="debugging.html">Debugging</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nornir_build_appliance.html">Build appliance (<code class="docutils literal notranslate"><span class="pre">nornir-build</span></code>)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nornir_dev_and_worker.html">Programmer shell and Cursor worker</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dashboard.html">Build dashboard (<code class="docutils literal notranslate"><span class="pre">nornir-dashboard</span></code>)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="migrating_from_old_layout.html">Migrating from the old layout</a></li>
-<li class="toctree-l2"><a class="reference internal" href="index.html#what-runs-where">What runs where</a></li>
-<li class="toctree-l2"><a class="reference internal" href="index.html#zero-to-running">Zero to running</a></li>
+<li class="toctree-l3"><a class="reference internal" href="debugging.html">Debugging</a></li>
+<li class="toctree-l3"><a class="reference internal" href="host_layout.html">Host layout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stacks_and_commands.html">Stacks and commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="accounts_and_tokens.html">Accounts and tokens</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ports_and_remote_access.html">Ports and remote access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="nornir_build_appliance.html">Build appliance (<code class="docutils literal notranslate"><span class="pre">nornir-build</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="nornir_dev_and_worker.html">Programmer shell and Cursor worker</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dashboard.html">Build dashboard (<code class="docutils literal notranslate"><span class="pre">nornir-dashboard</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="migrating_from_old_layout.html">Migrating from the old layout</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -85,6 +88,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../overview_alignment_theory.html">Overview of volume building</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">Architecture: package dependencies</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Guides</span></p>
 <ul>
@@ -203,7 +207,7 @@ limits).</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DOCKER_USER_ROOT</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">D:\Docker</span></code> / <code class="docutils literal notranslate"><span class="pre">/srv/docker</span></code></p></td>
 <td><p>yes</p></td>
-<td><p>Layout root (<a class="reference internal" href="host_layout.html"><span class="doc">Host layout</span></a>). Filled in by <code class="docutils literal notranslate"><span class="pre">Initialize-DockerHost.ps1</span></code>. Also read from
+<td><p>Layout root (<a class="reference external" href="https://connectomes.pitt.edu/reference/host-layout.html">Host layout</a>). Filled in by <code class="docutils literal notranslate"><span class="pre">Initialize-DockerHost.ps1</span></code>. Also read from
 the process environment by every launcher.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DEPLOY_REPO_ROOT_HOST</span></code></p></td>
@@ -294,7 +298,7 @@ setting (<code class="docutils literal notranslate"><span class="pre">IDENTITY_A
 <code class="docutils literal notranslate"><span class="pre">segmentationdemo</span></code> (40444) to it, and it is the default <code class="docutils literal notranslate"><span class="pre">SEGMENTATION_UPSTREAM_HOST</span></code> of
 published <code class="docutils literal notranslate"><span class="pre">models.json</span></code> rows. A segmentation server on its own IP (macvlan) is set with
 <code class="docutils literal notranslate"><span class="pre">VIKING_UPSTREAM_SEGMENTATION=&lt;IP&gt;:443</span></code> in the proxy run env instead
-(<a class="reference internal" href="ports_and_remote_access.html#deploy-segmentation-network"><span class="std std-ref">How the proxy reaches the segmentation servers</span></a>).</p></td>
+(<a class="reference external" href="https://connectomes.pitt.edu/reference/ports-and-remote-access.html">segmentation network</a>).</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VIKING_IIS_HOST</span></code></p></td>
 <td></td>
@@ -379,7 +383,7 @@ it to https, so old Viking clients’ <code class="docutils literal notranslate"
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GITHUB_TOKEN</span></code></p></td>
 <td></td>
 <td></td>
-<td><p>GitHub fine-grained PAT (<a class="reference internal" href="accounts_and_tokens.html"><span class="doc">Accounts and tokens</span></a>). The launchers never load it into the
+<td><p>GitHub fine-grained PAT (<a class="reference external" href="https://connectomes.pitt.edu/how-to/accounts-and-tokens.html">Accounts and tokens</a>). The launchers never load it into the
 host process; it reaches containers only through <code class="docutils literal notranslate"><span class="pre">--env-file</span></code>. Also run
 <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">login</span> <span class="pre">ghcr.io</span></code> once per host.</p></td>
 </tr>
@@ -468,8 +472,9 @@ certificate here.</p></td>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DOCKER_GPU</span></code></p></td>
 <td><p>auto</p></td>
 <td></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> forces <code class="docutils literal notranslate"><span class="pre">--gpus</span> <span class="pre">all</span></code>. Unset: <code class="docutils literal notranslate"><span class="pre">Test-NornirGpu.ps1</span></code> probes and sets it, which picks
-<code class="docutils literal notranslate"><span class="pre">nornir:cupy</span></code> (GPU) or <code class="docutils literal notranslate"><span class="pre">nornir:prod</span></code> (CPU).</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> forces <code class="docutils literal notranslate"><span class="pre">--gpus</span> <span class="pre">all</span></code> and <code class="docutils literal notranslate"><span class="pre">nornir:cupy</span></code>; <code class="docutils literal notranslate"><span class="pre">0</span></code> forces CPU and <code class="docutils literal notranslate"><span class="pre">nornir:prod</span></code>. Unset:
+<code class="docutils literal notranslate"><span class="pre">Test-NornirGpu.ps1</span></code> probes and picks <code class="docutils literal notranslate"><span class="pre">nornir:cupy</span></code> (GPU) or <code class="docutils literal notranslate"><span class="pre">nornir:prod</span></code> (CPU). The launcher’s
+<code class="docutils literal notranslate"><span class="pre">-Gpu</span></code> / <code class="docutils literal notranslate"><span class="pre">-NoGpu</span></code> switches win over the variable.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_ENABLE</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
@@ -514,7 +519,7 @@ start a listener; debugpy is not in the images (<a class="reference internal" hr
 <section id="run-nornir-dashboard-nornir-dashboard-run-env">
 <h2><code class="docutils literal notranslate"><span class="pre">Run/nornir-dashboard/nornir-dashboard.run.env</span></code><a class="headerlink" href="#run-nornir-dashboard-nornir-dashboard-run-env" title="Link to this heading"></a></h2>
 <p>Template <code class="docutils literal notranslate"><span class="pre">example.nornir-dashboard.run.env</span></code> (<code class="docutils literal notranslate"><span class="pre">start-dashboard.ps1</span></code> still reads the legacy
-<code class="docutils literal notranslate"><span class="pre">dashboard.run.env</span></code>). Consumed by <code class="docutils literal notranslate"><span class="pre">compose.dashboard.yaml</span></code>. Full table: <a class="reference internal" href="dashboard.html"><span class="doc">Build dashboard (nornir-dashboard)</span></a>.</p>
+<code class="docutils literal notranslate"><span class="pre">dashboard.run.env</span></code>). Consumed by <code class="docutils literal notranslate"><span class="pre">compose.dashboard.yaml</span></code>. Full table: <a class="reference external" href="https://connectomes.pitt.edu/how-to/watch-builds-on-the-dashboard.html">Watch builds on the dashboard</a>.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 34.0%" />
@@ -530,7 +535,7 @@ start a listener; debugpy is not in the images (<a class="reference internal" hr
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DASHBOARD_BIND_HOST</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code></p></td>
-<td><p>Host address the UI port 8087 is published on.</p></td>
+<td><p>Host address the UI is published on (host port <code class="docutils literal notranslate"><span class="pre">NORNIR_DASHBOARD_HOST_PORT</span></code>, default 80; the app listens on 80 inside the container by compose, its own default is 8087).</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_BIND_HOST</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code></p></td>
@@ -566,7 +571,7 @@ start a listener; debugpy is not in the images (<a class="reference internal" hr
 <section id="run-nornir-net-mounts">
 <h2><code class="docutils literal notranslate"><span class="pre">Run/nornir-net-mounts/</span></code><a class="headerlink" href="#run-nornir-net-mounts" title="Link to this heading"></a></h2>
 <p>Shared by <code class="docutils literal notranslate"><span class="pre">start-nornir-build.ps1</span></code>, cursor-dev net mounts, and the worker’s
-<code class="docutils literal notranslate"><span class="pre">-DevParityMounts</span></code>. Format details: <a class="reference internal" href="nornir_build_appliance.html"><span class="doc">Build appliance (nornir-build)</span></a>.</p>
+<code class="docutils literal notranslate"><span class="pre">-DevParityMounts</span></code>. Format details: <a class="reference external" href="https://connectomes.pitt.edu/how-to/run-the-build-appliance.html">Run the build appliance</a>.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 34.0%" />
@@ -605,7 +610,7 @@ start a listener; debugpy is not in the images (<a class="reference internal" hr
 <td><p>unset (commented <code class="docutils literal notranslate"><span class="pre">mosquitto</span></code>) / <code class="docutils literal notranslate"><span class="pre">1883</span></code> / <code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
 <td><p>MQTT for containers started with this file. Leave <code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_HOST</span></code> unset so
 <code class="docutils literal notranslate"><span class="pre">nornir-build</span></code> joins the dashboard network; files copied from the old template set it to
-<code class="docutils literal notranslate"><span class="pre">host.docker.internal</span></code> (<a class="reference internal" href="troubleshooting.html"><span class="doc">Troubleshooting</span></a>).</p></td>
+<code class="docutils literal notranslate"><span class="pre">host.docker.internal</span></code> (<a class="reference external" href="https://connectomes.pitt.edu/how-to/troubleshoot-server-hosts.html">Troubleshoot server hosts</a>).</p></td>
 </tr>
 </tbody>
 </table>
@@ -618,7 +623,7 @@ start a listener; debugpy is not in the images (<a class="reference internal" hr
 <section id="cursor-dev-run-nornir-dev-env-bridged-to-nornir-docker-env">
 <h2>cursor-dev (<code class="docutils literal notranslate"><span class="pre">Run/nornir-dev/.env</span></code> bridged to <code class="docutils literal notranslate"><span class="pre">nornir-docker/.env</span></code>)<a class="headerlink" href="#cursor-dev-run-nornir-dev-env-bridged-to-nornir-docker-env" title="Link to this heading"></a></h2>
 <p>Template <code class="docutils literal notranslate"><span class="pre">nornir-docker/dev/example.cursor-dev.run.env</span></code>. Compose substitutes these and also
-passes the whole file into the container (<code class="docutils literal notranslate"><span class="pre">env_file</span></code>). See <a class="reference internal" href="nornir_dev_and_worker.html"><span class="doc">Programmer shell and Cursor worker</span></a>.</p>
+passes the whole file into the container (<code class="docutils literal notranslate"><span class="pre">env_file</span></code>). See <a class="reference external" href="https://connectomes.pitt.edu/how-to/nornir-programmer-shell.html">Nornir programmer shell</a>.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 30.0%" />
@@ -755,8 +760,8 @@ passes the whole file into the container (<code class="docutils literal notransl
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DOCKER_IMAGE</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">nornir:dev</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">nd-build.ps1</span></code> image.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir:cupy</span></code> with <code class="docutils literal notranslate"><span class="pre">-Gpu</span></code> or <code class="docutils literal notranslate"><span class="pre">NORNIR_DOCKER_GPU=1</span></code>, else <code class="docutils literal notranslate"><span class="pre">nornir:prod</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nd-build.ps1</span></code> image. Set <code class="docutils literal notranslate"><span class="pre">nornir:dev</span></code> to run a local dev build.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DEV_PORT_PUBLISH</span></code></p></td>
 <td></td>
@@ -771,7 +776,7 @@ passes the whole file into the container (<code class="docutils literal notransl
 <td><p><code class="docutils literal notranslate"><span class="pre">stack.ps1</span></code>, in a compose stack’s run env: comma list of extra compose files merged after
 the registry’s, for host-specific variations. Relative paths resolve against
 connectomes-deploy (<code class="docutils literal notranslate"><span class="pre">DEPLOY_REPO_ROOT_HOST</span></code>). Examples:
-<code class="docutils literal notranslate"><span class="pre">stacks/viking-segmentation/compose.macvlan.yaml</span></code> (<a class="reference internal" href="ports_and_remote_access.html#deploy-segmentation-network"><span class="std std-ref">How the proxy reaches the segmentation servers</span></a>),
+<code class="docutils literal notranslate"><span class="pre">stacks/viking-segmentation/compose.macvlan.yaml</span></code> (<a class="reference external" href="https://connectomes.pitt.edu/reference/ports-and-remote-access.html">segmentation network</a>),
 <code class="docutils literal notranslate"><span class="pre">stacks/viking-proxy/compose.backend.yaml</span></code>. A missing file stops <code class="docutils literal notranslate"><span class="pre">up</span></code>.
 <code class="docutils literal notranslate"><span class="pre">Run/&lt;stack&gt;/compose.generated.yaml</span></code> (written by <code class="docutils literal notranslate"><span class="pre">model</span></code>) is merged after them.</p></td>
 </tr>
@@ -801,6 +806,205 @@ turns them off). <code class="docutils literal notranslate"><span class="pre">-P
 <code class="docutils literal notranslate"><span class="pre">CorrectionService__Name</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">viking-iis</span></code>: <code class="docutils literal notranslate"><span class="pre">VIKING_IIS_DEPLOY_ROOT</span></code>.</p></li>
 </ul>
+</section>
+<section id="runtime-tuning-environment-variables">
+<h2>Runtime tuning environment variables<a class="headerlink" href="#runtime-tuning-environment-variables" title="Link to this heading"></a></h2>
+<p>Set these in the environment of the process that runs the build (<code class="docutils literal notranslate"><span class="pre">nornir-build</span></code>, a stage worker, Pyre).
+None is required; the defaults are the validated production behaviour. “Read in” is the package path
+under the repository root and the function or constant that parses the variable. Flag variables
+that say “basic flag” accept <code class="docutils literal notranslate"><span class="pre">1</span></code>/<code class="docutils literal notranslate"><span class="pre">true</span></code>/<code class="docutils literal notranslate"><span class="pre">yes</span></code> (true) and <code class="docutils literal notranslate"><span class="pre">0</span></code>/<code class="docutils literal notranslate"><span class="pre">false</span></code>/<code class="docutils literal notranslate"><span class="pre">no</span></code> (false) after
+trimming and lower-casing; “flag” variables also accept <code class="docutils literal notranslate"><span class="pre">on</span></code>/<code class="docutils literal notranslate"><span class="pre">off</span></code>
+(<code class="docutils literal notranslate"><span class="pre">nornir_imageregistration/env_flags.py</span></code>). A value that does not parse is ignored (the default applies)
+except where a row says it raises.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 22.0%" />
+<col style="width: 22.0%" />
+<col style="width: 34.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Variable</p></th>
+<th class="head"><p>Read in</p></th>
+<th class="head"><p>Default and accepted values</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_TEMP_DIR</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/build.py</span></code> <code class="docutils literal notranslate"><span class="pre">_apply_temp_dir_override</span></code>;
+<code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/temporaryfiles.py</span></code> <code class="docutils literal notranslate"><span class="pre">gettempdir</span></code></p></td>
+<td><p>Unset: the operating system temp directory. A directory path.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-build</span></code> creates the directory if needed and points <code class="docutils literal notranslate"><span class="pre">TEMP</span></code>, <code class="docutils literal notranslate"><span class="pre">TMP</span></code> and <code class="docutils literal notranslate"><span class="pre">TMPDIR</span></code>
+at it before a pipeline (or a <code class="docutils literal notranslate"><span class="pre">--then</span></code> chain) starts. <code class="docutils literal notranslate"><span class="pre">nornir_imageregistration.temporaryfiles.gettempdir</span></code>
+returns it, and caches the first answer for the process.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_RUN_ID</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-shared/nornir_shared/mqtt_config.py</span></code> <code class="docutils literal notranslate"><span class="pre">get_or_create_run_id</span></code></p></td>
+<td><p>Unset or blank: <code class="docutils literal notranslate"><span class="pre">&lt;NORNIR_LOG_SESSION_ID</span> <span class="pre">or</span> <span class="pre">timestamp&gt;-&lt;8</span> <span class="pre">hex</span> <span class="pre">digits&gt;</span></code>, exported back into the
+environment. Any non-blank text.</p></td>
+<td><p>Identifies the run in the MQTT topics <code class="docutils literal notranslate"><span class="pre">nornir/run/&lt;run</span> <span class="pre">id&gt;/...</span></code> (the root is
+<code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_RUN_TOPIC_ROOT</span></code>). Set it to make a run’s topics predictable or to join a child
+process to its parent’s run.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_LEGACY_TOPICS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-shared/nornir_shared/mqtt_config.py</span></code> <code class="docutils literal notranslate"><span class="pre">MQTT_LEGACY_TOPICS</span></code> (read at import)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code>. Basic flag (true: <code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">yes</span></code>; anything else is false).</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> also publishes the messages to the old flat <code class="docutils literal notranslate"><span class="pre">nornir/log/*</span></code> topics in addition to the
+run-scoped topics.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_KEEP_PROCESS_POOLS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-pools/nornir_pools/__init__.py</span></code> <code class="docutils literal notranslate"><span class="pre">_keep_process_pools</span></code></p></td>
+<td><p>Unset (false). <code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">yes</span></code>, <code class="docutils literal notranslate"><span class="pre">on</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CloseProcessPools</span></code> waits for the tasks but does not shut the process pools down. A debugging
+aid: pipelines already keep process pools across stages through <code class="docutils literal notranslate"><span class="pre">ReleaseStagePools</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MEMMAP_POOL_DIR</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/core/_core.py</span></code> <code class="docutils literal notranslate"><span class="pre">_memmap_pool_file</span></code></p></td>
+<td><p>Unset: <code class="docutils literal notranslate"><span class="pre">TESTOUTPUTPATH</span></code>, else the operating system temp directory. A directory path (created if
+missing).</p></td>
+<td><p>Where the <code class="docutils literal notranslate"><span class="pre">nir-pool-*.shm-fallback</span></code> files go when an array is handed to pool workers through a
+file-backed memmap instead of shared memory. Point it at fast local disk.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_ITERATE_LEGACY_FETCH</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/pipelinemanager_iterate_filters.py</span></code>
+<code class="docutils literal notranslate"><span class="pre">use_legacy_iterate_fetch</span></code></p></td>
+<td><p>Unset (optimised fetch). <code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">yes</span></code>.</p></td>
+<td><p>Turns the optimised fetch used by pipeline <code class="docutils literal notranslate"><span class="pre">Iterate</span></code> filters off.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_GUI_PLOTS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/build.py</span></code> (module level, at import)</p></td>
+<td><p>Unset: matplotlib uses the <code class="docutils literal notranslate"><span class="pre">Agg</span></code> backend. <code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">yes</span></code>, <code class="docutils literal notranslate"><span class="pre">on</span></code>.</p></td>
+<td><p>Selects the interactive <code class="docutils literal notranslate"><span class="pre">QtAgg</span></code> backend for debugging (<code class="docutils literal notranslate"><span class="pre">Agg</span></code> if Qt is missing). Ignored when the
+session is headless: <code class="docutils literal notranslate"><span class="pre">NORNIR_HEADLESS</span></code> true, or no <code class="docutils literal notranslate"><span class="pre">DISPLAY</span></code> off Windows
+(<code class="docutils literal notranslate"><span class="pre">nornir-shared/nornir_shared/headless.py</span></code>). Builds use <code class="docutils literal notranslate"><span class="pre">Agg</span></code> because plotting from a worker
+thread crashed under <code class="docutils literal notranslate"><span class="pre">QtAgg</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_GPU_CONTRAST_BATCH_MB</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/core/_core.py</span></code>
+<code class="docutils literal notranslate"><span class="pre">_DEFAULT_GPU_BATCH_MB</span></code> (read at import)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">64</span></code>. An integer number of megabytes; a non-integer raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> on import.</p></td>
+<td><p>Chunk size for <code class="docutils literal notranslate"><span class="pre">ConvertImagesInDictGpu</span></code> when the caller gives none.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_GPU_CONTRAST_LOAD_BUDGET_MB</span></code></p></td>
+<td><p>same file, <code class="docutils literal notranslate"><span class="pre">_DEFAULT_GPU_CONTRAST_LOAD_BUDGET_MB</span></code> (read at import)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2048</span></code>. Integer megabytes; a non-integer raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> on import.</p></td>
+<td><p>Host memory for decoded tiles waiting for the GPU in <code class="docutils literal notranslate"><span class="pre">ConvertImagesInDictGpu</span></code>. A section
+that fits has every load submitted at once; a larger one uses a sliding window of tiles.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_GPU_PYRAMID_BATCH_MB</span></code></p></td>
+<td><p>same file, <code class="docutils literal notranslate"><span class="pre">_DEFAULT_GPU_PYRAMID_BATCH_MB</span></code> (read at import)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2048</span></code>. Integer megabytes; a non-integer raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> on import.</p></td>
+<td><p>Host memory for decoded source tiles ahead of the GPU in <code class="docutils literal notranslate"><span class="pre">ConvertImagesInDictGpuPyramid</span></code>
+(the default when the caller gives no batch size). Lowering it lowers memory use and slows
+NAS-bound sections.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_ASSEMBLE_DISTANCE_WARP_ORDER</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/assemble.py</span></code>
+<code class="docutils literal notranslate"><span class="pre">_assemble_distance_warp_order</span></code></p></td>
+<td><p>Unset or blank: the same cubic warp as the image. <code class="docutils literal notranslate"><span class="pre">default</span></code>, <code class="docutils literal notranslate"><span class="pre">image</span></code>, <code class="docutils literal notranslate"><span class="pre">none</span></code>, <code class="docutils literal notranslate"><span class="pre">cubic</span></code>
+(all the default) or an integer spline order; <code class="docutils literal notranslate"><span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">1</span></code> are the cheaper settings
+(any other text raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>).</p></td>
+<td><p>Spline order for the distance plane that decides which tile wins an overlap in <code class="docutils literal notranslate"><span class="pre">assemble</span></code>. The
+image warp is unchanged; <code class="docutils literal notranslate"><span class="pre">0</span></code> or <code class="docutils literal notranslate"><span class="pre">1</span></code> can move a seam winner by 1 grey level.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_PHASE_PROFILE_LOG</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-shared/nornir_shared/profiling.py</span></code> <code class="docutils literal notranslate"><span class="pre">_default_log_path</span></code>;
+<code class="docutils literal notranslate"><span class="pre">nornir-pyre/pyre/phase_profile.py</span></code> <code class="docutils literal notranslate"><span class="pre">ensure_configured</span></code></p></td>
+<td><p>Unset: no phase-profile log (Pyre then writes one under the <code class="docutils literal notranslate"><span class="pre">NORNIR_LOG_ROOT</span></code> session folder
+when that is set). <code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">yes</span></code>, <code class="docutils literal notranslate"><span class="pre">on</span></code>: a <code class="docutils literal notranslate"><span class="pre">nornir-phase-profile-&lt;session&gt;.ndjson</span></code>
+file in the session folder. An absolute path; a relative path goes in the session folder when
+<code class="docutils literal notranslate"><span class="pre">NORNIR_LOG_ROOT</span></code> is set. In Pyre, <code class="docutils literal notranslate"><span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code>, <code class="docutils literal notranslate"><span class="pre">no</span></code>, <code class="docutils literal notranslate"><span class="pre">off</span></code> turn profiling off.</p></td>
+<td><p>Where the NDJSON phase timings are written. <code class="docutils literal notranslate"><span class="pre">NORNIR_PHASE_PROFILE_PSTATS</span></code> is the matching
+cProfile output, and <code class="docutils literal notranslate"><span class="pre">NORNIR_PHASE_PROFILE_JOBS=0</span></code> turns Pyre’s per-job profiling off.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Refine-grid variables are read by
+<code class="docutils literal notranslate"><span class="pre">RefineRuntimeConfig.from_env</span></code> in
+<code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/refine_shared/runtime_config.py</span></code>
+unless the row names another file. The refine entry points re-read them (<code class="docutils literal notranslate"><span class="pre">get_runtime_config(refresh=True)</span></code>), so a change made
+between passes is picked up.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 28.0%" />
+<col style="width: 48.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Variable</p></th>
+<th class="head"><p>Default and accepted values</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_BATCHED</span></code></p></td>
+<td><p>On when unset. Flag; any false value turns it off.</p></td>
+<td><p>Measures mosaic grid vertices in batches on the device. <code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_BATCHED_GPU</span></code> is the older
+name and is read only when <code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_BATCHED</span></code> is unset. STOS cells have their own switch,
+<code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_BATCHED_STOS</span></code> (on when unset), so turning this off for debugging leaves STOS batched.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_BATCHED_FFT_CELLS</span></code></p></td>
+<td><p>Unset: sized from free VRAM (a CPU fallback without CUDA). A positive integer (minimum 1).</p></td>
+<td><p>Cells per batched FFT launch
+(<code class="docutils literal notranslate"><span class="pre">refine_shared/gpu_batch_budget.py</span></code> <code class="docutils literal notranslate"><span class="pre">batched_fft_cell_chunk_size</span></code>). Override it when the
+automatic size is wrong for the card; the log warns when free VRAM forced a small chunk.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_BATCHED_ROI_SAMPLES</span></code></p></td>
+<td><p>Unset: sized from free VRAM (16 million samples without CUDA). A positive integer (minimum 1).</p></td>
+<td><p>Samples (cells x height x width) per batched <code class="docutils literal notranslate"><span class="pre">map_coordinates</span></code> launch for ROI extraction
+(<code class="docutils literal notranslate"><span class="pre">refine_shared/gpu_batch_budget.py</span></code> <code class="docutils literal notranslate"><span class="pre">batched_roi_sample_budget</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_PREFETCH</span></code></p></td>
+<td><p>On when unset. <code class="docutils literal notranslate"><span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code>, <code class="docutils literal notranslate"><span class="pre">off</span></code>, <code class="docutils literal notranslate"><span class="pre">no</span></code> turn it off.</p></td>
+<td><p>Decodes the next STOS pair’s images on background threads while the current pair refines
+(<code class="docutils literal notranslate"><span class="pre">refine_shared/image_prefetch.py</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_PASS_DIAGNOSTICS</span></code></p></td>
+<td><p>Off when unset. Flag; true values <code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">yes</span></code>, <code class="docutils literal notranslate"><span class="pre">on</span></code>.</p></td>
+<td><p>Writes <code class="docutils literal notranslate"><span class="pre">refine_pass&lt;NN&gt;_diagnostics.npz</span></code> and <code class="docutils literal notranslate"><span class="pre">.csv</span></code> (per-cell role and ZNCC) for each pass, without
+heatmaps; <code class="docutils literal notranslate"><span class="pre">SavePlots</span></code> turns it on as well
+(<code class="docutils literal notranslate"><span class="pre">refine_shared/pass_diagnostics.py</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_STOS_REGULARIZE</span></code></p></td>
+<td><p>Off when unset. Flag; true values as above.</p></td>
+<td><p>Spatially regularizes the STOS alignment peaks before the transform is built (needs at least
+3 cells; <code class="docutils literal notranslate"><span class="pre">local_distortion_correction.py</span></code> <code class="docutils literal notranslate"><span class="pre">_maybe_regularize_stos_alignment_peaks</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_MOSAIC_CUTOFF</span></code></p></td>
+<td><p>Off when unset. Flag; true values as above.</p></td>
+<td><p>Mosaic refine drops vertex measurements whose weight is below the <code class="docutils literal notranslate"><span class="pre">estimate_cutoff</span></code> inflection
+(<code class="docutils literal notranslate"><span class="pre">refine_shared/cutoff.py</span></code>), treating them as failed registrations
+(<code class="docutils literal notranslate"><span class="pre">local_distortion_correction.py</span></code> <code class="docutils literal notranslate"><span class="pre">_apply_optional_mosaic_weight_cutoff</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_ZNCC_PROMINENCE_MIN</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code>. A float; unparsable text keeps <code class="docutils literal notranslate"><span class="pre">4.0</span></code>.</p></td>
+<td><p>Minimum ZNCC prominence (peak against decoy shifts, in noise units) for a cell to be a lock
+candidate; below it the cell is <code class="docutils literal notranslate"><span class="pre">IDENTITY_SUSPECT</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_IDENTITY_ZNCC_MIN</span></code></p></td>
+<td><p>Unset: no floor. A float; unparsable text leaves it unset.</p></td>
+<td><p>An absolute ZNCC floor lock candidates must also clear (the older gate).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_LOW_CONTENT_STD_MIN</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.001</span></code>. A float, clamped to 0 or more; unparsable text keeps the default.</p></td>
+<td><p>Minimum intensity standard deviation of a cell’s source ROI. Below it the cell is skipped and
+rejected as <code class="docutils literal notranslate"><span class="pre">LOW_CONTENT</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_DISCONTINUITY_K</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1.5</span></code>. A float, clamped to 0.1 or more; unparsable text keeps the default.</p></td>
+<td><p>Multiplier of <code class="docutils literal notranslate"><span class="pre">max_travel</span></code> for how far a cell’s raw peak may disagree with its neighbour median
+before it is tagged a discontinuity (<code class="docutils literal notranslate"><span class="pre">refine_shared/discontinuity.py</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_DISCONTINUITY_TRAVEL_MULT</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2.5</span></code>. A float, clamped to 1.0 or more; unparsable text keeps the default.</p></td>
+<td><p>How much larger a travel the stable discontinuity cells are allowed
+(<code class="docutils literal notranslate"><span class="pre">refine_shared/discontinuity.py</span></code> <code class="docutils literal notranslate"><span class="pre">discontinuity_travel_relax</span></code>).</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_PHASE_TIMING=1</span></code> (per-pass phase buckets) is described in
+<a class="reference internal" href="../performance/profiling.html"><span class="doc">Profiling</span></a>.</p>
 </section>
 <section id="deprecated-names">
 <h2>Deprecated names<a class="headerlink" href="#deprecated-names" title="Link to this heading"></a></h2>
@@ -857,8 +1061,8 @@ container path and is unaffected.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="stacks_and_commands.html" class="btn btn-neutral float-left" title="Stacks and commands" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="accounts_and_tokens.html" class="btn btn-neutral float-right" title="Accounts and tokens" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="index.html" class="btn btn-neutral float-left" title="Deployment and configuration" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="debugging.html" class="btn btn-neutral float-right" title="Debugging" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

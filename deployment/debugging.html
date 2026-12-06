@@ -6,21 +6,21 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Debugging &mdash; Nornir 1.7.30 documentation</title>
+  <title>Debugging &mdash; Nornir 1.7.31 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=82b3627e"></script>
+      <script src="../_static/documentation_options.js?v=26cbe667"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Build appliance (nornir-build)" href="nornir_build_appliance.html" />
-    <link rel="prev" title="Ports and remote access" href="ports_and_remote_access.html" /> 
+    <link rel="next" title="Host layout" href="host_layout.html" />
+    <link rel="prev" title="Configuration reference" href="configuration_reference.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -51,27 +51,29 @@
 <p class="caption" role="heading"><span class="caption-text">Deployment &amp; Configuration</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">Deployment and configuration</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="host_layout.html">Host layout</a></li>
-<li class="toctree-l2"><a class="reference internal" href="stacks_and_commands.html">Stacks and commands</a></li>
-<li class="toctree-l2"><a class="reference internal" href="configuration_reference.html">Configuration reference</a></li>
-<li class="toctree-l2"><a class="reference internal" href="accounts_and_tokens.html">Accounts and tokens</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ports_and_remote_access.html">Ports and remote access</a></li>
-<li class="toctree-l2 current"><a class="current reference internal" href="#">Debugging</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#logs-shells-and-exec">Logs, shells, and exec</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#persistent-logs">Persistent logs</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#health-checks">Health checks</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#python-debugpy">Python: debugpy</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#net-remote-debugger">.NET: remote debugger</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#before-you-change-code">Before you change code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#reference-here">Reference (here)</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#moved-to-the-connectomes-site">Moved to the Connectomes site</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="configuration_reference.html">Configuration reference</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Debugging</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#logs-shells-and-exec">Logs, shells, and exec</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#persistent-logs">Persistent logs</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#health-checks">Health checks</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#python-debugpy">Python: debugpy</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#net-remote-debugger">.NET: remote debugger</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#before-you-change-code">Before you change code</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="nornir_build_appliance.html">Build appliance (<code class="docutils literal notranslate"><span class="pre">nornir-build</span></code>)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nornir_dev_and_worker.html">Programmer shell and Cursor worker</a></li>
-<li class="toctree-l2"><a class="reference internal" href="dashboard.html">Build dashboard (<code class="docutils literal notranslate"><span class="pre">nornir-dashboard</span></code>)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="migrating_from_old_layout.html">Migrating from the old layout</a></li>
-<li class="toctree-l2"><a class="reference internal" href="index.html#what-runs-where">What runs where</a></li>
-<li class="toctree-l2"><a class="reference internal" href="index.html#zero-to-running">Zero to running</a></li>
+<li class="toctree-l3"><a class="reference internal" href="host_layout.html">Host layout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="stacks_and_commands.html">Stacks and commands</a></li>
+<li class="toctree-l3"><a class="reference internal" href="accounts_and_tokens.html">Accounts and tokens</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ports_and_remote_access.html">Ports and remote access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="nornir_build_appliance.html">Build appliance (<code class="docutils literal notranslate"><span class="pre">nornir-build</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="nornir_dev_and_worker.html">Programmer shell and Cursor worker</a></li>
+<li class="toctree-l3"><a class="reference internal" href="dashboard.html">Build dashboard (<code class="docutils literal notranslate"><span class="pre">nornir-dashboard</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="migrating_from_old_layout.html">Migrating from the old layout</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -79,6 +81,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../overview_alignment_theory.html">Overview of volume building</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">Architecture: package dependencies</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Guides</span></p>
 <ul>
@@ -173,7 +176,7 @@ so a staging certificate does not hide a running service.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nornir-dashboard</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:8087/</span></code> (<code class="docutils literal notranslate"><span class="pre">/api/health</span></code> returns <code class="docutils literal notranslate"><span class="pre">{&quot;ok&quot;:</span> <span class="pre">true,</span> <span class="pre">...}</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">http://127.0.0.1/</span></code> (<code class="docutils literal notranslate"><span class="pre">/api/health</span></code> returns <code class="docutils literal notranslate"><span class="pre">{&quot;ok&quot;:</span> <span class="pre">true,</span> <span class="pre">...}</span></code>)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">viking-proxy</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">http://127.0.0.1/healthz</span></code></p></td>
@@ -254,7 +257,7 @@ configuration to attach with are in <a class="extlink-viking reference external"
 <ul class="simple">
 <li><p>Reproduce with <code class="docutils literal notranslate"><span class="pre">stack.ps1</span> <span class="pre">&lt;stack&gt;</span> <span class="pre">logs</span></code> and the persistent log first.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">stack.ps1</span> <span class="pre">doctor</span></code> explains most start failures (missing keys, secret files, certificate,
-DNS). The full symptom list is <a class="reference internal" href="troubleshooting.html"><span class="doc">Troubleshooting</span></a>.</p></li>
+DNS). The full symptom list is <a class="reference external" href="https://connectomes.pitt.edu/how-to/troubleshoot-server-hosts.html">Troubleshoot server hosts</a>.</p></li>
 </ul>
 </section>
 </section>
@@ -263,8 +266,8 @@ DNS). The full symptom list is <a class="reference internal" href="troubleshooti
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="ports_and_remote_access.html" class="btn btn-neutral float-left" title="Ports and remote access" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="nornir_build_appliance.html" class="btn btn-neutral float-right" title="Build appliance (nornir-build)" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="configuration_reference.html" class="btn btn-neutral float-left" title="Configuration reference" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="host_layout.html" class="btn btn-neutral float-right" title="Host layout" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

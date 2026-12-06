@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager &mdash; Nornir 1.7.30 documentation</title>
+  <title>nornir_buildmanager &mdash; Nornir 1.7.31 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=82b3627e"></script>
+      <script src="../_static/documentation_options.js?v=26cbe667"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -56,6 +56,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../concepts.html">Concepts</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../overview_alignment_theory.html">Overview of volume building</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../architecture.html">Architecture: package dependencies</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Guides</span></p>
 <ul>
@@ -1384,7 +1385,6 @@
 </dd>
 <dt><kbd>-InputFilter</kbd></dt>
 <dd><p>Name of filter to create blob filter for</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Leveled'</span></code></p>
 </dd>
 <dt><kbd>-Levels</kbd></dt>
 <dd><p>Downsample levels to be blobbed</p>
@@ -2695,7 +2695,7 @@
 </section>
 <section id="nornir_build-volumepath-Mosaic">
 <span id="Mosaic"></span><h3>Mosaic<a class="headerlink" href="#nornir_build-volumepath-Mosaic" title="Link to this heading"></a></h3>
-<p>Runs grid registration/refinement to produce an output transform and assembled mosaic for each selected section/channel.</p>
+<p>Translates each tile into place (Translated_&lt;InputTransform&gt;), then refines it with a grid of control points (the output transform), for each selected section/channel.  No image is assembled.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">Mosaic</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELSREGEX</span><span class="p">]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">RegistrationDownsample</span> <span class="n">DOWNSAMPLE</span><span class="p">]</span>
@@ -2836,7 +2836,7 @@
 </section>
 <section id="nornir_build-volumepath-MosaicNoTranslate">
 <span id="MosaicNoTranslate"></span><h3>MosaicNoTranslate<a class="headerlink" href="#nornir_build-volumepath-MosaicNoTranslate" title="Link to this heading"></a></h3>
-<p>Aligns tiles of a filter into a single mosaic.  Produces an assembled mosaic image.  Assumes stage coordinates are correct and refines distortions only without translating tiles.</p>
+<p>Aligns tiles of a filter into a single mosaic.  Writes the mosaic transform only; run Assemble to make the image.  Assumes stage coordinates are correct and refines distortions only without translating tiles.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">MosaicNoTranslate</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                           <span class="p">[</span><span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span><span class="p">]</span>
                                           <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELSREGEX</span><span class="p">]</span>
@@ -3142,7 +3142,7 @@
 </dd>
 </dl>
 </section>
-<p>Example: nornir-build Prune /data/volume -InputFilter Raw8 -DefaultThreshold 0.2 -Sections 1-10</p>
+<p>Example (legacy 8-bit TEM volume, as TEMBuildLegacy.sh runs it; crushed volumes use -InputFilter Quantized -DefaultThreshold 400): nornir-build Prune /data/volume -InputFilter Raw8 -Downsample 4 -Channels TEM -DefaultThreshold 10.0 -Sections 1-10</p>
 </section>
 <section id="nornir_build-volumepath-RefineSectionAlignment">
 <span id="RefineSectionAlignment"></span><h3>RefineSectionAlignment<a class="headerlink" href="#nornir_build-volumepath-RefineSectionAlignment" title="Link to this heading"></a></h3>
@@ -4194,7 +4194,7 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">16</span></code></p>
 </dd>
 <dt><kbd>-InputGroup</kbd></dt>
-<dd><p>Map describing which sections register to each other</p>
+<dd><p>Slice-to-slice transform group whose transforms are composed, named without its downsample: the group read is this name followed by -Downsample (Grid and 16 read Grid16)</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'StosGrid'</span></code></p>
 </dd>
 <dt><kbd>-OutputGroup</kbd></dt>
@@ -4202,7 +4202,7 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'SliceToVolume'</span></code></p>
 </dd>
 <dt><kbd>-InputMap</kbd></dt>
-<dd><p>Name of output group</p>
+<dd><p>StosMap describing which sections register to each other; each section’s slice-to-slice transforms are chained along its mappings to the root section</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'FinalStosMap'</span></code></p>
 </dd>
 <dt><kbd>-OutputMap</kbd></dt>
@@ -5766,7 +5766,6 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-InputFilter</kbd></dt>
 <dd><p>Name of filter to create blob filter for</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Leveled'</span></code></p>
 </dd>
 <dt><kbd>-Levels</kbd></dt>
 <dd><p>Downsample levels to be blobbed</p>
@@ -7077,7 +7076,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="Mosaic">
 <span id="id143"></span><h4>Mosaic<a class="headerlink" href="#Mosaic" title="Link to this heading"></a></h4>
-<p>Runs grid registration/refinement to produce an output transform and assembled mosaic for each selected section/channel.</p>
+<p>Translates each tile into place (Translated_&lt;InputTransform&gt;), then refines it with a grid of control points (the output transform), for each selected section/channel.  No image is assembled.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">Mosaic</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELSREGEX</span><span class="p">]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">RegistrationDownsample</span> <span class="n">DOWNSAMPLE</span><span class="p">]</span>
@@ -7218,7 +7217,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="MosaicNoTranslate">
 <span id="id146"></span><h4>MosaicNoTranslate<a class="headerlink" href="#MosaicNoTranslate" title="Link to this heading"></a></h4>
-<p>Aligns tiles of a filter into a single mosaic.  Produces an assembled mosaic image.  Assumes stage coordinates are correct and refines distortions only without translating tiles.</p>
+<p>Aligns tiles of a filter into a single mosaic.  Writes the mosaic transform only; run Assemble to make the image.  Assumes stage coordinates are correct and refines distortions only without translating tiles.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">MosaicNoTranslate</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                           <span class="p">[</span><span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span><span class="p">]</span>
                                           <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELSREGEX</span><span class="p">]</span>
@@ -7524,7 +7523,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 </dl>
 </section>
-<p>Example: nornir-build Prune /data/volume -InputFilter Raw8 -DefaultThreshold 0.2 -Sections 1-10</p>
+<p>Example (legacy 8-bit TEM volume, as TEMBuildLegacy.sh runs it; crushed volumes use -InputFilter Quantized -DefaultThreshold 400): nornir-build Prune /data/volume -InputFilter Raw8 -Downsample 4 -Channels TEM -DefaultThreshold 10.0 -Sections 1-10</p>
 </section>
 <section id="RefineSectionAlignment">
 <span id="id161"></span><h4>RefineSectionAlignment<a class="headerlink" href="#RefineSectionAlignment" title="Link to this heading"></a></h4>
@@ -8576,7 +8575,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">16</span></code></p>
 </dd>
 <dt><kbd>-InputGroup</kbd></dt>
-<dd><p>Map describing which sections register to each other</p>
+<dd><p>Slice-to-slice transform group whose transforms are composed, named without its downsample: the group read is this name followed by -Downsample (Grid and 16 read Grid16)</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'StosGrid'</span></code></p>
 </dd>
 <dt><kbd>-OutputGroup</kbd></dt>
@@ -8584,7 +8583,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'SliceToVolume'</span></code></p>
 </dd>
 <dt><kbd>-InputMap</kbd></dt>
-<dd><p>Name of output group</p>
+<dd><p>StosMap describing which sections register to each other; each section’s slice-to-slice transforms are chained along its mappings to the root section</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'FinalStosMap'</span></code></p>
 </dd>
 <dt><kbd>-OutputMap</kbd></dt>
