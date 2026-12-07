@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager &mdash; Nornir 1.7.32 documentation</title>
+  <title>nornir_buildmanager &mdash; Nornir 1.7.34 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=11336c0d"></script>
+      <script src="../_static/documentation_options.js?v=7ec278d9"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -486,7 +486,7 @@
 </section>
 <section id="nornir_build-volumepath-AddToStosMap">
 <span id="AddToStosMap"></span><h3>AddToStosMap<a class="headerlink" href="#nornir_build-volumepath-AddToStosMap" title="Link to this heading"></a></h3>
-<p>List all SliceToSlice mappings within a stos map</p>
+<p>Add a control-to-mapped section pair to a stos map, then list the control section’s mappings</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">AddToStosMap</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                      <span class="p">[</span><span class="o">-</span><span class="n">Block</span> <span class="n">BLOCKNAME</span><span class="p">]</span> <span class="o">-</span><span class="n">Name</span> <span class="n">STOSMAPNAME</span>
                                      <span class="o">-</span><span class="n">ControlSection</span> <span class="n">CONTROLSECTION</span>
@@ -581,7 +581,7 @@
 </dd>
 </dl>
 </section>
-<p>Example: nornir-build /data/volume AdjustAssembledContrast -InputFilter Quantized -OutputFilter Leveled -Downsample 8,16,32 -Channels TEM</p>
+<p>Example: nornir-build AdjustAssembledContrast /data/volume -InputFilter Quantized -OutputFilter Leveled -Downsample 8,16,32 -Channels TEM</p>
 </section>
 <section id="nornir_build-volumepath-AdjustContrast">
 <span id="AdjustContrast"></span><h3>AdjustContrast<a class="headerlink" href="#nornir_build-volumepath-AdjustContrast" title="Link to this heading"></a></h3>
@@ -1115,7 +1115,7 @@
 </dd>
 </dl>
 </section>
-<p>Example: nornir-build /data/volume BuildTilePyramids -Channels TEM -Filters Raw8 -Downsample 16,32 -Sections 65-67</p>
+<p>Example: nornir-build BuildTilePyramids /data/volume -Channels TEM -Filters Raw8 -Downsample 16,32 -Sections 65-67</p>
 </section>
 <section id="nornir_build-volumepath-CalculateStosGroupWarpMetrics">
 <span id="CalculateStosGroupWarpMetrics"></span><h3>CalculateStosGroupWarpMetrics<a class="headerlink" href="#nornir_build-volumepath-CalculateStosGroupWarpMetrics" title="Link to this heading"></a></h3>
@@ -1294,7 +1294,7 @@
 </dd>
 </dl>
 </section>
-<p>Example: nornir-build /data/volume ComputeCodeHistograms -Channels TEM -Filters Quantized -Sections 1-343</p>
+<p>Example: nornir-build ComputeCodeHistograms /data/volume -Channels TEM -Filters Quantized -Sections 1-343</p>
 </section>
 <section id="nornir_build-volumepath-CopyStosGroup">
 <span id="CopyStosGroup"></span><h3>CopyStosGroup<a class="headerlink" href="#nornir_build-volumepath-CopyStosGroup" title="Link to this heading"></a></h3>
@@ -1789,7 +1789,7 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Transform</kbd></dt>
-<dd><p>Name of the transform to lock/unlock</p>
+<dd><p>Regular expression describing transform names whose input transform checksum is updated</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 </dl>
@@ -3335,7 +3335,7 @@
 </section>
 <section id="nornir_build-volumepath-RemoveFromStosMap">
 <span id="RemoveFromStosMap"></span><h3>RemoveFromStosMap<a class="headerlink" href="#nornir_build-volumepath-RemoveFromStosMap" title="Link to this heading"></a></h3>
-<p>List all SliceToSlice mappings within a stos map</p>
+<p>Remove a control-to-mapped section pair from a stos map, then list the control section’s mappings</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">RemoveFromStosMap</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                           <span class="p">[</span><span class="o">-</span><span class="n">Block</span> <span class="n">BLOCKNAME</span><span class="p">]</span> <span class="o">-</span><span class="n">Name</span> <span class="n">STOSMAPNAME</span>
                                           <span class="o">-</span><span class="n">ControlSection</span> <span class="n">CONTROLSECTION</span>
@@ -3425,7 +3425,7 @@
 <span id="RemoveTransform"></span><h3>RemoveTransform<a class="headerlink" href="#nornir_build-volumepath-RemoveTransform" title="Link to this heading"></a></h3>
 <p>Remove a transform from the volume entirely</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">RemoveTransform</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
-                                        <span class="o">-</span><span class="n">IgnoreLock</span> <span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span>
+                                        <span class="p">[</span><span class="o">-</span><span class="n">IgnoreLock</span><span class="p">]</span> <span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span>
                                         <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELREGEX</span><span class="p">]</span>
                                         <span class="o">-</span><span class="n">Transform</span> <span class="n">TRANSFORMREGEX</span>
                                         <span class="n">volumepath</span>
@@ -3462,7 +3462,7 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Transform</kbd></dt>
-<dd><p>Name of the transform to lock/unlock</p>
+<dd><p>Regular expression describing transform names to remove</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 </dl>
@@ -3877,7 +3877,7 @@
 </section>
 <section id="nornir_build-volumepath-SetFilterLock">
 <span id="SetFilterLock"></span><h3>SetFilterLock<a class="headerlink" href="#nornir_build-volumepath-SetFilterLock" title="Link to this heading"></a></h3>
-<p>Toggle the locked flag for a filter.  Locked filters will not have images recalculated.</p>
+<p>Set the locked flag on filters.  A locked filter is not deleted: its folder, contrast settings, crush step and tile gains are kept even when they no longer match the build arguments, and an already populated locked filter is not contrast-adjusted again.  The image, tile pyramid and tileset inside a locked filter are still rebuilt when they are out of date.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">SetFilterLock</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                       <span class="o">-</span><span class="n">Locked</span> <span class="n">LOCKED</span> <span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span>
                                       <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELREGEX</span><span class="p">]</span>
@@ -4052,7 +4052,7 @@
 </section>
 <section id="nornir_build-volumepath-SetTransformLock">
 <span id="SetTransformLock"></span><h3>SetTransformLock<a class="headerlink" href="#nornir_build-volumepath-SetTransformLock" title="Link to this heading"></a></h3>
-<p>Toggle the locked flag for a filter.  Locked filters will not have images recalculated.</p>
+<p>Set the locked flag on transforms.  Locked transforms are not recalculated.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">SetTransformLock</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                          <span class="o">-</span><span class="n">Locked</span> <span class="n">LOCKED</span> <span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span>
                                          <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELREGEX</span><span class="p">]</span>
@@ -4295,7 +4295,7 @@
 </dd>
 </dl>
 </section>
-<p>Example: nornir-build /data/volume StampCrushMetadata -Channels TEM -Filters Quantized -Sections 65-67</p>
+<p>Example: nornir-build StampCrushMetadata /data/volume -Channels TEM -Filters Quantized -Sections 65-67</p>
 </section>
 <section id="nornir_build-volumepath-StosBrutePair">
 <span id="StosBrutePair"></span><h3>StosBrutePair<a class="headerlink" href="#nornir_build-volumepath-StosBrutePair" title="Link to this heading"></a></h3>
@@ -4388,7 +4388,7 @@
 </section>
 <section id="nornir_build-volumepath-SyncValidationTimes">
 <span id="SyncValidationTimes"></span><h3>SyncValidationTimes<a class="headerlink" href="#nornir_build-volumepath-SyncValidationTimes" title="Link to this heading"></a></h3>
-<p>Walks filesystem-backed volume nodes and realigns ValidationTime to current mtimes so copied volumes do not look modified and trigger unnecessary pyramid rebuilds.</p>
+<p>Walks filesystem-backed volume nodes and realigns ValidationTime to current mtimes so pyramid levels of a copied volume do not look modified since their last validation. It does not change file timestamps: checks that compare two files’ mtimes (Translate settings vs the translated mosaic, a .stos vs its input images, pyramid tiles vs their inputs) still see the order the copy left, so copy volumes with cp -a or rsync -a.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">SyncValidationTimes</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                             <span class="p">[</span><span class="o">-</span><span class="n">dryrun</span><span class="p">]</span>
                                             <span class="n">volumepath</span>
@@ -4473,7 +4473,7 @@
 </dd>
 </dl>
 </section>
-<p>Example: nornir-build /data/volume TileGains -Channels TEM -Filters Quantized -InputTransform Stage -Downsample 4 -Sections 1140</p>
+<p>Example: nornir-build TileGains /data/volume -Channels TEM -Filters Quantized -InputTransform Stage -Downsample 4 -Sections 1140</p>
 </section>
 <section id="nornir_build-volumepath-VolumeImage">
 <span id="VolumeImage"></span><h3>VolumeImage<a class="headerlink" href="#nornir_build-volumepath-VolumeImage" title="Link to this heading"></a></h3>
@@ -4867,7 +4867,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="AddToStosMap">
 <span id="id17"></span><h4>AddToStosMap<a class="headerlink" href="#AddToStosMap" title="Link to this heading"></a></h4>
-<p>List all SliceToSlice mappings within a stos map</p>
+<p>Add a control-to-mapped section pair to a stos map, then list the control section’s mappings</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">AddToStosMap</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                      <span class="p">[</span><span class="o">-</span><span class="n">Block</span> <span class="n">BLOCKNAME</span><span class="p">]</span> <span class="o">-</span><span class="n">Name</span> <span class="n">STOSMAPNAME</span>
                                      <span class="o">-</span><span class="n">ControlSection</span> <span class="n">CONTROLSECTION</span>
@@ -4962,7 +4962,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 </dl>
 </section>
-<p>Example: nornir-build /data/volume AdjustAssembledContrast -InputFilter Quantized -OutputFilter Leveled -Downsample 8,16,32 -Channels TEM</p>
+<p>Example: nornir-build AdjustAssembledContrast /data/volume -InputFilter Quantized -OutputFilter Leveled -Downsample 8,16,32 -Channels TEM</p>
 </section>
 <section id="AdjustContrast">
 <span id="id23"></span><h4>AdjustContrast<a class="headerlink" href="#AdjustContrast" title="Link to this heading"></a></h4>
@@ -5496,7 +5496,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 </dl>
 </section>
-<p>Example: nornir-build /data/volume BuildTilePyramids -Channels TEM -Filters Raw8 -Downsample 16,32 -Sections 65-67</p>
+<p>Example: nornir-build BuildTilePyramids /data/volume -Channels TEM -Filters Raw8 -Downsample 16,32 -Sections 65-67</p>
 </section>
 <section id="CalculateStosGroupWarpMetrics">
 <span id="id50"></span><h4>CalculateStosGroupWarpMetrics<a class="headerlink" href="#CalculateStosGroupWarpMetrics" title="Link to this heading"></a></h4>
@@ -5675,7 +5675,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 </dl>
 </section>
-<p>Example: nornir-build /data/volume ComputeCodeHistograms -Channels TEM -Filters Quantized -Sections 1-343</p>
+<p>Example: nornir-build ComputeCodeHistograms /data/volume -Channels TEM -Filters Quantized -Sections 1-343</p>
 </section>
 <section id="CopyStosGroup">
 <span id="id62"></span><h4>CopyStosGroup<a class="headerlink" href="#CopyStosGroup" title="Link to this heading"></a></h4>
@@ -6170,7 +6170,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Transform</kbd></dt>
-<dd><p>Name of the transform to lock/unlock</p>
+<dd><p>Regular expression describing transform names whose input transform checksum is updated</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 </dl>
@@ -7716,7 +7716,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="RemoveFromStosMap">
 <span id="id167"></span><h4>RemoveFromStosMap<a class="headerlink" href="#RemoveFromStosMap" title="Link to this heading"></a></h4>
-<p>List all SliceToSlice mappings within a stos map</p>
+<p>Remove a control-to-mapped section pair from a stos map, then list the control section’s mappings</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">RemoveFromStosMap</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                           <span class="p">[</span><span class="o">-</span><span class="n">Block</span> <span class="n">BLOCKNAME</span><span class="p">]</span> <span class="o">-</span><span class="n">Name</span> <span class="n">STOSMAPNAME</span>
                                           <span class="o">-</span><span class="n">ControlSection</span> <span class="n">CONTROLSECTION</span>
@@ -7806,7 +7806,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <span id="id173"></span><h4>RemoveTransform<a class="headerlink" href="#RemoveTransform" title="Link to this heading"></a></h4>
 <p>Remove a transform from the volume entirely</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">RemoveTransform</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
-                                        <span class="o">-</span><span class="n">IgnoreLock</span> <span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span>
+                                        <span class="p">[</span><span class="o">-</span><span class="n">IgnoreLock</span><span class="p">]</span> <span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span>
                                         <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELREGEX</span><span class="p">]</span>
                                         <span class="o">-</span><span class="n">Transform</span> <span class="n">TRANSFORMREGEX</span>
                                         <span class="n">volumepath</span>
@@ -7843,7 +7843,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Transform</kbd></dt>
-<dd><p>Name of the transform to lock/unlock</p>
+<dd><p>Regular expression describing transform names to remove</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 </dl>
@@ -8258,7 +8258,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="SetFilterLock">
 <span id="id203"></span><h4>SetFilterLock<a class="headerlink" href="#SetFilterLock" title="Link to this heading"></a></h4>
-<p>Toggle the locked flag for a filter.  Locked filters will not have images recalculated.</p>
+<p>Set the locked flag on filters.  A locked filter is not deleted: its folder, contrast settings, crush step and tile gains are kept even when they no longer match the build arguments, and an already populated locked filter is not contrast-adjusted again.  The image, tile pyramid and tileset inside a locked filter are still rebuilt when they are out of date.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">SetFilterLock</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                       <span class="o">-</span><span class="n">Locked</span> <span class="n">LOCKED</span> <span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span>
                                       <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELREGEX</span><span class="p">]</span>
@@ -8433,7 +8433,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="SetTransformLock">
 <span id="id215"></span><h4>SetTransformLock<a class="headerlink" href="#SetTransformLock" title="Link to this heading"></a></h4>
-<p>Toggle the locked flag for a filter.  Locked filters will not have images recalculated.</p>
+<p>Set the locked flag on transforms.  Locked transforms are not recalculated.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">SetTransformLock</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                          <span class="o">-</span><span class="n">Locked</span> <span class="n">LOCKED</span> <span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span>
                                          <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELREGEX</span><span class="p">]</span>
@@ -8676,7 +8676,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 </dl>
 </section>
-<p>Example: nornir-build /data/volume StampCrushMetadata -Channels TEM -Filters Quantized -Sections 65-67</p>
+<p>Example: nornir-build StampCrushMetadata /data/volume -Channels TEM -Filters Quantized -Sections 65-67</p>
 </section>
 <section id="StosBrutePair">
 <span id="id227"></span><h4>StosBrutePair<a class="headerlink" href="#StosBrutePair" title="Link to this heading"></a></h4>
@@ -8769,7 +8769,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="SyncValidationTimes">
 <span id="id233"></span><h4>SyncValidationTimes<a class="headerlink" href="#SyncValidationTimes" title="Link to this heading"></a></h4>
-<p>Walks filesystem-backed volume nodes and realigns ValidationTime to current mtimes so copied volumes do not look modified and trigger unnecessary pyramid rebuilds.</p>
+<p>Walks filesystem-backed volume nodes and realigns ValidationTime to current mtimes so pyramid levels of a copied volume do not look modified since their last validation. It does not change file timestamps: checks that compare two files’ mtimes (Translate settings vs the translated mosaic, a .stos vs its input images, pyramid tiles vs their inputs) still see the order the copy left, so copy volumes with cp -a or rsync -a.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">SyncValidationTimes</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                             <span class="p">[</span><span class="o">-</span><span class="n">dryrun</span><span class="p">]</span>
                                             <span class="n">volumepath</span>
@@ -8854,7 +8854,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 </dl>
 </section>
-<p>Example: nornir-build /data/volume TileGains -Channels TEM -Filters Quantized -InputTransform Stage -Downsample 4 -Sections 1140</p>
+<p>Example: nornir-build TileGains /data/volume -Channels TEM -Filters Quantized -InputTransform Stage -Downsample 4 -Sections 1140</p>
 </section>
 <section id="VolumeImage">
 <span id="id239"></span><h4>VolumeImage<a class="headerlink" href="#VolumeImage" title="Link to this heading"></a></h4>
@@ -9584,6 +9584,15 @@ details.</p>
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.pipelinemanager.</span></span><span class="sig-name descname"><span class="pre">XContainerElementWrapper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attrib</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">extra</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/volumemanager/xcontainerelementwrapper.html#XContainerElementWrapper"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_buildmanager.pipelinemanager.XContainerElementWrapper" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="#nornir_buildmanager.pipelinemanager.XResourceElementWrapper" title="nornir_buildmanager.volumemanager.xresourceelementwrapper.XResourceElementWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">XResourceElementWrapper</span></code></a></p>
 <p>XML meta-data for a container whose sub-elements are contained within a directory on the file system.  The directories container will always be the same, such as TilePyramid</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="nornir_buildmanager.pipelinemanager.XContainerElementWrapper.Clean">
+<span class="sig-name descname"><span class="pre">Clean</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reason</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/volumemanager/xcontainerelementwrapper.html#XContainerElementWrapper.Clean"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_buildmanager.pipelinemanager.XContainerElementWrapper.Clean" title="Link to this definition"></a></dt>
+<dd><p>Remove this container’s directory and node; forget the VolumeData.xml signature once it is gone.</p>
+<p>A stage that rebuilds a container (e.g. a Tileset after its mosaic changed) cleans it and adds the same
+node back. Without a file there is nothing another process could have saved, so the next save must not
+re-read the deleted VolumeData.xml to merge links (a false “Could not re-read” error).</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="nornir_buildmanager.pipelinemanager.XContainerElementWrapper.IsValid">
 <span class="sig-name descname"><span class="pre">IsValid</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/nornir_buildmanager/volumemanager/xcontainerelementwrapper.html#XContainerElementWrapper.IsValid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_buildmanager.pipelinemanager.XContainerElementWrapper.IsValid" title="Link to this definition"></a></dt>

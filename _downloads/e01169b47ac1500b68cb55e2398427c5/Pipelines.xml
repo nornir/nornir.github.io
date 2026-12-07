@@ -576,7 +576,7 @@
 
     <Pipeline Name="AdjustAssembledContrast"
               Help="Creates a filter of 8-bit images from the assembled images of a crushed filter, mapped linearly over the filter's display range (CrushDisplayMin/Max, set at import).  The output has assembled images only, no tiles."
-              Epilog="Example: nornir-build /data/volume AdjustAssembledContrast -InputFilter Quantized -OutputFilter Leveled -Downsample 8,16,32 -Channels TEM">
+              Epilog="Example: nornir-build AdjustAssembledContrast /data/volume -InputFilter Quantized -OutputFilter Leveled -Downsample 8,16,32 -Channels TEM">
         <Arguments>
             <Argument flag="-Sections" dest="Sections" type="IntegerList"
                       help="Section numbers to process.  If omitted all sections are processed.  Values are separated with commas and ranges are indicated by hyphens. Ex: '1,3,5-7' == [1,3,5,6,7]"
@@ -697,10 +697,14 @@
                 <RequireMatch Attribute="Name" RegEx="#ChannelRegEx"/>
                 <Iterate VariableName="FilterNode" XPath="Filter">
                     <RequireMatch Attribute="Name" RegEx="#FilterRegEx"/>
-                    <Select VariableName="HistogramNode" XPath="Histogram"/>
-                    <PythonCall Function="setters.SetContrastRange"
-                                HistogramElement="#HistogramNode" MinValue="#MinValue" MaxValue="#MaxValue"
-                                GammaValue="#GammaValue"/>
+                    <PythonCall Function="setters.RefuseCrushedContrast" FilterNode="#FilterNode"/>
+                    <!-- AdjustContrast reads the histogram built from its input transform (Histogram stage, e.g.
+                         _Thr10.0), not the import's RawDataHistogram, which records the import's own cutoffs -->
+                    <Iterate VariableName="HistogramNode" XPath="Histogram[@InputTransformType]" Validate="False">
+                        <PythonCall Function="setters.SetContrastRange"
+                                    HistogramElement="#HistogramNode" MinValue="#MinValue" MaxValue="#MaxValue"
+                                    GammaValue="#GammaValue"/>
+                    </Iterate>
                 </Iterate>
             </Iterate>
         </Iterate>
@@ -731,7 +735,7 @@
 
 
     <Pipeline Name="SetFilterLock"
-              Help="Toggle the locked flag for a filter.  Locked filters will not have images recalculated.">
+              Help="Set the locked flag on filters.  A locked filter is not deleted: its folder, contrast settings, crush step and tile gains are kept even when they no longer match the build arguments, and an already populated locked filter is not contrast-adjusted again.  The image, tile pyramid and tileset inside a locked filter are still rebuilt when they are out of date.">
         <Arguments>
             <Argument flag="-Locked" dest="Locked" type="int"
                       help="Lock value, 0 = unlocked, 1 = locked" required="True"/>
@@ -761,7 +765,7 @@
     </Pipeline>
 
     <Pipeline Name="SetTransformLock"
-              Help="Toggle the locked flag for a filter.  Locked filters will not have images recalculated.">
+              Help="Set the locked flag on transforms.  Locked transforms are not recalculated.">
         <Arguments>
             <Argument flag="-Locked" dest="Locked" type="int"
                       help="Lock value, 0 = unlocked, 1 = locked" required="True"/>
@@ -799,7 +803,7 @@
             <Argument flag="-Channels" dest="ChannelRegEx" default="*"
                       help="Regular expression describing channels to be edited" required="False"/>
             <Argument flag="-Transform" dest="TransformRegEx" default="*"
-                      help="Name of the transform to lock/unlock" required="False"/>
+                      help="Regular expression describing transform names whose input transform checksum is updated" required="False"/>
         </Arguments>
 
         <Iterate VariableName="SectionNode" XPath="Block/Section">
@@ -821,14 +825,14 @@
               Help="Remove a transform from the volume entirely">
         <Arguments>
             <Argument flag="-IgnoreLock" action="store_true" dest="IgnoreLock"
-                      help="Ignore Filter and Transform Locks, use with care." required="True"/>
+                      help="Ignore Filter and Transform Locks, use with care." required="False"/>
             <Argument flag="-Sections" dest="Sections" type="IntegerList"
                       help="Section numbers to edit.  Values are separated with commas and ranges are indicated by hyphens. Ex: '1,3,5-7' == [1,3,5,6,7]"
                       required="True"/>
             <Argument flag="-Channels" dest="ChannelRegEx" default="*"
                       help="Regular expression describing channels to be edited" required="False"/>
             <Argument flag="-Transform" dest="TransformRegEx" default="*"
-                      help="Name of the transform to lock/unlock" required="True"/>
+                      help="Regular expression describing transform names to remove" required="True"/>
         </Arguments>
 
         <Iterate VariableName="SectionNode" XPath="Block/Section">
@@ -1094,7 +1098,7 @@
             <Iterate VariableName="ChannelNode" XPath="Channel">
                 <RequireMatch Attribute="Name" RegEx="#ChannelRegEx"/>
 
-                <Iterate VariableName="TransformNode" XPath="Transform">
+                <Iterate VariableName="TransformNode" XPath="Transform" Validate="False">
                     <RequireMatch Attribute="Name" RegEx="#TransformRegEx"/>
 
                     <PythonCall Function="setters.SetLocked" Node="#TransformNode"
@@ -1266,7 +1270,7 @@
 
     <Pipeline Name="BuildTilePyramids"
               Help="Build missing tile pyramid levels by shrinking the next more detailed level on disk. Restores the standalone step removed in f91b711; Assemble also builds a level that has no tiles."
-              Epilog="Example: nornir-build /data/volume BuildTilePyramids -Channels TEM -Filters Raw8 -Downsample 16,32 -Sections 65-67">
+              Epilog="Example: nornir-build BuildTilePyramids /data/volume -Channels TEM -Filters Raw8 -Downsample 16,32 -Sections 65-67">
         <Arguments>
             <Argument flag="-Sections" dest="Sections" type="IntegerList"
                       help="Section numbers to process.  If omitted all sections are processed.  Values are separated with commas and ranges are indicated by hyphens. Ex: '1,3,5-7' == [1,3,5,6,7]"
@@ -1295,7 +1299,7 @@
 
     <Pipeline Name="StampCrushMetadata"
               Help="Add the nornir_crush PNG metadata to crushed filters' tile-pyramid tiles that lack it, without changing pixels. Repairs levels built before pyramid levels carried it."
-              Epilog="Example: nornir-build /data/volume StampCrushMetadata -Channels TEM -Filters Quantized -Sections 65-67">
+              Epilog="Example: nornir-build StampCrushMetadata /data/volume -Channels TEM -Filters Quantized -Sections 65-67">
         <Arguments>
             <Argument flag="-Sections" dest="Sections" type="IntegerList"
                       help="Section numbers to process.  If omitted all sections are processed.  Values are separated with commas and ranges are indicated by hyphens. Ex: '1,3,5-7' == [1,3,5,6,7]"
@@ -1322,7 +1326,7 @@
     <Pipeline Name="TileGains"
               Help="Per-tile brightness gains from the overlaps of a mosaic (beam drift, the white stripe of a resumed capture pass)."
               Description="Solves one gain per tile from the brightness ratios of overlapping tile strips (robust least squares with edge-shading constants and a weak capture-order prior). Each crushed tile carries its gain in its own nornir_crush chunk (gain, effective_step and effective_offset, next to the crush step) at every pyramid level, written without changing pixels; the filter records TileGainsSource / TileGainsChecksum. Legacy filters' tiles have no chunk: their gains are only logged. Run on Stage after import, or on a translated or grid mosaic after alignment."
-              Epilog="Example: nornir-build /data/volume TileGains -Channels TEM -Filters Quantized -InputTransform Stage -Downsample 4 -Sections 1140">
+              Epilog="Example: nornir-build TileGains /data/volume -Channels TEM -Filters Quantized -InputTransform Stage -Downsample 4 -Sections 1140">
         <Arguments>
             <Argument flag="-Sections" dest="Sections" type="IntegerList"
                       help="Section numbers to process.  If omitted all sections are processed.  Values are separated with commas and ranges are indicated by hyphens. Ex: '1,3,5-7' == [1,3,5,6,7]"
@@ -1356,7 +1360,7 @@
     <Pipeline Name="ComputeCodeHistograms"
               Help="Record the code histogram and display range of crushed filters that were imported without them."
               Description="Sums the code histogram of every level-1 tile of a crushed filter and stores it as a CodeHistogram child with CrushDisplayMin/Max at the cumulative -Min/-Max fractions, as the importers do. CreateVikingXML then exports it for Viking's contrast page. Filters that already have a histogram are skipped unless -Force. Legacy filters are skipped."
-              Epilog="Example: nornir-build /data/volume ComputeCodeHistograms -Channels TEM -Filters Quantized -Sections 1-343">
+              Epilog="Example: nornir-build ComputeCodeHistograms /data/volume -Channels TEM -Filters Quantized -Sections 1-343">
         <Arguments>
             <Argument flag="-Sections" dest="Sections" type="IntegerList"
                       help="Section numbers to process.  If omitted all sections are processed.  Values are separated with commas and ranges are indicated by hyphens. Ex: '1,3,5-7' == [1,3,5,6,7]"
@@ -1618,8 +1622,6 @@
         </Iterate>
     </Pipeline>
 
-    -->
-
     <Pipeline Name="CreateVikingXML" Help="Create a vikingxml file for use in Viking" Description="Exports volume metadata and image references into a VikingXML manifest for Viking clients." Epilog="Example: nornir-build CreateVikingXML /data/volume -OutputFile MyVolume -StosMap FinalStosMap -StosGroup Grid32 -StosGroup SliceToVolume1">
         <Arguments>
             <Argument flag="-StosGroup" dest="StosGroup" action="append"
@@ -1753,7 +1755,7 @@
     </Pipeline>
 
     <Pipeline Name="AddToStosMap"
-              Help="List all SliceToSlice mappings within a stos map">
+              Help="Add a control-to-mapped section pair to a stos map, then list the control section's mappings">
         <Arguments>
             <Argument flag="-Block" default="TEM" dest="BlockName" type="str"
                       help="Block to create the StosGroup within" required="False"/>
@@ -1774,7 +1776,7 @@
     </Pipeline>
 
     <Pipeline Name="RemoveFromStosMap"
-              Help="List all SliceToSlice mappings within a stos map">
+              Help="Remove a control-to-mapped section pair from a stos map, then list the control section's mappings">
         <Arguments>
             <Argument flag="-Block" default="TEM" dest="BlockName" type="str"
                       help="Block to create the StosGroup within" required="False"/>
@@ -1869,7 +1871,7 @@
 
     <Pipeline Name="SyncValidationTimes"
               Help="Sync ValidationTime metadata to filesystem mtimes after a volume copy."
-              Description="Walks filesystem-backed volume nodes and realigns ValidationTime to current mtimes so copied volumes do not look modified and trigger unnecessary pyramid rebuilds."
+              Description="Walks filesystem-backed volume nodes and realigns ValidationTime to current mtimes so pyramid levels of a copied volume do not look modified since their last validation. It does not change file timestamps: checks that compare two files' mtimes (Translate settings vs the translated mosaic, a .stos vs its input images, pyramid tiles vs their inputs) still see the order the copy left, so copy volumes with cp -a or rsync -a."
               Epilog="Example: nornir-build SyncValidationTimes /data/volume">
         <Arguments>
             <Argument flag="-dryrun" action="store_true" dest="dryrun"
@@ -2674,6 +2676,8 @@
                     OData="#OData"
                     Geometries="#Geometries"
                     VikingXML="#VikingXML"
+                    TileHost="#TileHost"
+                    Sections="#Sections"
                     ODataFilter="#ODataFilter"
                     StructureTypeId="#StructureTypeId"
                     Channels="#Channels"
