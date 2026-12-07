@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_imageregistration.assemble_tiles &mdash; Nornir 1.7.37 documentation</title>
+  <title>nornir_imageregistration.assemble_tiles &mdash; Nornir 1.7.38 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=493af2b3"></script>
+      <script src="../../_static/documentation_options.js?v=a1205171"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -576,6 +576,7 @@
         <span class="k">for</span> <span class="n">prefetch_index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">_PREFETCH_DEPTH</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">work_items</span><span class="p">))):</span>
             <span class="n">_schedule_prefetch</span><span class="p">(</span><span class="n">prefetch_index</span><span class="p">)</span>
 
+    <span class="n">failures</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">with</span> <span class="n">_scaled_transform_cache_scope</span><span class="p">():</span>
             <span class="k">for</span> <span class="n">work_index</span><span class="p">,</span> <span class="p">(</span><span class="n">tile</span><span class="p">,</span> <span class="n">regionToRender</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">work_items</span><span class="p">):</span>
@@ -597,6 +598,7 @@
                     <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="s1">'Convert task failed: '</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">transformedImageData</span><span class="p">))</span>
                     <span class="k">if</span> <span class="n">transformedImageData</span><span class="o">.</span><span class="n">errormsg</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                         <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="n">transformedImageData</span><span class="o">.</span><span class="n">errormsg</span><span class="p">)</span>
+                    <span class="n">failures</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="nb">str</span><span class="p">(</span><span class="n">tile</span><span class="o">.</span><span class="n">ImagePath</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">transformedImageData</span><span class="o">.</span><span class="n">errormsg</span><span class="p">)))</span>
                     <span class="k">continue</span>
 
                 <span class="n">CompositeOffset</span> <span class="o">=</span> <span class="p">(</span>
@@ -612,6 +614,9 @@
     <span class="k">finally</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">prefetch_executor</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">prefetch_executor</span><span class="o">.</span><span class="n">shutdown</span><span class="p">(</span><span class="n">wait</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">failures</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">AssembleTileError</span><span class="p">(</span><span class="n">failures</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fullImage</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">memmap</span><span class="p">):</span>
         <span class="n">xp</span> <span class="o">=</span> <span class="n">np</span>
@@ -640,20 +645,23 @@
         <span class="n">transformedImageData</span><span class="p">:</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">transformed_image_data</span><span class="o">.</span><span class="n">ITransformedImageData</span><span class="p">,</span>
         <span class="n">fullImage</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">,</span>
         <span class="n">fullImageZbuffer</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">,</span>
-        <span class="n">scaled_targetRect</span><span class="p">:</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">Rectangle</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Composite one warped tile into the output accumulation buffers."""</span>
+        <span class="n">scaled_targetRect</span><span class="p">:</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">Rectangle</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Composite one warped tile into the output accumulation buffers.</span>
+
+<span class="sd">    :return: None when the tile was composited, else why it could not be (the caller fails the assembly).</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">transformedImageData</span><span class="o">.</span><span class="n">errormsg</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="s1">'Convert task failed: '</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">transformedImageData</span><span class="p">))</span>
         <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="n">transformedImageData</span><span class="o">.</span><span class="n">errormsg</span><span class="p">)</span>
-        <span class="k">return</span>
+        <span class="k">return</span> <span class="n">transformedImageData</span><span class="o">.</span><span class="n">errormsg</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">transformed_image</span> <span class="o">=</span> <span class="n">transformedImageData</span><span class="o">.</span><span class="n">image</span>
         <span class="n">transformed_distance</span> <span class="o">=</span> <span class="n">transformedImageData</span><span class="o">.</span><span class="n">centerDistanceImage</span>
-    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="s1">'Convert task failed: '</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">transformedImageData</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">transformedImageData</span><span class="o">.</span><span class="n">errormsg</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="n">transformedImageData</span><span class="o">.</span><span class="n">errormsg</span><span class="p">)</span>
-        <span class="k">return</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
 
     <span class="n">composite_offset</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">transformedImageData</span><span class="o">.</span><span class="n">rendered_target_space_origin</span> <span class="o">*</span> <span class="n">transformedImageData</span><span class="o">.</span><span class="n">target_space_scale</span>
@@ -663,6 +671,7 @@
     <span class="n">CompositeImageWithZBuffer</span><span class="p">(</span><span class="n">fullImage</span><span class="p">,</span> <span class="n">fullImageZbuffer</span><span class="p">,</span>
                               <span class="n">transformed_image</span><span class="p">,</span> <span class="n">transformed_distance</span><span class="p">,</span>
                               <span class="n">composite_offset</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">None</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_transform_tile_worker</span><span class="p">(</span>
@@ -744,28 +753,35 @@
             <span class="c1"># tiles alive at once behind a slow first tile on an 8-worker pool.</span>
             <span class="c1"># Keeping roughly one queued warp per worker still saturates the pool.</span>
             <span class="n">max_in_flight</span> <span class="o">=</span> <span class="n">_TRANSFORM_WORKERS</span> <span class="o">*</span> <span class="mi">2</span>
-            <span class="n">pending</span><span class="p">:</span> <span class="n">Deque</span><span class="p">[</span><span class="n">Future</span><span class="p">]</span> <span class="o">=</span> <span class="n">deque</span><span class="p">()</span>
+            <span class="n">pending</span><span class="p">:</span> <span class="n">Deque</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">tile</span><span class="o">.</span><span class="n">Tile</span><span class="p">,</span> <span class="n">Future</span><span class="p">]]</span> <span class="o">=</span> <span class="n">deque</span><span class="p">()</span>
             <span class="n">next_work_item</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">failures</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
 
             <span class="k">def</span><span class="w"> </span><span class="nf">_submit_next</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">nonlocal</span> <span class="n">next_work_item</span>
                 <span class="n">tile</span><span class="p">,</span> <span class="n">region</span> <span class="o">=</span> <span class="n">work_items</span><span class="p">[</span><span class="n">next_work_item</span><span class="p">]</span>
-                <span class="n">pending</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">transform_executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span>
-                    <span class="n">_transform_tile_worker</span><span class="p">,</span> <span class="n">tile</span><span class="p">,</span> <span class="n">region</span><span class="p">,</span> <span class="n">target_space_scale</span><span class="p">))</span>
+                <span class="n">pending</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">tile</span><span class="p">,</span> <span class="n">transform_executor</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span>
+                    <span class="n">_transform_tile_worker</span><span class="p">,</span> <span class="n">tile</span><span class="p">,</span> <span class="n">region</span><span class="p">,</span> <span class="n">target_space_scale</span><span class="p">)))</span>
                 <span class="n">next_work_item</span> <span class="o">+=</span> <span class="mi">1</span>
 
             <span class="k">while</span> <span class="n">next_work_item</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">work_items</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">pending</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">max_in_flight</span><span class="p">:</span>
                 <span class="n">_submit_next</span><span class="p">()</span>
 
             <span class="k">while</span> <span class="n">pending</span><span class="p">:</span>
-                <span class="n">transformed_image_data</span> <span class="o">=</span> <span class="n">pending</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+                <span class="n">submitted_tile</span><span class="p">,</span> <span class="n">future</span> <span class="o">=</span> <span class="n">pending</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
+                <span class="n">transformed_image_data</span> <span class="o">=</span> <span class="n">future</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
                 <span class="k">if</span> <span class="n">next_work_item</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">work_items</span><span class="p">):</span>
                     <span class="n">_submit_next</span><span class="p">()</span>
                 <span class="k">with</span> <span class="n">_composite_lock</span><span class="p">:</span>
-                    <span class="n">_composite_transformed_tile_onto_canvas</span><span class="p">(</span>
+                    <span class="n">failure</span> <span class="o">=</span> <span class="n">_composite_transformed_tile_onto_canvas</span><span class="p">(</span>
                         <span class="n">transformed_image_data</span><span class="p">,</span> <span class="n">full_image</span><span class="p">,</span> <span class="n">full_image_zbuffer</span><span class="p">,</span> <span class="n">scaled_target_rect</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">failure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">failures</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="nb">str</span><span class="p">(</span><span class="n">submitted_tile</span><span class="o">.</span><span class="n">ImagePath</span><span class="p">),</span> <span class="n">failure</span><span class="p">))</span>
                 <span class="n">transformed_image_data</span><span class="o">.</span><span class="n">Clear</span><span class="p">()</span>
                 <span class="k">del</span> <span class="n">transformed_image_data</span>
+
+    <span class="k">if</span> <span class="n">failures</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">AssembleTileError</span><span class="p">(</span><span class="n">failures</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">full_image</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">memmap</span><span class="p">):</span>
         <span class="n">xp</span> <span class="o">=</span> <span class="n">np</span>
@@ -867,7 +883,7 @@
             <span class="n">distanceImage</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
             <span class="n">target_space_scale</span><span class="o">=</span><span class="n">target_space_scale</span><span class="p">,</span> <span class="n">TargetRegion</span><span class="o">=</span><span class="n">regionToRender</span><span class="p">,</span>
             <span class="n">SingleThreadedInvoke</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="n">pending</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+        <span class="n">pending</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">tile</span><span class="p">,</span> <span class="n">task</span><span class="p">))</span>
         <span class="n">next_work_item</span> <span class="o">+=</span> <span class="mi">1</span>
 
     <span class="k">while</span> <span class="n">next_work_item</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">work_items</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">pending</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">max_in_flight</span><span class="p">:</span>
@@ -877,17 +893,23 @@
 
     <span class="c1"># Composite in submission order so z-buffer ties match serial TilesToImage</span>
     <span class="c1"># (completion-order drain previously made seam pixels order-dependent; #241).</span>
+    <span class="n">failures</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">while</span> <span class="n">pending</span><span class="p">:</span>
-        <span class="n">task</span> <span class="o">=</span> <span class="n">pending</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
+        <span class="n">submitted_tile</span><span class="p">,</span> <span class="n">task</span> <span class="o">=</span> <span class="n">pending</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
         <span class="n">transformed_image_data</span> <span class="o">=</span> <span class="n">task</span><span class="o">.</span><span class="n">wait_return</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">next_work_item</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">work_items</span><span class="p">):</span>
             <span class="n">_submit_next</span><span class="p">()</span>
-        <span class="n">__AddTransformedTileTaskToComposite</span><span class="p">(</span>
+        <span class="n">failure</span> <span class="o">=</span> <span class="n">__AddTransformedTileTaskToComposite</span><span class="p">(</span>
             <span class="n">task</span><span class="p">,</span> <span class="n">transformed_image_data</span><span class="p">,</span> <span class="n">fullImage</span><span class="p">,</span> <span class="n">fullImageZbuffer</span><span class="p">,</span> <span class="n">scaled_targetRect</span><span class="p">)</span>
-        <span class="n">transformed_image_data</span><span class="o">.</span><span class="n">Clear</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">failure</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">failures</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="nb">str</span><span class="p">(</span><span class="n">submitted_tile</span><span class="o">.</span><span class="n">ImagePath</span><span class="p">),</span> <span class="n">failure</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">transformed_image_data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">transformed_image_data</span><span class="o">.</span><span class="n">Clear</span><span class="p">()</span>
         <span class="k">del</span> <span class="n">transformed_image_data</span>
 
     <span class="n">timer</span><span class="o">.</span><span class="n">End</span><span class="p">(</span><span class="s1">'Task Execution'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">failures</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">AssembleTileError</span><span class="p">(</span><span class="n">failures</span><span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">'Final image complete, building mask'</span><span class="p">)</span>
 
     <span class="n">mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">less</span><span class="p">(</span><span class="n">fullImageZbuffer</span><span class="p">,</span> <span class="n">__MaxZBufferValue</span><span class="p">(</span><span class="n">fullImageZbuffer</span><span class="o">.</span><span class="n">dtype</span><span class="p">))</span>
@@ -912,20 +934,25 @@
                                         <span class="n">transformedImageData</span><span class="p">:</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">transformed_image_data_temp_files</span><span class="o">.</span><span class="n">TransformedImageDataViaTempFile</span><span class="p">,</span>
                                         <span class="n">fullImage</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">,</span>
                                         <span class="n">fullImageZBuffer</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">,</span>
-                                        <span class="n">scaled_target_rect</span><span class="p">:</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">Rectangle</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+                                        <span class="n">scaled_target_rect</span><span class="p">:</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">Rectangle</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Composite one worker's warped tile into the output buffers.</span>
+
+<span class="sd">    :return: None when the tile was composited or could not be placed on the canvas (logged), else why the tile</span>
+<span class="sd">        could not be read or warped (the caller fails the assembly).</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">transformedImageData</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># logger = logging.getLogger('TilesToImageParallel')</span>
         <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="s1">'Convert task failed: '</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">transformedImageData</span><span class="p">))</span>
-        <span class="k">return</span>
+        <span class="k">return</span> <span class="s1">'the warp task returned no result'</span>
 
     <span class="k">try</span><span class="p">:</span>
         <span class="n">transformed_image</span> <span class="o">=</span> <span class="n">transformedImageData</span><span class="o">.</span><span class="n">image</span>
         <span class="n">transformed_distance</span> <span class="o">=</span> <span class="n">transformedImageData</span><span class="o">.</span><span class="n">centerDistanceImage</span>
-    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="s1">'Convert task failed: '</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">transformedImageData</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">transformedImageData</span><span class="o">.</span><span class="n">errormsg</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="n">transformedImageData</span><span class="o">.</span><span class="n">errormsg</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">fullImage</span><span class="p">,</span> <span class="n">fullImageZBuffer</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
 
     <span class="c1"># The output buffer (fullImage/fullImageZBuffer) is always numpy. CuPy tile</span>
     <span class="c1"># results must be moved back to host before compositing.</span>
@@ -1005,9 +1032,10 @@
     <span class="k">try</span><span class="p">:</span>
         <span class="c1"># warpedImage = nornir_imageregistration.ImageParamToImageArray(tile.Image, dtype=np.float32)</span>
         <span class="n">source_image</span> <span class="o">=</span> <span class="n">tile</span><span class="o">.</span><span class="n">Image</span>
-    <span class="k">except</span> <span class="ne">IOError</span><span class="p">:</span>
+    <span class="k">except</span> <span class="ne">IOError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="c1"># Keep the OS error: a tile that exists can fail to read (ENOMEM, EIO), and "does not exist" misled.</span>
         <span class="k">return</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">transformed_image_data</span><span class="o">.</span><span class="n">TransformedImageDataError</span><span class="p">(</span>
-            <span class="n">error_msg</span><span class="o">=</span><span class="sa">f</span><span class="s1">'Tile does not exist </span><span class="si">{</span><span class="n">tile</span><span class="o">.</span><span class="n">ImagePath</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+            <span class="n">error_msg</span><span class="o">=</span><span class="sa">f</span><span class="s1">'Unable to read tile </span><span class="si">{</span><span class="n">tile</span><span class="o">.</span><span class="n">ImagePath</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">ve</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">transformed_image_data</span><span class="o">.</span><span class="n">TransformedImageDataError</span><span class="p">(</span><span class="n">error_msg</span><span class="o">=</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">ve</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 
