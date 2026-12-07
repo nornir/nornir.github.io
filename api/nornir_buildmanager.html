@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager &mdash; Nornir 1.7.34 documentation</title>
+  <title>nornir_buildmanager &mdash; Nornir 1.7.35 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=7ec278d9"></script>
+      <script src="../_static/documentation_options.js?v=dabafcc0"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -340,7 +340,7 @@
 </section>
 <section id="nornir_build-volumepath-RecoverLinks">
 <span id="RecoverLinks"></span><h3>RecoverLinks<a class="headerlink" href="#nornir_build-volumepath-RecoverLinks" title="Link to this heading"></a></h3>
-<p>Used to recover missing meta-data.  This searches child directories for VolumeData.xml files and re-links them to the parent element in volume path.  This command does not recurse and does not need to be run on the top-level volume directory.</p>
+<p>Used to recover missing meta-data.  This searches the folders directly under volumepath for VolumeData.xml files and re-links them to the element in volumepath.  Sections sit one level down (volume/&lt;block&gt;/&lt;section&gt;), so a section, channel, filter or stos group whose link was dropped is found only with -recurse; without it, run on the volume folder, only a missing block is found.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">RecoverLinks</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">recurse</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">save</span><span class="p">]</span> <span class="n">volumepath</span>
 </pre></div>
 </div>
@@ -356,7 +356,7 @@
 <span id="-named-arguments"></span><h4>Named Arguments<a class="headerlink" href="#nornir_build-volumepath-RecoverLinks-named-arguments" title="Link to this heading"></a></h4>
 <dl class="option-list">
 <dt><kbd>-recurse</kbd></dt>
-<dd><p>Set this flag to include sub-directories</p>
+<dd><p>Also search every folder below volumepath, re-linking at each level. Needed to recover sections and anything below them when volumepath is the volume folder</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 <dt><kbd>-save</kbd></dt>
@@ -387,7 +387,7 @@
 <span id="-named-arguments_repeat1"></span><h4>Named Arguments<a class="headerlink" href="#nornir_build-volumepath-RecoverNotes-named-arguments" title="Link to this heading"></a></h4>
 <dl class="option-list">
 <dt><kbd>-save</kbd></dt>
-<dd><p>Set this flag to save the VolumeData.xml files with the located linked elements included.</p>
+<dd><p>Copy the notes files and save VolumeData.xml. Without it RecoverNotes is a dry run: it reports what would change and writes nothing.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 </dl>
@@ -1161,7 +1161,7 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'FinalStosMap'</span></code></p>
 </dd>
 <dt><kbd>-MaxAngle</kbd></dt>
-<dd><p>Maximum angle value, in degrees, in output image heatmaps.  Defaults to max angle found for each section.  Specify a value to ensure consistent heatmap ranges for each transform.  15-30 degrees is usually a reasonable value.</p>
+<dd><p>Maximum angle value, in degrees, in output image heatmaps.  Defaults to max angle found for each section.  Specify a value to ensure consistent heatmap ranges for each transform.  15-30 degrees is usually a reasonable value.  Warp images are drawn only when their file is missing: to redraw with a new -MaxAngle, delete the group’s warp_*.png files first.</p>
 </dd>
 <dt><kbd>-RenderToTargetSection</kbd></dt>
 <dd><p>Indicates whether the image is rendered in the source or target section coordinates.  Rendering to source will result in a square image.  Rendering to target is better for transforms to volume space.</p>
@@ -2220,7 +2220,7 @@
 </section>
 <section id="nornir_build-volumepath-LinearizeVolume">
 <span id="LinearizeVolume"></span><h3>LinearizeVolume<a class="headerlink" href="#nornir_build-volumepath-LinearizeVolume" title="Link to this heading"></a></h3>
-<p>Undocumented</p>
+<p>Fits each stos transform in a group with a linear transform (translation, rotation and scale) and moves its control points toward that fit by the blend weights. This can help reduce warping over long distances in the volume.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">LinearizeVolume</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                         <span class="o">-</span><span class="n">InputGroup</span> <span class="n">INPUTGROUPNAME</span>
                                         <span class="o">-</span><span class="n">InputDownsample</span> <span class="n">INPUTDOWNSAMPLE</span>
@@ -2231,7 +2231,7 @@
                                         <span class="p">[</span><span class="o">-</span><span class="n">travel_limit</span> <span class="n">TRAVEL_LIMIT</span><span class="p">]</span>
                                         <span class="p">[</span><span class="o">-</span><span class="n">reblend_iterations</span> <span class="n">REBLEND_ITERATIONS</span><span class="p">]</span>
                                         <span class="p">[</span><span class="o">-</span><span class="n">reblend_tolerance</span> <span class="n">REBLEND_TOLERANCE</span><span class="p">]</span>
-                                        <span class="p">[</span><span class="o">-</span><span class="n">no_rotation</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">workers</span> <span class="n">WORKERS</span><span class="p">]</span>
+                                        <span class="p">[</span><span class="o">-</span><span class="n">workers</span> <span class="n">WORKERS</span><span class="p">]</span>
                                         <span class="n">volumepath</span>
 </pre></div>
 </div>
@@ -2264,30 +2264,26 @@
 <dd><p>Name of the output stos group</p>
 </dd>
 <dt><kbd>-min_blend</kbd></dt>
-<dd><p>Floor weight toward rigid linear blend (0–1). Uniform when -travel_limit is omitted.</p>
+<dd><p>Floor weight toward the rigid fit (0–1). Each control point’s weight rises from this floor toward -max_blend the farther the point is from the rigid prediction (see -travel_limit). -min_blend 1 replaces each transform with its rigid fit.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">0.05</span></code></p>
 </dd>
 <dt><kbd>-linear_factor</kbd></dt>
 <dd><p>Deprecated alias for -min_blend.</p>
 </dd>
 <dt><kbd>-max_blend</kbd></dt>
-<dd><p>Cap per-point rigid blend weight (0–1). Defaults to min_blend without travel_limit, else 0.9.</p>
+<dd><p>Cap on each control point’s weight toward the rigid fit (0–1). Defaults to 0.9.</p>
 </dd>
 <dt><kbd>-travel_limit</kbd></dt>
-<dd><p>Full-resolution distance scale for smooth per-point blend toward the rigid transform prediction.</p>
+<dd><p>Distance from the rigid prediction, in full-resolution pixels, at which a control point’s weight reaches -max_blend; the weight rises smoothly from -min_blend below it.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">512</span></code></p>
 </dd>
 <dt><kbd>-reblend_iterations</kbd></dt>
-<dd><p>Iterative linear-blend passes per transform composition. Use 1 for a single pass.</p>
+<dd><p>Maximum linear-blend passes per transform. Use 1 for a single pass.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">8</span></code></p>
 </dd>
 <dt><kbd>-reblend_tolerance</kbd></dt>
-<dd><p>Stop re-blending when the maximum control-point movement falls below this distance (pixels at working resolution).</p>
+<dd><p>Stop re-blending when no control point moved this far in the last pass. In pixels of the input group’s downsample, unlike -travel_limit: at downsample 16 one pixel is 16 full-resolution pixels.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p>
-</dd>
-<dt><kbd>-no_rotation</kbd></dt>
-<dd><p>Added for SEM volumes where it is certain there is no rotation from section to section, defaults to False</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 <dt><kbd>-workers</kbd></dt>
 <dd><p>Parallel worker count for per-transform linear blend. Defaults to CPU count; use 1 for serial.</p>
@@ -3146,7 +3142,7 @@
 </section>
 <section id="nornir_build-volumepath-RefineSectionAlignment">
 <span id="RefineSectionAlignment"></span><h3>RefineSectionAlignment<a class="headerlink" href="#nornir_build-volumepath-RefineSectionAlignment" title="Link to this heading"></a></h3>
-<p>Refines slice-to-slice alignment at the given downsample level.  This pipeline is often used iteratively at higher and higher resolutions to improve registration quality.</p>
+<p>Refines slice-to-slice alignment at the given downsample level.  This pipeline is often used iteratively at higher and higher resolutions to improve registration quality.  A pair is refined again only when its input transform or images change: the refine settings (-Spacing, -CellArea and the others) are not part of that check, so running again into an existing output group with new settings changes nothing.  To re-refine with new settings, remove the output group first (e.g. RemoveStosGroup -StosGroup Grid -Downsample 32), then run again.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">RefineSectionAlignment</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span>
                                                <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                                <span class="p">[</span><span class="o">-</span><span class="n">SectionMap</span> <span class="n">STOSMAP</span><span class="p">]</span>
@@ -3546,7 +3542,7 @@
 </section>
 <section id="nornir_build-volumepath-RepairStosAngles">
 <span id="RepairStosAngles"></span><h3>RepairStosAngles<a class="headerlink" href="#nornir_build-volumepath-RepairStosAngles" title="Link to this heading"></a></h3>
-<p>Negate angles for .stos files created before Dec 1st 2023</p>
+<p>Negate angles for rigid .stos files created before Nov 28th 2023.  Nothing records whether a file was already migrated (only its modification time hints at it), so the stage refuses, listing the files, whenever a group holds a rigid .stos it would flip; files whose transform node was created after the change are left alone.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">RepairStosAngles</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                          <span class="p">[</span><span class="o">-</span><span class="n">Block</span> <span class="n">BLOCKREGEX</span><span class="p">]</span>
                                          <span class="p">[</span><span class="o">-</span><span class="n">StosGroup</span> <span class="n">STOSGROUP</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">Type</span> <span class="n">TYPE</span><span class="p">]</span>
@@ -3577,7 +3573,7 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-StosGroup</kbd></dt>
-<dd><p>Name of the StosGroup</p>
+<dd><p>Regular expression for the StosGroup names; * is every group.  A pattern that matches no group stops the pipeline and lists the groups.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Type</kbd></dt>
@@ -3589,11 +3585,11 @@
 </section>
 <section id="nornir_build-volumepath-ReportVolumeBounds">
 <span id="ReportVolumeBounds"></span><h3>ReportVolumeBounds<a class="headerlink" href="#nornir_build-volumepath-ReportVolumeBounds" title="Link to this heading"></a></h3>
-<p>Generate a web page summarizing the output of 2D section mosaics.  Includes prune scores, contrast histograms, and assembled images if any.</p>
+<p>Print the bounding box (MinY, MinX, MaxY, MaxX) that the mosaics of the sections in a StosMap cover together, in the coordinates of the given mosaic transform.  Run it on volume-space transforms (e.g. ChannelToVolume) to see the size of the registered volume.  Reads only; changes nothing.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">ReportVolumeBounds</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
-                                           <span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELREGEX</span>
-                                           <span class="o">-</span><span class="n">Transforms</span> <span class="n">TRANSFORMSREGEX</span>
-                                           <span class="p">[</span><span class="o">-</span><span class="n">StosMap</span> <span class="n">STOSMAP</span><span class="p">]</span>
+                                           <span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELSREGEX</span>
+                                           <span class="o">-</span><span class="n">Transforms</span> <span class="n">TRANSFORMNAME</span>
+                                           <span class="o">-</span><span class="n">StosMap</span> <span class="n">STOSMAP</span>
                                            <span class="n">volumepath</span>
 </pre></div>
 </div>
@@ -3617,13 +3613,13 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">''</span></code></p>
 </dd>
 <dt><kbd>-Channels</kbd></dt>
-<dd><p>Regular expression describing channels to be assembled</p>
+<dd><p>Regular expression describing the channels whose mosaics are included</p>
 </dd>
 <dt><kbd>-Transforms</kbd></dt>
-<dd><p>Transform defining images into mosaic</p>
+<dd><p>Regular expression naming the mosaic transform of each channel (e.g. ChannelToVolume)</p>
 </dd>
 <dt><kbd>-StosMap</kbd></dt>
-<dd><p>Slice-to-slice mapping of transforms.  If not specified only unregistered mosaics are included.</p>
+<dd><p>Slice-to-slice map; only sections in the map are included</p>
 </dd>
 </dl>
 </section>
@@ -4152,7 +4148,7 @@
 </section>
 <section id="nornir_build-volumepath-SliceToVolume">
 <span id="SliceToVolume"></span><h3>SliceToVolume<a class="headerlink" href="#nornir_build-volumepath-SliceToVolume" title="Link to this heading"></a></h3>
-<p>Created a group of slice-to-volume transforms from a group of slice-to-slice transforms</p>
+<p>Creates a group of slice-to-volume transforms from a group of slice-to-slice transforms.  A section’s slice-to-volume transform is rebuilt only when its file is missing or its input transforms changed: the settings (-Tolerance, -NoEnrichment, -min_blend, -travel_limit and the other blend options) are not part of that check, so running again into an existing output group with new settings changes nothing.  To rebuild with new settings, remove the output group first (e.g. RemoveStosGroup -StosGroup SliceToVolume -Downsample 16), then run again.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">SliceToVolume</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                       <span class="p">[</span><span class="o">-</span><span class="n">Downsample</span> <span class="n">STOVDOWNSAMPLE</span><span class="p">]</span>
                                       <span class="o">-</span><span class="n">InputGroup</span> <span class="n">STOVINPUTGROUP</span>
@@ -4166,7 +4162,7 @@
                                       <span class="p">[</span><span class="o">-</span><span class="n">travel_limit</span> <span class="n">TRAVEL_LIMIT</span><span class="p">]</span>
                                       <span class="p">[</span><span class="o">-</span><span class="n">reblend_iterations</span> <span class="n">REBLEND_ITERATIONS</span><span class="p">]</span>
                                       <span class="p">[</span><span class="o">-</span><span class="n">reblend_tolerance</span> <span class="n">REBLEND_TOLERANCE</span><span class="p">]</span>
-                                      <span class="p">[</span><span class="o">-</span><span class="n">no_rotation</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">mesh_rigid_linear</span><span class="p">]</span>
+                                      <span class="p">[</span><span class="o">-</span><span class="n">mesh_rigid_linear</span><span class="p">]</span>
                                       <span class="n">volumepath</span>
 </pre></div>
 </div>
@@ -4239,12 +4235,8 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">8</span></code></p>
 </dd>
 <dt><kbd>-reblend_tolerance</kbd></dt>
-<dd><p>Stop re-blending when the maximum control-point movement falls below this distance (pixels at working resolution).</p>
+<dd><p>Stop re-blending when no control point moved this far in the last pass. In pixels of -Downsample, unlike -travel_limit: at downsample 16 one pixel is 16 full-resolution pixels.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p>
-</dd>
-<dt><kbd>-no_rotation</kbd></dt>
-<dd><p>Added for SEM volumes where it is certain there is no rotation from section to section, defaults to False</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 <dt><kbd>-mesh_rigid_linear</kbd></dt>
 <dd><p>Use rigid fit of accumulated B→C mesh for linear blend instead of composed rigid slice-to-slice chain.</p>
@@ -4721,7 +4713,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="RecoverLinks">
 <span id="id6"></span><h4>RecoverLinks<a class="headerlink" href="#RecoverLinks" title="Link to this heading"></a></h4>
-<p>Used to recover missing meta-data.  This searches child directories for VolumeData.xml files and re-links them to the parent element in volume path.  This command does not recurse and does not need to be run on the top-level volume directory.</p>
+<p>Used to recover missing meta-data.  This searches the folders directly under volumepath for VolumeData.xml files and re-links them to the element in volumepath.  Sections sit one level down (volume/&lt;block&gt;/&lt;section&gt;), so a section, channel, filter or stos group whose link was dropped is found only with -recurse; without it, run on the volume folder, only a missing block is found.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">RecoverLinks</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">recurse</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">save</span><span class="p">]</span> <span class="n">volumepath</span>
 </pre></div>
 </div>
@@ -4737,7 +4729,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <span id="id8"></span><h5>Named Arguments<a class="headerlink" href="#-named-arguments" title="Link to this heading"></a></h5>
 <dl class="option-list">
 <dt><kbd>-recurse</kbd></dt>
-<dd><p>Set this flag to include sub-directories</p>
+<dd><p>Also search every folder below volumepath, re-linking at each level. Needed to recover sections and anything below them when volumepath is the volume folder</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 <dt><kbd>-save</kbd></dt>
@@ -4768,7 +4760,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <span id="id11"></span><h5>Named Arguments<a class="headerlink" href="#-named-arguments_repeat1" title="Link to this heading"></a></h5>
 <dl class="option-list">
 <dt><kbd>-save</kbd></dt>
-<dd><p>Set this flag to save the VolumeData.xml files with the located linked elements included.</p>
+<dd><p>Copy the notes files and save VolumeData.xml. Without it RecoverNotes is a dry run: it reports what would change and writes nothing.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 </dl>
@@ -5542,7 +5534,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'FinalStosMap'</span></code></p>
 </dd>
 <dt><kbd>-MaxAngle</kbd></dt>
-<dd><p>Maximum angle value, in degrees, in output image heatmaps.  Defaults to max angle found for each section.  Specify a value to ensure consistent heatmap ranges for each transform.  15-30 degrees is usually a reasonable value.</p>
+<dd><p>Maximum angle value, in degrees, in output image heatmaps.  Defaults to max angle found for each section.  Specify a value to ensure consistent heatmap ranges for each transform.  15-30 degrees is usually a reasonable value.  Warp images are drawn only when their file is missing: to redraw with a new -MaxAngle, delete the group’s warp_*.png files first.</p>
 </dd>
 <dt><kbd>-RenderToTargetSection</kbd></dt>
 <dd><p>Indicates whether the image is rendered in the source or target section coordinates.  Rendering to source will result in a square image.  Rendering to target is better for transforms to volume space.</p>
@@ -6601,7 +6593,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="LinearizeVolume">
 <span id="id110"></span><h4>LinearizeVolume<a class="headerlink" href="#LinearizeVolume" title="Link to this heading"></a></h4>
-<p>Undocumented</p>
+<p>Fits each stos transform in a group with a linear transform (translation, rotation and scale) and moves its control points toward that fit by the blend weights. This can help reduce warping over long distances in the volume.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">LinearizeVolume</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                         <span class="o">-</span><span class="n">InputGroup</span> <span class="n">INPUTGROUPNAME</span>
                                         <span class="o">-</span><span class="n">InputDownsample</span> <span class="n">INPUTDOWNSAMPLE</span>
@@ -6612,7 +6604,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
                                         <span class="p">[</span><span class="o">-</span><span class="n">travel_limit</span> <span class="n">TRAVEL_LIMIT</span><span class="p">]</span>
                                         <span class="p">[</span><span class="o">-</span><span class="n">reblend_iterations</span> <span class="n">REBLEND_ITERATIONS</span><span class="p">]</span>
                                         <span class="p">[</span><span class="o">-</span><span class="n">reblend_tolerance</span> <span class="n">REBLEND_TOLERANCE</span><span class="p">]</span>
-                                        <span class="p">[</span><span class="o">-</span><span class="n">no_rotation</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">workers</span> <span class="n">WORKERS</span><span class="p">]</span>
+                                        <span class="p">[</span><span class="o">-</span><span class="n">workers</span> <span class="n">WORKERS</span><span class="p">]</span>
                                         <span class="n">volumepath</span>
 </pre></div>
 </div>
@@ -6645,30 +6637,26 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <dd><p>Name of the output stos group</p>
 </dd>
 <dt><kbd>-min_blend</kbd></dt>
-<dd><p>Floor weight toward rigid linear blend (0–1). Uniform when -travel_limit is omitted.</p>
+<dd><p>Floor weight toward the rigid fit (0–1). Each control point’s weight rises from this floor toward -max_blend the farther the point is from the rigid prediction (see -travel_limit). -min_blend 1 replaces each transform with its rigid fit.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">0.05</span></code></p>
 </dd>
 <dt><kbd>-linear_factor</kbd></dt>
 <dd><p>Deprecated alias for -min_blend.</p>
 </dd>
 <dt><kbd>-max_blend</kbd></dt>
-<dd><p>Cap per-point rigid blend weight (0–1). Defaults to min_blend without travel_limit, else 0.9.</p>
+<dd><p>Cap on each control point’s weight toward the rigid fit (0–1). Defaults to 0.9.</p>
 </dd>
 <dt><kbd>-travel_limit</kbd></dt>
-<dd><p>Full-resolution distance scale for smooth per-point blend toward the rigid transform prediction.</p>
+<dd><p>Distance from the rigid prediction, in full-resolution pixels, at which a control point’s weight reaches -max_blend; the weight rises smoothly from -min_blend below it.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">512</span></code></p>
 </dd>
 <dt><kbd>-reblend_iterations</kbd></dt>
-<dd><p>Iterative linear-blend passes per transform composition. Use 1 for a single pass.</p>
+<dd><p>Maximum linear-blend passes per transform. Use 1 for a single pass.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">8</span></code></p>
 </dd>
 <dt><kbd>-reblend_tolerance</kbd></dt>
-<dd><p>Stop re-blending when the maximum control-point movement falls below this distance (pixels at working resolution).</p>
+<dd><p>Stop re-blending when no control point moved this far in the last pass. In pixels of the input group’s downsample, unlike -travel_limit: at downsample 16 one pixel is 16 full-resolution pixels.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p>
-</dd>
-<dt><kbd>-no_rotation</kbd></dt>
-<dd><p>Added for SEM volumes where it is certain there is no rotation from section to section, defaults to False</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 <dt><kbd>-workers</kbd></dt>
 <dd><p>Parallel worker count for per-transform linear blend. Defaults to CPU count; use 1 for serial.</p>
@@ -7527,7 +7515,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="RefineSectionAlignment">
 <span id="id161"></span><h4>RefineSectionAlignment<a class="headerlink" href="#RefineSectionAlignment" title="Link to this heading"></a></h4>
-<p>Refines slice-to-slice alignment at the given downsample level.  This pipeline is often used iteratively at higher and higher resolutions to improve registration quality.</p>
+<p>Refines slice-to-slice alignment at the given downsample level.  This pipeline is often used iteratively at higher and higher resolutions to improve registration quality.  A pair is refined again only when its input transform or images change: the refine settings (-Spacing, -CellArea and the others) are not part of that check, so running again into an existing output group with new settings changes nothing.  To re-refine with new settings, remove the output group first (e.g. RemoveStosGroup -StosGroup Grid -Downsample 32), then run again.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">RefineSectionAlignment</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span>
                                                <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                                <span class="p">[</span><span class="o">-</span><span class="n">SectionMap</span> <span class="n">STOSMAP</span><span class="p">]</span>
@@ -7927,7 +7915,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="RepairStosAngles">
 <span id="id182"></span><h4>RepairStosAngles<a class="headerlink" href="#RepairStosAngles" title="Link to this heading"></a></h4>
-<p>Negate angles for .stos files created before Dec 1st 2023</p>
+<p>Negate angles for rigid .stos files created before Nov 28th 2023.  Nothing records whether a file was already migrated (only its modification time hints at it), so the stage refuses, listing the files, whenever a group holds a rigid .stos it would flip; files whose transform node was created after the change are left alone.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">RepairStosAngles</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                          <span class="p">[</span><span class="o">-</span><span class="n">Block</span> <span class="n">BLOCKREGEX</span><span class="p">]</span>
                                          <span class="p">[</span><span class="o">-</span><span class="n">StosGroup</span> <span class="n">STOSGROUP</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">Type</span> <span class="n">TYPE</span><span class="p">]</span>
@@ -7958,7 +7946,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-StosGroup</kbd></dt>
-<dd><p>Name of the StosGroup</p>
+<dd><p>Regular expression for the StosGroup names; * is every group.  A pattern that matches no group stops the pipeline and lists the groups.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Type</kbd></dt>
@@ -7970,11 +7958,11 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="ReportVolumeBounds">
 <span id="id185"></span><h4>ReportVolumeBounds<a class="headerlink" href="#ReportVolumeBounds" title="Link to this heading"></a></h4>
-<p>Generate a web page summarizing the output of 2D section mosaics.  Includes prune scores, contrast histograms, and assembled images if any.</p>
+<p>Print the bounding box (MinY, MinX, MaxY, MaxX) that the mosaics of the sections in a StosMap cover together, in the coordinates of the given mosaic transform.  Run it on volume-space transforms (e.g. ChannelToVolume) to see the size of the registered volume.  Reads only; changes nothing.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">ReportVolumeBounds</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
-                                           <span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELREGEX</span>
-                                           <span class="o">-</span><span class="n">Transforms</span> <span class="n">TRANSFORMSREGEX</span>
-                                           <span class="p">[</span><span class="o">-</span><span class="n">StosMap</span> <span class="n">STOSMAP</span><span class="p">]</span>
+                                           <span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELSREGEX</span>
+                                           <span class="o">-</span><span class="n">Transforms</span> <span class="n">TRANSFORMNAME</span>
+                                           <span class="o">-</span><span class="n">StosMap</span> <span class="n">STOSMAP</span>
                                            <span class="n">volumepath</span>
 </pre></div>
 </div>
@@ -7998,13 +7986,13 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">''</span></code></p>
 </dd>
 <dt><kbd>-Channels</kbd></dt>
-<dd><p>Regular expression describing channels to be assembled</p>
+<dd><p>Regular expression describing the channels whose mosaics are included</p>
 </dd>
 <dt><kbd>-Transforms</kbd></dt>
-<dd><p>Transform defining images into mosaic</p>
+<dd><p>Regular expression naming the mosaic transform of each channel (e.g. ChannelToVolume)</p>
 </dd>
 <dt><kbd>-StosMap</kbd></dt>
-<dd><p>Slice-to-slice mapping of transforms.  If not specified only unregistered mosaics are included.</p>
+<dd><p>Slice-to-slice map; only sections in the map are included</p>
 </dd>
 </dl>
 </section>
@@ -8533,7 +8521,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="SliceToVolume">
 <span id="id221"></span><h4>SliceToVolume<a class="headerlink" href="#SliceToVolume" title="Link to this heading"></a></h4>
-<p>Created a group of slice-to-volume transforms from a group of slice-to-slice transforms</p>
+<p>Creates a group of slice-to-volume transforms from a group of slice-to-slice transforms.  A section’s slice-to-volume transform is rebuilt only when its file is missing or its input transforms changed: the settings (-Tolerance, -NoEnrichment, -min_blend, -travel_limit and the other blend options) are not part of that check, so running again into an existing output group with new settings changes nothing.  To rebuild with new settings, remove the output group first (e.g. RemoveStosGroup -StosGroup SliceToVolume -Downsample 16), then run again.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">SliceToVolume</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                       <span class="p">[</span><span class="o">-</span><span class="n">Downsample</span> <span class="n">STOVDOWNSAMPLE</span><span class="p">]</span>
                                       <span class="o">-</span><span class="n">InputGroup</span> <span class="n">STOVINPUTGROUP</span>
@@ -8547,7 +8535,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
                                       <span class="p">[</span><span class="o">-</span><span class="n">travel_limit</span> <span class="n">TRAVEL_LIMIT</span><span class="p">]</span>
                                       <span class="p">[</span><span class="o">-</span><span class="n">reblend_iterations</span> <span class="n">REBLEND_ITERATIONS</span><span class="p">]</span>
                                       <span class="p">[</span><span class="o">-</span><span class="n">reblend_tolerance</span> <span class="n">REBLEND_TOLERANCE</span><span class="p">]</span>
-                                      <span class="p">[</span><span class="o">-</span><span class="n">no_rotation</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">mesh_rigid_linear</span><span class="p">]</span>
+                                      <span class="p">[</span><span class="o">-</span><span class="n">mesh_rigid_linear</span><span class="p">]</span>
                                       <span class="n">volumepath</span>
 </pre></div>
 </div>
@@ -8620,12 +8608,8 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">8</span></code></p>
 </dd>
 <dt><kbd>-reblend_tolerance</kbd></dt>
-<dd><p>Stop re-blending when the maximum control-point movement falls below this distance (pixels at working resolution).</p>
+<dd><p>Stop re-blending when no control point moved this far in the last pass. In pixels of -Downsample, unlike -travel_limit: at downsample 16 one pixel is 16 full-resolution pixels.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">0.5</span></code></p>
-</dd>
-<dt><kbd>-no_rotation</kbd></dt>
-<dd><p>Added for SEM volumes where it is certain there is no rotation from section to section, defaults to False</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 <dt><kbd>-mesh_rigid_linear</kbd></dt>
 <dd><p>Use rigid fit of accumulated B→C mesh for linear blend instead of composed rigid slice-to-slice chain.</p>
@@ -9619,11 +9603,12 @@ on elements whose NeedsValidation call is True.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="nornir_buildmanager.pipelinemanager.XContainerElementWrapper.RepairMissingLinkElements">
-<span class="sig-name descname"><span class="pre">RepairMissingLinkElements</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">recurse</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/volumemanager/xcontainerelementwrapper.html#XContainerElementWrapper.RepairMissingLinkElements"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_buildmanager.pipelinemanager.XContainerElementWrapper.RepairMissingLinkElements" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">RepairMissingLinkElements</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">recurse</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../_modules/nornir_buildmanager/volumemanager/xcontainerelementwrapper.html#XContainerElementWrapper.RepairMissingLinkElements"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_buildmanager.pipelinemanager.XContainerElementWrapper.RepairMissingLinkElements" title="Link to this definition"></a></dt>
 <dd><p>Searches all subdirectories under the element.  Any VolumeData.xml files
 found are loaded and a link is created for the top level element.  Written
 to repair the case where a VolumeData.xml is deleted and we want to recover
 at least some of the data.</p>
+<p>Returns the number of links added, here and (with <em>recurse</em>) below.</p>
 </dd></dl>
 
 <dl class="py method">

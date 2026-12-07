@@ -418,6 +418,13 @@
             <Argument flag="-OutputFilter" dest="NewName" help="New filter name to assign (exact value)"
                       required="True"/>
         </Arguments>
+        <!-- Check every filter to be renamed before renaming any: a channel that already has the new name (filter or
+             folder) stops the run with nothing changed.  Not validated, so the check itself removes nothing. -->
+        <Iterate VariableName="FilterNode"
+                 XPath="Block/Section/Channel/Filter[@Name='#InputFilter']" Validate="False">
+            <PythonCall Function="general.CheckFilterRenameTarget" FilterNode="#FilterNode"
+                        NewName="#NewName"/>
+        </Iterate>
         <Iterate VariableName="FilterNode"
                  XPath="Block/Section/Channel/Filter[@Name='#InputFilter']">
             <PythonCall Function="general.Rename" OldNode="#FilterNode"
@@ -700,7 +707,7 @@
                     <PythonCall Function="setters.RefuseCrushedContrast" FilterNode="#FilterNode"/>
                     <!-- AdjustContrast reads the histogram built from its input transform (Histogram stage, e.g.
                          _Thr10.0), not the import's RawDataHistogram, which records the import's own cutoffs -->
-                    <Iterate VariableName="HistogramNode" XPath="Histogram[@InputTransformType]" Validate="False">
+                    <Iterate VariableName="HistogramNode" XPath="Histogram" Validate="False">
                         <PythonCall Function="setters.SetContrastRange"
                                     HistogramElement="#HistogramNode" MinValue="#MinValue" MaxValue="#MaxValue"
                                     GammaValue="#GammaValue"/>
@@ -841,7 +848,7 @@
             <Iterate VariableName="ChannelNode" XPath="Channel">
                 <RequireMatch Attribute="Name" RegEx="#ChannelRegEx"/>
 
-                <Iterate VariableName="TransformNode" XPath="Transform">
+                <Iterate VariableName="TransformNode" XPath="Transform" Validate="False">
                     <RequireMatch Attribute="Name" RegEx="#TransformRegEx"/>
 
                     <PythonCall Function="general.RemoveChannelChildNode" Node="#TransformNode"
@@ -1160,6 +1167,7 @@
                             Downsample="#Downsample"
                             exclude_diagonal_overlaps="#exclude_diagonal_overlaps"
                             ShowFeatureScores="#ShowFeatureScores"
+                            plot_when_headless="True"
                 >
                 </PythonCall>
             </Iterate>
@@ -1548,29 +1556,23 @@
     </Pipeline>
 
     <Pipeline Name="ReportVolumeBounds"
-              Help="Generate a web page summarizing the output of 2D section mosaics.  Includes prune scores, contrast histograms, and assembled images if any.">
+              Help="Print the bounding box (MinY, MinX, MaxY, MaxX) that the mosaics of the sections in a StosMap cover together, in the coordinates of the given mosaic transform.  Run it on volume-space transforms (e.g. ChannelToVolume) to see the size of the registered volume.  Reads only; changes nothing.">
         <Arguments>
-            <Argument flag="-Channels" dest="ChannelRegEx"
-                      help="Regular expression describing channels to be assembled"
+            <Argument flag="-Channels" dest="ChannelsRegEx"
+                      help="Regular expression describing the channels whose mosaics are included"
                       required="True"/>
-            <Argument flag="-Transforms" dest="TransformsRegEx"
-                      help="Transform defining images into mosaic" required="True"/>
+            <Argument flag="-Transforms" dest="TransformName"
+                      help="Regular expression naming the mosaic transform of each channel (e.g. ChannelToVolume)"
+                      required="True"/>
             <Argument flag="-StosMap" dest="StosMap"
-                      help="Slice-to-slice mapping of transforms.  If not specified only unregistered mosaics are included."
-                      required="False"/>
+                      help="Slice-to-slice map; only sections in the map are included"
+                      required="True"/>
         </Arguments>
-        <Select VariableName="BlockNode" XPath="Block"/>
-        <Iterate VariableName="VolumeStosMap" XPath="Block/StosMap[@Name='#StosMap']">
-
-            <PythonCall Function="block.StosBrute" Root="BlockNode"
-                        OutputGroup="StosBrute#StosBruteDownsample" ChannelsRegEx="#ChannelsRegEx"
-                        FiltersRegEx="#FiltersRegEx" AngleSearchRange="#AngleSearchRange">
-                <Parameters>
-                    <Entry Name="Downsample" Value="#StosBruteDownsample"/>
-                    <Entry Name="refine"/>
-                    <Entry Name="regularize"/>
-                </Parameters>
-            </PythonCall>
+        <Iterate VariableName="BlockNode" XPath="Block">
+            <Select Required="True" VariableName="StosMapNode" Root="BlockNode"
+                    XPath="StosMap[@Name='#StosMap']"/>
+            <PythonCall Function="block.ReportVolumeBounds" stos_map_node="#StosMapNode"
+                        ChannelsRegEx="#ChannelsRegEx" TransformName="#TransformName"/>
         </Iterate>
     </Pipeline>
 
@@ -1847,19 +1849,23 @@
         </Iterate>
     </Pipeline>
 
-    <Pipeline Name="RepairStosAngles" Help="Negate angles for .stos files created before Dec 1st 2023">
+    <Pipeline Name="RepairStosAngles" Help="Negate angles for rigid .stos files created before Nov 28th 2023.  Nothing records whether a file was already migrated (only its modification time hints at it), so the stage refuses, listing the files, whenever a group holds a rigid .stos it would flip; files whose transform node was created after the change are left alone.">
         <Arguments>
             <Argument flag="-Block" default="*" dest="BlockRegEx" type="str"
                       help="Block to examine the StosGroup within" required="False"/>
             <Argument flag="-StosGroup" dest="StosGroup" type="str"
-                      help="Name of the StosGroup" default="*" required="False"/>
+                      help="Regular expression for the StosGroup names; * is every group.  A pattern that matches no group stops the pipeline and lists the groups." default="*" required="False"/>
             <Argument flag="-Type" dest="Type" type="str"
                       help="Type of transform" default="Brute" required="False"/>
         </Arguments>
         <Iterate VariableName="BlockNode" XPath="Block" Validate="False">
             <RequireMatch Attribute="Name" RegEx="#BlockRegEx"/>
-            <Iterate VariableName="SectionMappingNode"
-                     XPath="StosGroup[@Name='#StosGroup']" Validate="False">
+            <PythonCall Function="migration.RequireStosGroupMatch" block_node="#BlockNode"
+                        StosGroupRegEx="#StosGroup"/>
+            <Iterate VariableName="SectionMappingNode" XPath="StosGroup" Validate="False">
+                <RequireMatch Attribute="Name" RegEx="#StosGroup"/>
+                <PythonCall Function="migration.RefuseUnprovenAngleReversal"
+                            stos_group_node="#SectionMappingNode" Type="#Type"/>
                 <Iterate VariableName="transform_node"
                          XPath="SectionMappings/Transform[@Type='#Type']" Validate="False">
                     <PythonCall Function="migration.ReverseRigidTransformAngles"
@@ -1888,6 +1894,10 @@
                       help="Section numbers to edit.  Values are separated with commas and ranges are indicated by hyphens. Ex: '1,3,5-7' == [1,3,5,6,7]"
                       required="False"/>
         </Arguments>
+        <!-- First, before anything is loaded and cleaned: a block, section or stos group whose VolumeData.xml is
+             missing or unparseable would look missing, and Cleanup would remove its link and every stos transform
+             naming it.  Stop instead, whatever -Sections says. -->
+        <PythonCall Function="metadata_check.RequireReadableSectionMetadata"/>
         <Iterate VariableName="SectionNode" XPath="Block/Section">
             <RequireSetMembership Attribute="Number" List="#Sections"/>
 
@@ -2109,7 +2119,7 @@
                       type="str" help="Name assigned to generated stos map." required="True"/>
             <Argument flag="-MaxAngle" dest="MaxReportedAngle"
                       type="float"
-                      help="Maximum angle value, in degrees, in output image heatmaps.  Defaults to max angle found for each section.  Specify a value to ensure consistent heatmap ranges for each transform.  15-30 degrees is usually a reasonable value."
+                      help="Maximum angle value, in degrees, in output image heatmaps.  Defaults to max angle found for each section.  Specify a value to ensure consistent heatmap ranges for each transform.  15-30 degrees is usually a reasonable value.  Warp images are drawn only when their file is missing: to redraw with a new -MaxAngle, delete the group's warp_*.png files first."
                       required="False"/>
             <Argument flag="-RenderToTargetSection" action="store_false" default="True" dest="RenderToSourceSpace"
                       help="Indicates whether the image is rendered in the source or target section coordinates.  Rendering to source will result in a square image.  Rendering to target is better for transforms to volume space."/>
@@ -2233,7 +2243,7 @@
     </Pipeline>
 
     <Pipeline Name="RefineSectionAlignment"
-              Help="Refines slice-to-slice alignment at the given downsample level.  This pipeline is often used iteratively at higher and higher resolutions to improve registration quality.">
+              Help="Refines slice-to-slice alignment at the given downsample level.  This pipeline is often used iteratively at higher and higher resolutions to improve registration quality.  A pair is refined again only when its input transform or images change: the refine settings (-Spacing, -CellArea and the others) are not part of that check, so running again into an existing output group with new settings changes nothing.  To re-refine with new settings, remove the output group first (e.g. RemoveStosGroup -StosGroup Grid -Downsample 32), then run again.">
         <Arguments>
             <Argument flag="-SectionMap" default="FinalStosMap" dest="StosMap"
                       type="str" help="Map describing which sections register to each other"
@@ -2329,7 +2339,7 @@
         </Arguments>
 
         <Iterate VariableName="BlockNode" XPath="Block">
-            <Select VariableName="StosGroupNode" Root="BlockNode"
+            <Select Required="True" VariableName="StosGroupNode" Root="BlockNode"
                     XPath="StosGroup[@Name='#ScaleGroupName#ScaleInputDownsample']"/>
             <PythonCall Function="block.ScaleStosGroup"
                         InputStosGroupNode="#StosGroupNode" OutputDownsample="#ScaleOutputDownsample"
@@ -2338,11 +2348,8 @@
         </Iterate>
     </Pipeline>
 
-    <Pipeline Name="LinearizeVolume">
-        Help="Converts each stos transform in a group to a linear transform with translation, rotation, and scale
-        components.\
-        Mixes the output of the linear transform with the original transform according to the blend factor. This can\
-        help reduce warping over long distances in the volume.">
+    <Pipeline Name="LinearizeVolume"
+              Help="Fits each stos transform in a group with a linear transform (translation, rotation and scale) and moves its control points toward that fit by the blend weights. This can help reduce warping over long distances in the volume.">
         <Arguments>
             <Argument flag="-InputGroup" dest="InputGroupName" type="str"
                       required="True" help="Name of stos group to linearize"/>
@@ -2352,28 +2359,26 @@
                       help="Name of the output stos group"/>
             <Argument flag="-min_blend" type="float" required="False" dest="min_blend"
                       default="0.05"
-                      help="Floor weight toward rigid linear blend (0–1). Uniform when -travel_limit is omitted."/>
+                      help="Floor weight toward the rigid fit (0–1). Each control point's weight rises from this floor toward -max_blend the farther the point is from the rigid prediction (see -travel_limit). -min_blend 1 replaces each transform with its rigid fit."/>
             <Argument flag="-linear_factor" type="float" required="False" dest="linear_blend_factor"
                       help="Deprecated alias for -min_blend."/>
             <Argument flag="-max_blend" type="float" required="False" dest="max_blend"
-                      help="Cap per-point rigid blend weight (0–1). Defaults to min_blend without travel_limit, else 0.9."/>
+                      help="Cap on each control point's weight toward the rigid fit (0–1). Defaults to 0.9."/>
             <Argument flag="-travel_limit" type="float" required="False" dest="travel_limit"
                       default="512"
-                      help="Full-resolution distance scale for smooth per-point blend toward the rigid transform prediction."/>
+                      help="Distance from the rigid prediction, in full-resolution pixels, at which a control point's weight reaches -max_blend; the weight rises smoothly from -min_blend below it."/>
             <Argument flag="-reblend_iterations" type="int" required="False" dest="reblend_iterations"
                       default="8"
-                      help="Iterative linear-blend passes per transform composition. Use 1 for a single pass."/>
+                      help="Maximum linear-blend passes per transform. Use 1 for a single pass."/>
             <Argument flag="-reblend_tolerance" type="float" required="False" dest="reblend_tolerance"
                       default="0.5"
-                      help="Stop re-blending when the maximum control-point movement falls below this distance (pixels at working resolution)."/>
-            <Argument flag="-no_rotation" action="store_true" required="False" dest="ignore_rotation"
-                      help="Added for SEM volumes where it is certain there is no rotation from section to section, defaults to False"/>
+                      help="Stop re-blending when no control point moved this far in the last pass. In pixels of the input group's downsample, unlike -travel_limit: at downsample 16 one pixel is 16 full-resolution pixels."/>
             <Argument flag="-workers" type="int" required="False" dest="workers"
                       help="Parallel worker count for per-transform linear blend. Defaults to CPU count; use 1 for serial."/>
         </Arguments>
 
         <Iterate VariableName="BlockNode" XPath="Block">
-            <Select VariableName="StosGroupNode" Root="BlockNode"
+            <Select Required="True" VariableName="StosGroupNode" Root="BlockNode"
                     XPath="StosGroup[@Name='#InputGroupName#InputDownsample']"/>
             <PythonCall Function="block.LinearBlendStosGroup"
                         InputStosGroupNode="#StosGroupNode"
@@ -2384,13 +2389,12 @@
                         travel_limit="#travel_limit"
                         reblend_iterations="#reblend_iterations"
                         reblend_tolerance="#reblend_tolerance"
-                        ignore_rotation="#ignore_rotation"
                         workers="#workers"/>
         </Iterate>
     </Pipeline>
 
     <Pipeline Name="SliceToVolume"
-              Help="Created a group of slice-to-volume transforms from a group of slice-to-slice transforms">
+              Help="Creates a group of slice-to-volume transforms from a group of slice-to-slice transforms.  A section's slice-to-volume transform is rebuilt only when its file is missing or its input transforms changed: the settings (-Tolerance, -NoEnrichment, -min_blend, -travel_limit and the other blend options) are not part of that check, so running again into an existing output group with new settings changes nothing.  To rebuild with new settings, remove the output group first (e.g. RemoveStosGroup -StosGroup SliceToVolume -Downsample 16), then run again.">
         <Arguments>
             <Argument flag="-Downsample" dest="StovDownsample" default="16"
                       type="int" help="Downsample level to use for SliceToVolume"
@@ -2430,9 +2434,7 @@
                       help="Iterative linear-blend passes per transform composition. Use 1 for a single pass."/>
             <Argument flag="-reblend_tolerance" type="float" required="False" dest="reblend_tolerance"
                       default="0.5"
-                      help="Stop re-blending when the maximum control-point movement falls below this distance (pixels at working resolution)."/>
-            <Argument flag="-no_rotation" action="store_true" required="False" dest="ignore_rotation"
-                      help="Added for SEM volumes where it is certain there is no rotation from section to section, defaults to False"/>
+                      help="Stop re-blending when no control point moved this far in the last pass. In pixels of -Downsample, unlike -travel_limit: at downsample 16 one pixel is 16 full-resolution pixels."/>
             <Argument flag="-mesh_rigid_linear" dest="chain_consistent_linear" action="store_false"
                       default="True"
                       help="Use rigid fit of accumulated B→C mesh for linear blend instead of composed rigid slice-to-slice chain."/>
@@ -2441,8 +2443,8 @@
         </Arguments>
         <Iterate VariableName="BlockNode" XPath="Block">
             <Iterate VariableName="StosMapNode" XPath="StosMap[@Name='#InputMap']">
-                <Iterate VariableName="StosGroupNode" Root="BlockNode"
-                         XPath="StosGroup[@Name='#StovInputGroup#StovDownsample']">
+                <Select Required="True" VariableName="StosGroupNode" Root="BlockNode"
+                        XPath="StosGroup[@Name='#StovInputGroup#StovDownsample']"/>
                     <PythonCall Function="block.BuildSliceToVolumeTransforms"
                                 OutputMap="#OutputMap" OutputGroupName="#StovOutputGroupName"
                                 Downsample="#StovDownsample" Enrich="#Enrich" Tolerance="#Tolerance"
@@ -2453,11 +2455,9 @@
                                 travel_limit="#travel_limit"
                                 reblend_iterations="#reblend_iterations"
                                 reblend_tolerance="#reblend_tolerance"
-                                ignore_rotation="#ignore_rotation"
                                 chain_consistent_linear="#chain_consistent_linear"
                                 NoLinearBlend="#NoLinearBlend">
                     </PythonCall>
-                </Iterate>
             </Iterate>
         </Iterate>
     </Pipeline>
@@ -2495,14 +2495,13 @@
                 <PythonCall Function="block.AssembleStosOverlays" group_node="#StosGroupNode"/>
                 </Iterate> </Iterate> -->
 
-            <Iterate VariableName="StosGroupNode" Root="BlockNode"
-                     XPath="StosGroup[@Name='#VolumeImageGroupName#VolumeImageDownsample']">
+            <Select Required="True" VariableName="StosGroupNode" Root="BlockNode"
+                    XPath="StosGroup[@Name='#VolumeImageGroupName#VolumeImageDownsample']"/>
                 <Iterate VariableName="TransformNodeObj" Root="StosGroupNode"
                          XPath="SectionMappings/Transform">
                     <PythonCall Function="block.SectionToVolumeImage"
                                 TransformNode="#TransformNodeObj"/>
                 </Iterate>
-            </Iterate>
         </Iterate>
     </Pipeline>
 
@@ -2530,7 +2529,7 @@
 
         <Iterate VariableName="BlockNode" XPath="Block">
             <Select VariableName="StosMapNode" XPath="StosMap[@Name='#InputMapName']"/>
-            <Select VariableName="StosGroupNode" Root="BlockNode"
+            <Select Required="True" VariableName="StosGroupNode" Root="BlockNode"
                     XPath="StosGroup[@Name='#InputStosGroup#StosDownsample']"/>
 
             <PythonCall Function="block.BuildMosaicToVolumeTransforms"
