@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager.pipelinemanager &mdash; Nornir 1.7.38 documentation</title>
+  <title>nornir_buildmanager.pipelinemanager &mdash; Nornir 1.7.39 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=a1205171"></script>
+      <script src="../../_static/documentation_options.js?v=0558d568"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -495,6 +495,8 @@
     <span class="n">_help</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">_epilog</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">_last_meta_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># last "Meta" path published to the dashboard</span>
+    <span class="c1"># Select nodes marked Required="Any" -&gt; [node, matched anywhere, existing names seen where it missed]</span>
+    <span class="n">_any_required_selects</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pipelinesRoot</span><span class="p">:</span> <span class="n">ElementTree</span><span class="o">.</span><span class="n">ElementTree</span><span class="p">,</span> <span class="n">pipelineData</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">VolumeTree</span> <span class="o">=</span> <span class="kc">None</span>
@@ -506,6 +508,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_VolumePath</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_iterate_depth</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_last_meta_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_any_required_selects</span> <span class="o">=</span> <span class="p">{}</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_description</span> <span class="o">=</span> <span class="n">pipelineData</span><span class="o">.</span><span class="n">attrib</span><span class="p">[</span><span class="s1">'Description'</span><span class="p">]</span> <span class="k">if</span> <span class="s1">'Description'</span> <span class="ow">in</span> <span class="n">pipelineData</span><span class="o">.</span><span class="n">attrib</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_help</span> <span class="o">=</span> <span class="n">pipelineData</span><span class="o">.</span><span class="n">attrib</span><span class="p">[</span><span class="s1">'Help'</span><span class="p">]</span> <span class="k">if</span> <span class="s1">'Help'</span> <span class="ow">in</span> <span class="n">pipelineData</span><span class="o">.</span><span class="n">attrib</span> <span class="k">else</span> <span class="kc">None</span>
@@ -823,8 +826,10 @@
             <span class="n">prettyoutput</span><span class="o">.</span><span class="n">Log</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"NO-DELETE: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_PipelineName</span><span class="si">}</span><span class="s2"> does not delete volume inputs"</span><span class="p">)</span>
         <span class="n">_no_delete_mod</span><span class="o">.</span><span class="n">set_no_delete</span><span class="p">(</span><span class="n">no_delete</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_any_required_selects</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">ExecuteChildPipelines</span><span class="p">(</span><span class="n">ArgSet</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">VolumeTree</span><span class="p">,</span> <span class="n">PipelineElement</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_RaiseIfAnyRequiredSelectNeverMatched</span><span class="p">()</span>
         <span class="k">finally</span><span class="p">:</span>
             <span class="n">PipelineManager</span><span class="o">.</span><span class="n">_FlushThrottledSaves</span><span class="p">()</span>
             <span class="n">_no_delete_mod</span><span class="o">.</span><span class="n">set_no_delete</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
@@ -1092,18 +1097,59 @@
                 <span class="sa">f</span><span class="s2">"Select </span><span class="si">{</span><span class="n">variable</span><span class="si">}</span><span class="s2"> XPath </span><span class="si">{</span><span class="n">error</span><span class="o">.</span><span class="n">xpath</span><span class="si">}</span><span class="s2">, searched </span><span class="si">{</span><span class="n">searched</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_existing_names</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">xpath</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""For an XPath of the form ``Tag[@Name='x']``, return (Tag, names of the Tag children of *root*), else None."""</span>
+        <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(\w+)\[@Name='[^']*'\]"</span><span class="p">,</span> <span class="n">xpath</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="n">tag</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">tag</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">child</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Name'</span><span class="p">))</span> <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="n">tag</span><span class="p">))</span>
+
+    <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_existing_names_hint</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">xpath</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""For an XPath of the form ``Tag[@Name='x']``, return ". Existing Tag: a, b" listing the names under *root*.</span>
 
 <span class="sd">        A mistyped group or map name then shows what the user could have meant (Docs RC, 2026-12-06).</span>
 <span class="sd">        Returns "" for any other XPath.</span>
 <span class="sd">        """</span>
-        <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(\w+)\[@Name='[^']*'\]"</span><span class="p">,</span> <span class="n">xpath</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">existing</span> <span class="o">=</span> <span class="n">PipelineManager</span><span class="o">.</span><span class="n">_existing_names</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">xpath</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">existing</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="s2">""</span>
-        <span class="n">tag</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-        <span class="n">names</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">child</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Name'</span><span class="p">))</span> <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="n">tag</span><span class="p">))</span>
+        <span class="p">(</span><span class="n">tag</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span> <span class="o">=</span> <span class="n">existing</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">". Existing </span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">names</span><span class="p">)</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'none'</span><span class="si">}</span><span class="s2">"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_track_any_required_select</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">PipelineNode</span><span class="p">,</span> <span class="n">xpath</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">matched</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Record one search of a ``Required="Any"`` Select: whether it matched, else the names it could have matched.</span>
+
+<span class="sd">        Uses the volume elements already in memory; no files are read.</span>
+<span class="sd">        """</span>
+        <span class="n">tracker</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s1">'_any_required_selects'</span><span class="p">,</span> <span class="p">{})</span>
+        <span class="n">entry</span> <span class="o">=</span> <span class="n">tracker</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="nb">id</span><span class="p">(</span><span class="n">PipelineNode</span><span class="p">),</span> <span class="p">[</span><span class="n">PipelineNode</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">xpath</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">set</span><span class="p">()])</span>
+        <span class="k">if</span> <span class="n">matched</span><span class="p">:</span>
+            <span class="n">entry</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">return</span>
+        <span class="n">existing</span> <span class="o">=</span> <span class="n">PipelineManager</span><span class="o">.</span><span class="n">_existing_names</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">xpath</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">existing</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">entry</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">existing</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">entry</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">existing</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_RaiseIfAnyRequiredSelectNeverMatched</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Stop with an error when a ``Required="Any"`` Select was searched but matched nowhere in the whole run.</span>
+
+<span class="sd">        Such a Select may miss in some sections (TEMBuildLegacy skips crushed sections), but missing in every section</span>
+<span class="sd">        means the pipeline did nothing. Docs RC round 37 (2026-12-07): TEMBuildLegacy on an ImportMRC -NoCrush volume</span>
+<span class="sd">        (Raw16 tiles) skipped every section and exited 0.</span>
+<span class="sd">        """</span>
+        <span class="k">for</span> <span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">matched</span><span class="p">,</span> <span class="n">xpath</span><span class="p">,</span> <span class="n">tag</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'_any_required_selects'</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">matched</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">variable</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'VariableName'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
+            <span class="n">hint</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">". Existing </span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">names</span><span class="p">))</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'none'</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">tag</span> <span class="k">else</span> <span class="s2">""</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"Select </span><span class="si">{</span><span class="n">variable</span><span class="si">}</span><span class="s2"> matched nothing in any section: XPath </span><span class="si">{</span><span class="n">xpath</span><span class="si">}{</span><span class="n">hint</span><span class="si">}</span><span class="s2">. "</span>
+                       <span class="sa">f</span><span class="s2">"Check the filter or transform name this pipeline was given."</span><span class="p">)</span>
+            <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+            <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="n">NornirRethrownException</span><span class="p">()</span> <span class="kn">from</span><span class="w"> </span><span class="nn">PipelineError</span><span class="p">(</span><span class="n">PipelineNode</span><span class="o">=</span><span class="n">node</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="n">message</span><span class="p">)</span>
 
 <div class="viewcode-block" id="PipelineManager.ProcessSelectNode">
 <a class="viewcode-back" href="../../api/nornir_buildmanager.html#nornir_buildmanager.pipelinemanager.PipelineManager.ProcessSelectNode">[docs]</a>
@@ -1113,14 +1159,19 @@
 
         <span class="n">RootForSearch</span> <span class="o">=</span> <span class="n">PipelineManager</span><span class="o">.</span><span class="n">GetSearchRoot</span><span class="p">(</span><span class="n">VolumeElem</span><span class="p">,</span> <span class="n">PipelineNode</span><span class="p">,</span> <span class="n">ArgSet</span><span class="p">)</span>
 
+        <span class="n">required</span> <span class="o">=</span> <span class="n">PipelineNode</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Required'</span><span class="p">,</span> <span class="s1">'False'</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
         <span class="n">SelectedVolumeElem</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">while</span> <span class="n">SelectedVolumeElem</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
 
             <span class="n">SelectedVolumeElem</span> <span class="o">=</span> <span class="n">RootForSearch</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">xpath</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">SelectedVolumeElem</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="c1"># Required="Any": a miss skips the rest of this step, but a run where it never matched fails at</span>
+                <span class="c1"># the end (_RaiseIfAnyRequiredSelectNeverMatched).</span>
+                <span class="k">if</span> <span class="n">required</span> <span class="o">==</span> <span class="s1">'any'</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_track_any_required_select</span><span class="p">(</span><span class="n">PipelineNode</span><span class="p">,</span> <span class="n">xpath</span><span class="p">,</span> <span class="n">RootForSearch</span><span class="p">,</span> <span class="n">matched</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
                 <span class="c1"># Required="True": no match is an error that stops the pipeline (non-zero exit), not a silent</span>
                 <span class="c1"># skip. RC1 2026-11-21: AlignSections' StosMap Select missed, StosBruteAll never ran, exit 0.</span>
-                <span class="k">if</span> <span class="n">PipelineNode</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Required'</span><span class="p">,</span> <span class="s1">'False'</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'true'</span><span class="p">,</span> <span class="s1">'1'</span><span class="p">,</span> <span class="s1">'y'</span><span class="p">,</span> <span class="s1">'yes'</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">required</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'true'</span><span class="p">,</span> <span class="s1">'1'</span><span class="p">,</span> <span class="s1">'y'</span><span class="p">,</span> <span class="s1">'yes'</span><span class="p">):</span>
                     <span class="k">raise</span> <span class="n">PipelineError</span><span class="p">(</span><span class="n">VolumeElem</span><span class="o">=</span><span class="n">RootForSearch</span><span class="p">,</span> <span class="n">PipelineNode</span><span class="o">=</span><span class="n">PipelineNode</span><span class="p">,</span>
                                         <span class="n">message</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Required Select matched nothing: XPath </span><span class="si">{</span><span class="n">xpath</span><span class="si">}</span><span class="s2"> under "</span>
                                                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="n">RootForSearch</span><span class="p">,</span><span class="w"> </span><span class="s1">'FullPath'</span><span class="p">,</span><span class="w"> </span><span class="n">RootForSearch</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
@@ -1157,6 +1208,8 @@
                         <span class="n">SelectedVolumeElem</span> <span class="o">=</span> <span class="kc">None</span>
 
         <span class="k">if</span> <span class="n">SelectedVolumeElem</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">required</span> <span class="o">==</span> <span class="s1">'any'</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_track_any_required_select</span><span class="p">(</span><span class="n">PipelineNode</span><span class="p">,</span> <span class="n">xpath</span><span class="p">,</span> <span class="n">RootForSearch</span><span class="p">,</span> <span class="n">matched</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">AddPipelineNodeVariable</span><span class="p">(</span><span class="n">PipelineNode</span><span class="p">,</span> <span class="n">SelectedVolumeElem</span><span class="p">,</span> <span class="n">ArgSet</span><span class="p">)</span></div>
 
 

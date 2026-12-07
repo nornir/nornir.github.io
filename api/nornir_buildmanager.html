@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager &mdash; Nornir 1.7.38 documentation</title>
+  <title>nornir_buildmanager &mdash; Nornir 1.7.39 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=a1205171"></script>
+      <script src="../_static/documentation_options.js?v=0558d568"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -4094,7 +4094,7 @@
 </section>
 <section id="nornir_build-volumepath-ShadeCorrect">
 <span id="ShadeCorrect"></span><h3>ShadeCorrect<a class="headerlink" href="#nornir_build-volumepath-ShadeCorrect" title="Link to this heading"></a></h3>
-<p>Brightfield microscopy shading correction.  Uses the max tile intensity across all tiles to determine the shading gradient.  Produces an inverted output filter with the shading subtracted.</p>
+<p>Light microscopy shading correction of each filter’s tiles.  Brightfield (-Correction brightfield) divides each tile by the per-pixel maximum across the filter’s tiles, scaled so its brightest pixel is 1.  Darkfield subtracts the per-pixel minimum across the tiles, offset so its darkest pixel is 0.  Writes the corrected tiles, not inverted, to the -OutputFilter filter.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">ShadeCorrect</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                      <span class="p">[</span><span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span><span class="p">]</span>
                                      <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELSREGEX</span><span class="p">]</span>
@@ -8470,7 +8470,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="ShadeCorrect">
 <span id="id218"></span><h4>ShadeCorrect<a class="headerlink" href="#ShadeCorrect" title="Link to this heading"></a></h4>
-<p>Brightfield microscopy shading correction.  Uses the max tile intensity across all tiles to determine the shading gradient.  Produces an inverted output filter with the shading subtracted.</p>
+<p>Light microscopy shading correction of each filter’s tiles.  Brightfield (-Correction brightfield) divides each tile by the per-pixel maximum across the filter’s tiles, scaled so its brightest pixel is 1.  Darkfield subtracts the per-pixel minimum across the tiles, offset so its darkest pixel is 0.  Writes the corrected tiles, not inverted, to the -OutputFilter filter.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">ShadeCorrect</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                      <span class="p">[</span><span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span><span class="p">]</span>
                                      <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELSREGEX</span><span class="p">]</span>

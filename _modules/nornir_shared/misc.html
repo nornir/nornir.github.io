@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_shared.misc &mdash; Nornir 1.7.38 documentation</title>
+  <title>nornir_shared.misc &mdash; Nornir 1.7.39 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=a1205171"></script>
+      <script src="../../_static/documentation_options.js?v=0558d568"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -138,6 +138,11 @@
 
 <span class="c1"># Line layout of every handler this module configures (files, console, MQTT).</span>
 <span class="n">LOG_FORMAT</span> <span class="o">=</span> <span class="s1">'</span><span class="si">%(levelname)s</span><span class="s1"> - </span><span class="si">%(name)s</span><span class="s1"> - </span><span class="si">%(message)s</span><span class="s1">'</span>
+
+<span class="c1"># Log files keep the locale encoding (cp1252 on Windows) and escape what it cannot hold, as nornir-build does for</span>
+<span class="c1"># stdout and stderr: the "→" in stage labels raised UnicodeEncodeError in the session listener and the line was lost</span>
+<span class="c1"># (Docs RC, 2026-12-07).</span>
+<span class="n">_LOG_FILE_ERRORS</span> <span class="o">=</span> <span class="s1">'backslashreplace'</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">MQTTLogHandler</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">Handler</span><span class="p">):</span>
@@ -301,13 +306,13 @@
         <span class="n">log_dir</span><span class="p">,</span> <span class="n">log_file_name</span><span class="p">,</span> <span class="n">errlog_file_name</span> <span class="o">=</span> <span class="n">session_paths</span>
         <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">log_dir</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-        <span class="n">info_handler</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">FileHandler</span><span class="p">(</span><span class="n">log_file_name</span><span class="p">)</span>
+        <span class="n">info_handler</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">FileHandler</span><span class="p">(</span><span class="n">log_file_name</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="n">_LOG_FILE_ERRORS</span><span class="p">)</span>
         <span class="n">info_handler</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">level</span><span class="p">)</span>
         <span class="n">info_handler</span><span class="o">.</span><span class="n">setFormatter</span><span class="p">(</span><span class="n">formatter</span><span class="p">)</span>
         <span class="n">handlers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">info_handler</span><span class="p">)</span>
 
         <span class="c1"># docs/development/logging.rst: the session errors file holds WARNING and above.</span>
-        <span class="n">error_handler</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">FileHandler</span><span class="p">(</span><span class="n">errlog_file_name</span><span class="p">)</span>
+        <span class="n">error_handler</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">FileHandler</span><span class="p">(</span><span class="n">errlog_file_name</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="n">_LOG_FILE_ERRORS</span><span class="p">)</span>
         <span class="n">error_handler</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">WARNING</span><span class="p">)</span>
         <span class="n">error_handler</span><span class="o">.</span><span class="n">setFormatter</span><span class="p">(</span><span class="n">formatter</span><span class="p">)</span>
         <span class="n">handlers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">error_handler</span><span class="p">)</span>
@@ -626,9 +631,9 @@
             <span class="k">if</span> <span class="n">errlogFileName</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">errlogFileName</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">LogPath</span><span class="p">,</span> <span class="sa">f</span><span class="s1">'log-</span><span class="si">{</span><span class="n">session_id</span><span class="si">}</span><span class="s1">-Errors.txt'</span><span class="p">)</span>
 
-            <span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="n">logFileName</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">Level</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="n">LOG_FORMAT</span><span class="p">)</span>
+            <span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="n">logFileName</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="n">Level</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="n">LOG_FORMAT</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="n">_LOG_FILE_ERRORS</span><span class="p">)</span>
 
-            <span class="n">eh</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">FileHandler</span><span class="p">(</span><span class="n">errlogFileName</span><span class="p">)</span>
+            <span class="n">eh</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">FileHandler</span><span class="p">(</span><span class="n">errlogFileName</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="n">_LOG_FILE_ERRORS</span><span class="p">)</span>
             <span class="n">eh</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">error_level</span><span class="p">)</span>
             <span class="n">eh</span><span class="o">.</span><span class="n">setFormatter</span><span class="p">(</span><span class="n">formatter</span><span class="p">)</span>
             <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">()</span>

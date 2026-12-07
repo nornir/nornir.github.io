@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_imageregistration.assemble_tiles &mdash; Nornir 1.7.38 documentation</title>
+  <title>nornir_imageregistration.assemble_tiles &mdash; Nornir 1.7.39 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=a1205171"></script>
+      <script src="../../_static/documentation_options.js?v=0558d568"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -497,11 +497,19 @@
 <span class="sd">    float16 via the pool path and float32 (or whatever the tile holds) via the</span>
 <span class="sd">    others when tiles carry in-memory arrays (#112). Path-loaded tiles already</span>
 <span class="sd">    load as ``default_image_dtype()``, so this stays a no-op for that case.</span>
+
+<span class="sd">    A tile that cannot be read is passed over for the next one: the assembly reports it with every other failed</span>
+<span class="sd">    tile (AssembleTileError). When no tile can be read, AssembleTileError lists them all here.</span>
 <span class="sd">    """</span>
-    <span class="n">first_tile</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">mosaic_tileset</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="kc">None</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">first_tile</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">mosaic_tileset</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Mosaic Tileset has no tiles."</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">first_tile</span><span class="o">.</span><span class="n">Image</span><span class="o">.</span><span class="n">dtype</span>
+    <span class="n">failures</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">tile</span> <span class="ow">in</span> <span class="n">mosaic_tileset</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">tile</span><span class="o">.</span><span class="n">Image</span><span class="o">.</span><span class="n">dtype</span>
+        <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">failures</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="nb">str</span><span class="p">(</span><span class="n">tile</span><span class="o">.</span><span class="n">ImagePath</span><span class="p">),</span> <span class="sa">f</span><span class="s1">'Unable to read tile </span><span class="si">{</span><span class="n">tile</span><span class="o">.</span><span class="n">ImagePath</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">))</span>
+    <span class="k">raise</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">AssembleTileError</span><span class="p">(</span><span class="n">failures</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="TilesToImage">
