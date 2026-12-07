@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager.volumemanager.xelementwrapper &mdash; Nornir 1.7.35 documentation</title>
+  <title>nornir_buildmanager.volumemanager.xelementwrapper &mdash; Nornir 1.7.36 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=dabafcc0"></script>
+      <script src="../../../_static/documentation_options.js?v=ed4276aa"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -1057,6 +1057,9 @@
         <span class="p">(</span><span class="n">UnlinkedElementsXPath</span><span class="p">,</span> <span class="n">LinkedElementsXPath</span><span class="p">,</span> <span class="n">RemainingXPath</span><span class="p">,</span> <span class="n">UsedWildcard</span><span class="p">)</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__ElementLinkNameFromXPath</span><span class="p">(</span>
             <span class="n">path</span><span class="p">)</span>
 
+        <span class="c1"># Link stubs the path matched: when nothing is found, one that could not be read raises below.</span>
+        <span class="n">matched_links</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[]</span>
+
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span>
                       <span class="n">nornir_buildmanager</span><span class="o">.</span><span class="n">volumemanager</span><span class="o">.</span><span class="n">XContainerElementWrapper</span><span class="p">):</span>  <span class="c1"># Only containers have linked elements</span>
             <span class="n">LinkMatches</span> <span class="o">=</span> <span class="nb">super</span><span class="p">(</span><span class="n">XElementWrapper</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="n">LinkedElementsXPath</span><span class="p">)</span>
@@ -1065,6 +1068,7 @@
 
             <span class="k">if</span> <span class="n">UsedWildcard</span><span class="p">:</span>
                 <span class="n">LinkMatches</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="n">e</span><span class="o">.</span><span class="n">tag</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'_Link'</span><span class="p">),</span> <span class="n">LinkMatches</span><span class="p">))</span>
+            <span class="n">matched_links</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">LinkMatches</span><span class="p">)</span>
 
             <span class="n">num_matches</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">LinkMatches</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">num_matches</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
@@ -1103,6 +1107,11 @@
                     <span class="k">return</span> <span class="n">foundChild</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="k">return</span> <span class="n">match</span>
+
+        <span class="k">if</span> <span class="n">matched_links</span><span class="p">:</span>
+            <span class="c1"># Not found, but the path matched a container whose VolumeData.xml cannot be read: absent is the wrong</span>
+            <span class="c1"># answer (a caller would create a new one over it or remove what names it), so stop loudly.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">RaiseIfUnreadableLinks</span><span class="p">(</span><span class="n">matched_links</span><span class="p">)</span>  <span class="c1"># type: ignore[attr-defined]</span>
 
         <span class="k">return</span> <span class="kc">None</span></div>
 

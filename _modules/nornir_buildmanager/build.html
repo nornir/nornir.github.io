@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager.build &mdash; Nornir 1.7.35 documentation</title>
+  <title>nornir_buildmanager.build &mdash; Nornir 1.7.36 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=dabafcc0"></script>
+      <script src="../../_static/documentation_options.js?v=ed4276aa"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -605,7 +605,8 @@
 <span class="w">    </span><span class="sd">"""Initialize persistent logging for the current command invocation.</span>
 
 <span class="sd">    Logging writes through ``nornir_shared.misc.SetupLogging``. When a</span>
-<span class="sd">    ``volumepath`` is present, file logs go under ``&lt;volumepath&gt;/logs``.</span>
+<span class="sd">    ``volumepath`` is present, file logs go under ``&lt;volumepath&gt;/logs``, a</span>
+<span class="sd">    relative volume path resolved against the working directory.</span>
 <span class="sd">    ``-debug`` sets the level to DEBUG; otherwise WARN is used.</span>
 <span class="sd">    """</span>
     <span class="c1">#    nornir_shared.Misc.RunWithProfiler('Execute()', "C:/Temp/profile.pr")</span>
@@ -617,7 +618,8 @@
     <span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">extraargs</span><span class="p">)</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_known_args</span><span class="p">(</span><span class="n">buildArgs</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="s1">'volumepath'</span> <span class="ow">in</span> <span class="n">args</span> <span class="ow">and</span> <span class="n">args</span><span class="o">.</span><span class="n">volumepath</span><span class="p">:</span>
-        <span class="n">log_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">volumepath</span><span class="p">,</span> <span class="s1">'logs'</span><span class="p">)</span>
+        <span class="c1"># Absolute: SetupLogging puts a relative OutputPath under TESTOUTPUTPATH or the temp dir, not the volume.</span>
+        <span class="n">log_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">volumepath</span><span class="p">),</span> <span class="s1">'logs'</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">_GetFromNamespace</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s1">'debug'</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
             <span class="n">SetupLogging</span><span class="p">(</span><span class="n">OutputPath</span><span class="o">=</span><span class="n">log_dir</span><span class="p">,</span> <span class="n">Level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">DEBUG</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
@@ -642,7 +644,8 @@
 <span class="sd">    show that a GPU run silently fell back to the CPU.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">computational_library</span> <span class="o">==</span> <span class="s1">'detect'</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">HasCupy</span><span class="p">():</span>
+        <span class="c1"># A device, not just an importable CuPy: a driverless container has CuPy but no GPU.</span>
+        <span class="k">if</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">HasCudaDevice</span><span class="p">():</span>
             <span class="n">args</span><span class="o">.</span><span class="n">computational_library</span> <span class="o">=</span> <span class="s1">'cupy'</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">args</span><span class="o">.</span><span class="n">computational_library</span> <span class="o">=</span> <span class="s1">'numpy'</span>
@@ -860,13 +863,17 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_AppendTimingOutput</span><span class="p">(</span><span class="n">volumepath</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">timer</span><span class="p">:</span> <span class="n">TaskTimer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Append a timing record for one pipeline invocation to Timing.txt."""</span>
+<span class="w">    </span><span class="sd">"""Append a timing record for one pipeline invocation to Timing.txt, one tab-separated line per run.</span>
+
+<span class="sd">    ``str(timer)`` puts each task on its own line; Timing.txt keeps the same fields on one line, so runs that</span>
+<span class="sd">    were written without a newline no longer run together.</span>
+<span class="sd">    """</span>
     <span class="n">out_str</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">timer</span><span class="p">)</span>
     <span class="n">prettyoutput</span><span class="o">.</span><span class="n">Log</span><span class="p">(</span><span class="n">out_str</span><span class="p">)</span>
     <span class="n">time_text_full_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">volumepath</span><span class="p">,</span> <span class="s1">'Timing.txt'</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">time_text_full_path</span><span class="p">,</span> <span class="s1">'a'</span><span class="p">)</span> <span class="k">as</span> <span class="n">output_file</span><span class="p">:</span>
-            <span class="n">output_file</span><span class="o">.</span><span class="n">writelines</span><span class="p">(</span><span class="n">out_str</span><span class="p">)</span>
+            <span class="n">output_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">out_str</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
         <span class="n">prettyoutput</span><span class="o">.</span><span class="n">Log</span><span class="p">(</span><span class="s1">'Could not write </span><span class="si">%s</span><span class="s1">'</span> <span class="o">%</span> <span class="n">time_text_full_path</span><span class="p">)</span>
 
@@ -993,8 +1000,22 @@
 <span class="w">    </span><span class="sd">"""Run the nornir-build command line entrypoint.</span>
 
 <span class="sd">    The argv parser accepts canonical subcommand ordering and legacy test</span>
-<span class="sd">    ordering that starts with ``volumepath``.</span>
+<span class="sd">    ordering that starts with ``volumepath``. An uncaught exception is logged</span>
+<span class="sd">    with its traceback at ERROR (volume and session logs) and re-raised, so</span>
+<span class="sd">    stderr and the exit status are unchanged.</span>
 <span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">_Execute</span><span class="p">(</span><span class="n">buildArgs</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="c1"># With -debug stages are not wrapped, and a fatal traceback used to reach only stderr (Docs RC, 1.7.35).</span>
+        <span class="k">if</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">()</span><span class="o">.</span><span class="n">hasHandlers</span><span class="p">():</span>
+            <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s1">'nornir-build stopped on an uncaught exception'</span><span class="p">)</span>
+        <span class="k">raise</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_Execute</span><span class="p">(</span><span class="n">buildArgs</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Body of :func:`Execute`: dispatch a single pipeline or a ``--then`` chain."""</span>
     <span class="c1"># Spend more time on each thread before switching</span>
     <span class="c1"># sys.setswitchinterval(500)</span>
 
@@ -1064,8 +1085,7 @@
             <span class="n">Timer</span><span class="o">.</span><span class="n">End</span><span class="p">(</span><span class="n">cmd_name</span><span class="p">)</span>
 
         <span class="n">_AppendTimingOutput</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">volumepath</span><span class="p">,</span> <span class="n">Timer</span><span class="p">)</span>
-        <span class="n">_publish_run_completion</span><span class="p">(</span><span class="n">succeeded</span><span class="p">)</span></div>
-
+        <span class="n">_publish_run_completion</span><span class="p">(</span><span class="n">succeeded</span><span class="p">)</span>
 
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>

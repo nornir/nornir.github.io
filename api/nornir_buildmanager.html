@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager &mdash; Nornir 1.7.35 documentation</title>
+  <title>nornir_buildmanager &mdash; Nornir 1.7.36 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=dabafcc0"></script>
+      <script src="../_static/documentation_options.js?v=ed4276aa"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -739,7 +739,7 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">1</span></code></p>
 </dd>
 <dt><kbd>-AngleRange</kbd></dt>
-<dd><p>Range of angles to check in degrees not radians</p>
+<dd><p>Angles to check, in degrees (e.g. -10:10).  With -Method BruteForce only these angles are swept, so a range that misses the true rotation gives a wrong registration.  With -Method LogPolar (default) the log-polar estimate picks the angle and the range is read only by the last fallback sweep, so it rarely changes the result.  Empty (default) checks every 2 degrees.</p>
 <p>Default: <a href="#id1"><span class="problematic" id="id2">``</span></a><a href="#id3"><span class="problematic" id="id4">``</span></a></p>
 </dd>
 <dt><kbd>-Channels</kbd></dt>
@@ -763,7 +763,7 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'PotentialRegistrationChain'</span></code></p>
 </dd>
 <dt><kbd>-NoFlipCheck</kbd></dt>
-<dd><p>Do not check for flipped sections.  Use this option if it is impossible for images to be flipped.  Doubles execution speed.</p>
+<dd><p>Do not check for flipped sections.  Use this option if it is impossible for images to be flipped.  About halves the time of -Method BruteForce; -Method LogPolar takes about the same time either way.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 <dt><kbd>-Method</kbd></dt>
@@ -4525,7 +4525,9 @@ nornir-build help Mosaic</p>
 <span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">Execute</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildArgs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#Execute"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_buildmanager.build.Execute" title="Link to this definition"></a></dt>
 <dd><p>Run the nornir-build command line entrypoint.</p>
 <p>The argv parser accepts canonical subcommand ordering and legacy test
-ordering that starts with <code class="docutils literal notranslate"><span class="pre">volumepath</span></code>.</p>
+ordering that starts with <code class="docutils literal notranslate"><span class="pre">volumepath</span></code>. An uncaught exception is logged
+with its traceback at ERROR (volume and session logs) and re-raised, so
+stderr and the exit status are unchanged.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -4539,7 +4541,8 @@ ordering that starts with <code class="docutils literal notranslate"><span class
 <span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">InitLogging</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildArgs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#InitLogging"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_buildmanager.build.InitLogging" title="Link to this definition"></a></dt>
 <dd><p>Initialize persistent logging for the current command invocation.</p>
 <p>Logging writes through <code class="docutils literal notranslate"><span class="pre">nornir_shared.misc.SetupLogging</span></code>. When a
-<code class="docutils literal notranslate"><span class="pre">volumepath</span></code> is present, file logs go under <code class="docutils literal notranslate"><span class="pre">&lt;volumepath&gt;/logs</span></code>.
+<code class="docutils literal notranslate"><span class="pre">volumepath</span></code> is present, file logs go under <code class="docutils literal notranslate"><span class="pre">&lt;volumepath&gt;/logs</span></code>, a
+relative volume path resolved against the working directory.
 <code class="docutils literal notranslate"><span class="pre">-debug</span></code> sets the level to DEBUG; otherwise WARN is used.</p>
 </dd></dl>
 
@@ -5112,7 +5115,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">1</span></code></p>
 </dd>
 <dt><kbd>-AngleRange</kbd></dt>
-<dd><p>Range of angles to check in degrees not radians</p>
+<dd><p>Angles to check, in degrees (e.g. -10:10).  With -Method BruteForce only these angles are swept, so a range that misses the true rotation gives a wrong registration.  With -Method LogPolar (default) the log-polar estimate picks the angle and the range is read only by the last fallback sweep, so it rarely changes the result.  Empty (default) checks every 2 degrees.</p>
 <p>Default: <a href="#id1"><span class="problematic" id="id2">``</span></a><a href="#id3"><span class="problematic" id="id4">``</span></a></p>
 </dd>
 <dt><kbd>-Channels</kbd></dt>
@@ -5136,7 +5139,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'PotentialRegistrationChain'</span></code></p>
 </dd>
 <dt><kbd>-NoFlipCheck</kbd></dt>
-<dd><p>Do not check for flipped sections.  Use this option if it is impossible for images to be flipped.  Doubles execution speed.</p>
+<dd><p>Do not check for flipped sections.  Use this option if it is impossible for images to be flipped.  About halves the time of -Method BruteForce; -Method LogPolar takes about the same time either way.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 <dt><kbd>-Method</kbd></dt>
@@ -8898,7 +8901,9 @@ nornir-build help Mosaic</p>
 <span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">Execute</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildArgs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#Execute"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id243" title="Link to this definition"></a></dt>
 <dd><p>Run the nornir-build command line entrypoint.</p>
 <p>The argv parser accepts canonical subcommand ordering and legacy test
-ordering that starts with <code class="docutils literal notranslate"><span class="pre">volumepath</span></code>.</p>
+ordering that starts with <code class="docutils literal notranslate"><span class="pre">volumepath</span></code>. An uncaught exception is logged
+with its traceback at ERROR (volume and session logs) and re-raised, so
+stderr and the exit status are unchanged.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -8912,7 +8917,8 @@ ordering that starts with <code class="docutils literal notranslate"><span class
 <span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">InitLogging</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildArgs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#InitLogging"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id245" title="Link to this definition"></a></dt>
 <dd><p>Initialize persistent logging for the current command invocation.</p>
 <p>Logging writes through <code class="docutils literal notranslate"><span class="pre">nornir_shared.misc.SetupLogging</span></code>. When a
-<code class="docutils literal notranslate"><span class="pre">volumepath</span></code> is present, file logs go under <code class="docutils literal notranslate"><span class="pre">&lt;volumepath&gt;/logs</span></code>.
+<code class="docutils literal notranslate"><span class="pre">volumepath</span></code> is present, file logs go under <code class="docutils literal notranslate"><span class="pre">&lt;volumepath&gt;/logs</span></code>, a
+relative volume path resolved against the working directory.
 <code class="docutils literal notranslate"><span class="pre">-debug</span></code> sets the level to DEBUG; otherwise WARN is used.</p>
 </dd></dl>
 
@@ -9597,9 +9603,24 @@ on elements whose NeedsValidation call is True.</p>
 <dd></dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="nornir_buildmanager.pipelinemanager.XContainerElementWrapper.RaiseIfUnreadableLinks">
+<span class="sig-name descname"><span class="pre">RaiseIfUnreadableLinks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">link_nodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/xml.etree.elementtree.html#xml.etree.ElementTree.Element" title="(in Python v3.15)"><span class="pre">Element</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/nornir_buildmanager/volumemanager/xcontainerelementwrapper.html#XContainerElementWrapper.RaiseIfUnreadableLinks"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_buildmanager.pipelinemanager.XContainerElementWrapper.RaiseIfUnreadableLinks" title="Link to this definition"></a></dt>
+<dd><p>Raise UnreadableLinkedMetadataError when any of <em>link_nodes</em> is a kept, unreadable stub of ours.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="nornir_buildmanager.pipelinemanager.XContainerElementWrapper.RaiseOnDuplicateLink">
 <em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">RaiseOnDuplicateLink</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">child</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#nornir_buildmanager.pipelinemanager.XElementWrapper" title="nornir_buildmanager.volumemanager.xelementwrapper.XElementWrapper"><span class="pre">XElementWrapper</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">SaveElement</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/xml.etree.elementtree.html#xml.etree.ElementTree.Element" title="(in Python v3.15)"><span class="pre">Element</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/volumemanager/xcontainerelementwrapper.html#XContainerElementWrapper.RaiseOnDuplicateLink"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_buildmanager.pipelinemanager.XContainerElementWrapper.RaiseOnDuplicateLink" title="Link to this definition"></a></dt>
 <dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="nornir_buildmanager.pipelinemanager.XContainerElementWrapper.ReleaseMissingLink">
+<span class="sig-name descname"><span class="pre">ReleaseMissingLink</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xpath</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/nornir_buildmanager/volumemanager/xcontainerelementwrapper.html#XContainerElementWrapper.ReleaseMissingLink"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_buildmanager.pipelinemanager.XContainerElementWrapper.ReleaseMissingLink" title="Link to this definition"></a></dt>
+<dd><p>Drop the kept link matching <em>xpath</em> when its VolumeData.xml was missing, not damaged.</p>
+<p>Only for a caller that rebuilds the container from its files at once (an import resumed after its files
+were moved but before the XML was written). Returns the dropped link’s Path, or None when no kept link
+matches or its file is damaged or unreadable for another reason; that link stays and lookups still raise.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="nornir_buildmanager.pipelinemanager.XContainerElementWrapper.RepairMissingLinkElements">

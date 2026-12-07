@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Release process &mdash; Nornir 1.7.35 documentation</title>
+  <title>Release process &mdash; Nornir 1.7.36 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=dabafcc0"></script>
+      <script src="../_static/documentation_options.js?v=ed4276aa"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -126,7 +126,8 @@
   <section id="release-process">
 <h1>Release process<a class="headerlink" href="#release-process" title="Link to this heading"></a></h1>
 <p>This page covers how to cut a new Nornir monorepo release: bumping versions, updating the bill
-of materials, tagging, and building OCI-labelled Docker images.</p>
+of materials, and publishing OCI-labelled Docker images. A monorepo release pushes no git tag;
+a Pyre installer release is a separate step (<a class="reference internal" href="#pyre-windows-installer">Pyre Windows installer</a>).</p>
 <section id="source-files">
 <h2>Source files<a class="headerlink" href="#source-files" title="Link to this heading"></a></h2>
 <dl>
@@ -134,8 +135,9 @@ of materials, tagging, and building OCI-labelled Docker images.</p>
 This file drives:</p>
 <ul class="simple">
 <li><p>The Sphinx <code class="docutils literal notranslate"><span class="pre">version</span></code> / <code class="docutils literal notranslate"><span class="pre">release</span></code> fields used in this documentation.</p></li>
-<li><p>The <code class="docutils literal notranslate"><span class="pre">NORNIR_RELEASE</span></code> build-arg passed to Docker images.</p></li>
-<li><p>Git release tags (<code class="docutils literal notranslate"><span class="pre">v&lt;VERSION&gt;</span></code>).</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">NORNIR_RELEASE</span></code> build-arg passed to Docker images (<code class="docutils literal notranslate"><span class="pre">org.opencontainers.image.version</span></code>).</p></li>
+<li><p>The versioned image tags pushed to GHCR (<code class="docutils literal notranslate"><span class="pre">prod-&lt;VERSION&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">cupy-&lt;VERSION&gt;</span></code>, …).
+Versioned tags are immutable, so every image publish needs a new <code class="docutils literal notranslate"><span class="pre">VERSION</span></code>.</p></li>
 </ul>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">release/package-versions.yaml</span></code></dt><dd><p>Bill of materials (BOM).  Maps each distribution name to the version shipped in the current
@@ -167,17 +169,21 @@ Docker images.  Example entry:</p>
 <ol class="arabic">
 <li><p>Bump individual package versions in their <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> files (or <code class="docutils literal notranslate"><span class="pre">dm4/dm4/__init__.py</span></code>).</p></li>
 <li><p>Update <code class="docutils literal notranslate"><span class="pre">release/package-versions.yaml</span></code> so every <code class="docutils literal notranslate"><span class="pre">version</span></code> matches the tree.</p></li>
-<li><p>Bump <code class="docutils literal notranslate"><span class="pre">VERSION</span></code> when you are creating a new <strong>monorepo</strong> release (not every package bump
-requires a monorepo version change — only when you intend to tag).</p></li>
+<li><p>Bump <code class="docutils literal notranslate"><span class="pre">VERSION</span></code> (every image publish; <code class="docutils literal notranslate"><span class="pre">docker-push.ps1</span></code> refuses a versioned tag GHCR
+already has).</p></li>
 <li><p>Run the verify script:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">release</span><span class="o">/</span><span class="n">verify_package_versions</span><span class="o">.</span><span class="n">py</span>
 </pre></div>
 </div>
 </li>
-<li><p>Commit all version changes.</p></li>
-<li><p>Tag: <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">tag</span> <span class="pre">v$(cat</span> <span class="pre">VERSION)</span></code> and push the tag.</p></li>
-<li><p>Build and publish Docker images (see below).</p></li>
+<li><p>Commit and push all version changes (submodules first, then the umbrella).</p></li>
+<li><p>From a clean clone, build <code class="docutils literal notranslate"><span class="pre">prod</span></code> and <code class="docutils literal notranslate"><span class="pre">cupy</span></code> and push them: <code class="docutils literal notranslate"><span class="pre">prod-&lt;VERSION&gt;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cupy-&lt;VERSION&gt;</span></code> and the floating <code class="docutils literal notranslate"><span class="pre">prod</span></code> / <code class="docutils literal notranslate"><span class="pre">cupy</span></code> tags. The exact steps and checks are
+in the <a class="reference external" href="https://github.com/jamesra/nornir/blob/dev/.cursor/skills/docker-publish-ghcr/SKILL.md">docker-publish-ghcr skill</a>.</p></li>
+<li><p>Fast-forward <code class="docutils literal notranslate"><span class="pre">master</span></code> to the released <code class="docutils literal notranslate"><span class="pre">dev</span></code> (umbrella and submodules; never force).</p></li>
 </ol>
+<p>Do not push a <code class="docutils literal notranslate"><span class="pre">v&lt;VERSION&gt;</span></code> git tag: a <code class="docutils literal notranslate"><span class="pre">v*</span></code> tag starts the Pyre installer release
+(<a class="reference internal" href="#pyre-windows-installer">Pyre Windows installer</a>).</p>
 </section>
 <section id="docker-images-and-oci-labels">
 <h2>Docker images and OCI labels<a class="headerlink" href="#docker-images-and-oci-labels" title="Link to this heading"></a></h2>
@@ -244,13 +250,17 @@ published documentation banner automatically reflects the new version.</p>
 <p>Pyre ships a native Windows installer (<code class="docutils literal notranslate"><span class="pre">Pyre-&lt;version&gt;-Setup.exe</span></code>), not a Docker image.
 Docs always link the <strong>latest</strong> build as <a class="reference external" href="https://github.com/jamesra/nornir/releases/latest/download/Pyre-Setup.exe">Pyre-Setup.exe</a>
 (<a class="reference internal" href="../packages/pyre_install.html"><span class="doc">Installing Pyre on Windows</span></a>). Version history stays on <code class="docutils literal notranslate"><span class="pre">pyre-*</span></code> GitHub Releases.</p>
-<p>Release automation (<code class="docutils literal notranslate"><span class="pre">.github/workflows/pyre-windows-release.yml</span></code> or
-<code class="docutils literal notranslate"><span class="pre">release/publish_pyre_windows_release.ps1</span></code>):</p>
+<p>A Pyre installer release is a separate, deliberate step, not part of a monorepo release. Start it
+by pushing a <code class="docutils literal notranslate"><span class="pre">pyre-&lt;pyre-version&gt;</span></code> tag (preferred) or a <code class="docutils literal notranslate"><span class="pre">v*</span></code> tag, by <code class="docutils literal notranslate"><span class="pre">workflow_dispatch</span></code>, or
+locally with <code class="docutils literal notranslate"><span class="pre">release/publish_pyre_windows_release.ps1</span></code>. Either tag starts
+<code class="docutils literal notranslate"><span class="pre">.github/workflows/pyre-windows-release.yml</span></code> on the tagged commit; it skips the build when that
+<code class="docutils literal notranslate"><span class="pre">pyre-&lt;version&gt;</span></code> release already has its installer.</p>
+<p>Release automation:</p>
 <ol class="arabic simple">
 <li><p>Builds the frozen bundle and Inno Setup installer from <code class="docutils literal notranslate"><span class="pre">nornir-pyre/pyproject.toml</span></code>.</p></li>
 <li><p>Publishes GitHub Release <code class="docutils literal notranslate"><span class="pre">pyre-&lt;version&gt;</span></code> with both <code class="docutils literal notranslate"><span class="pre">Pyre-&lt;version&gt;-Setup.exe</span></code> and
 <code class="docutils literal notranslate"><span class="pre">Pyre-Setup.exe</span></code>, marks it <strong>latest</strong>, and fills the release body from
-<code class="docutils literal notranslate"><span class="pre">nornir-pyre/CHANGELOG.user.md</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">nornir-pyre/pyre/CHANGELOG.user.md</span></code>.</p></li>
 <li><p>Regenerates <a class="reference internal" href="../packages/pyre_changelog.html"><span class="doc">Pyre user changelog</span></a> and triggers the Documentation workflow.</p></li>
 </ol>
 <p>The installer filename and <code class="docutils literal notranslate"><span class="pre">AppVersion</span></code> come from <code class="docutils literal notranslate"><span class="pre">nornir-pyre/pyproject.toml</span></code>

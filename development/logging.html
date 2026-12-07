@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Logging convention &mdash; Nornir 1.7.35 documentation</title>
+  <title>Logging convention &mdash; Nornir 1.7.36 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=dabafcc0"></script>
+      <script src="../_static/documentation_options.js?v=ed4276aa"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -83,6 +83,7 @@
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Logging convention</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#environment-variable">Environment variable</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#session-file-layout">Session file layout</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#nornir-build-volume-log-and-session-log">nornir-build: volume log and session log</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#single-process-setup">Single-process setup</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#multiprocessing-setup">Multiprocessing setup</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#session-inheritance">Session inheritance</a></li>
@@ -135,7 +136,7 @@ extension for pool-based workloads.</p>
 <h2>Environment variable<a class="headerlink" href="#environment-variable" title="Link to this heading"></a></h2>
 <dl>
 <dt><code class="docutils literal notranslate"><span class="pre">NORNIR_LOG_ROOT</span></code></dt><dd><p>Root directory for all file logs.  If unset, logging falls back to <strong>console only</strong> and a
-warning is emitted.  Set this to a stable path before starting any Nornir process:</p>
+warning is emitted (<code class="docutils literal notranslate"><span class="pre">nornir-build</span></code> still writes its volume log; see below).  Set this to a stable path before starting any Nornir process:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$env:NORNIR_LOG_ROOT = 'D:\logs\nornir'   # PowerShell
 export NORNIR_LOG_ROOT=/var/log/nornir      # bash
 </pre></div>
@@ -154,6 +155,56 @@ export NORNIR_LOG_ROOT=/var/log/nornir      # bash
 </div>
 <p>One session ID is minted once per <strong>parent process</strong> and reused across any child processes
 started in the same run (see multiprocessing section below).</p>
+</section>
+<section id="nornir-build-volume-log-and-session-log">
+<h2>nornir-build: volume log and session log<a class="headerlink" href="#nornir-build-volume-log-and-session-log" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">nornir-build</span></code> writes two sets of files. Both use the same session ID, so the files of one run
+match by name.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 45.0%" />
+<col style="width: 25.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Levels</p></th>
+<th class="head"><p>Written by</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;volume&gt;/logs/log-&lt;YYYYMMDD-HHMMSS&gt;.txt</span></code></p></td>
+<td><p>the run’s level (below)</p></td>
+<td><p>main process only</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;volume&gt;/logs/log-&lt;YYYYMMDD-HHMMSS&gt;-Errors.txt</span></code></p></td>
+<td><p>ERROR and above</p></td>
+<td><p>main process only</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;NORNIR_LOG_ROOT&gt;/&lt;YYYY-MM-DD&gt;/nornir-session-&lt;YYYYMMDD-HHMMSS&gt;.log</span></code></p></td>
+<td><p>the run’s level (below)</p></td>
+<td><p>main process and pool workers</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;NORNIR_LOG_ROOT&gt;/&lt;YYYY-MM-DD&gt;/nornir-session-&lt;YYYYMMDD-HHMMSS&gt;-errors.log</span></code></p></td>
+<td><p>WARNING and above</p></td>
+<td><p>main process and pool workers</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><strong>The run’s level</strong> is DEBUG with <code class="docutils literal notranslate"><span class="pre">-debug</span></code> and WARNING without it.</p></li>
+<li><p><strong>The volume log</strong> is always written; a relative volume path is resolved against the working
+directory first. Volumes keep these files as their build history.</p></li>
+<li><p><strong>The session files</strong> are written only when <code class="docutils literal notranslate"><span class="pre">NORNIR_LOG_ROOT</span></code> is set. One queue listener in
+the main process writes them; the main process sends its own records to that listener as the
+workers do, so no two processes open the files.</p></li>
+<li><p><strong>A fatal exception</strong> (one that ends <code class="docutils literal notranslate"><span class="pre">nornir-build</span></code>) is logged at ERROR with its traceback to
+the volume log and the session log before the process exits, with or without <code class="docutils literal notranslate"><span class="pre">-debug</span></code>. It
+also still goes to stderr, and the exit status is unchanged.</p></li>
+<li><p><strong>Timing:</strong> <code class="docutils literal notranslate"><span class="pre">&lt;volume&gt;/Timing.txt</span></code> gets one line per run: the start time (UTC, then local) and
+each pipeline’s elapsed time, tab-separated. It records no outcome; a failed run still gets its
+line.</p></li>
+</ul>
 </section>
 <section id="single-process-setup">
 <h2>Single-process setup<a class="headerlink" href="#single-process-setup" title="Link to this heading"></a></h2>

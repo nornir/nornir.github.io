@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_imageregistration.computational_lib &mdash; Nornir 1.7.35 documentation</title>
+  <title>nornir_imageregistration.computational_lib &mdash; Nornir 1.7.36 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=dabafcc0"></script>
+      <script src="../../_static/documentation_options.js?v=ed4276aa"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -106,6 +106,7 @@
     <span class="s1">'ComputationLib'</span><span class="p">,</span>
     <span class="s1">'HasCupy'</span><span class="p">,</span>
     <span class="s1">'HasCuVS'</span><span class="p">,</span>
+    <span class="s1">'HasCudaDevice'</span><span class="p">,</span>
     <span class="s1">'UsingCupy'</span><span class="p">,</span>
     <span class="s1">'GetActiveComputationLib'</span><span class="p">,</span>
     <span class="s1">'SetActiveComputationLib'</span><span class="p">,</span>
@@ -286,6 +287,16 @@
 <span class="n">_has_cupy</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># type: bool</span>
 <span class="n">_has_cuvs</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># type: bool</span>
 <span class="n">_cupy_runtime_probed</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># type: bool</span>
+<span class="n">_cupy_runtime_ok</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># type: bool  # result of the one ``_probe_cupy_runtime`` run</span>
+
+<span class="c1"># True while CuPy is the active backend only because it imported (nothing requested a</span>
+<span class="c1"># backend). The first backend query then checks that a CUDA device answers; see</span>
+<span class="c1"># ``_verify_default_cupy``.</span>
+<span class="n">_default_cupy_unverified</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># type: bool</span>
+
+<span class="c1"># Cached answer of ``HasCudaDevice``: device count (None until asked) and a log-friendly detail.</span>
+<span class="n">_cuda_device_count</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># type: int | None</span>
+<span class="n">_cuda_device_probe_result</span> <span class="o">=</span> <span class="s1">''</span>  <span class="c1"># type: str</span>
 
 <span class="c1"># If we are in a child process, we use numpy, GPU processing currently runs on a single process</span>
 <span class="n">_active_lib</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">parent_process</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ComputationLib</span><span class="o">.</span><span class="n">numpy</span> <span class="c1"># type: ComputationLib | None</span>
@@ -304,6 +315,7 @@
 <span class="k">try</span><span class="p">:</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">cupy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cp</span>
     <span class="n">_has_cupy</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">_default_cupy_unverified</span> <span class="o">=</span> <span class="n">_active_lib</span> <span class="ow">is</span> <span class="kc">None</span>
     <span class="n">_active_lib</span> <span class="o">=</span> <span class="n">ComputationLib</span><span class="o">.</span><span class="n">cupy</span> <span class="k">if</span> <span class="n">_active_lib</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_active_lib</span>
     <span class="c1"># cupyx.scipy.spatial.distance.cdist checks the same imports (cuvs.distance.pairwise_distance</span>
     <span class="c1"># or legacy pylibraft.distance). Neighbors-only cuvs (e.g. brute_force) is not enough.</span>
@@ -353,10 +365,13 @@
 <span class="sd">    Deferred until CuPy is explicitly selected so fork-based CPU pools do not</span>
 <span class="sd">    inherit a parent CUDA context initialized at import time.</span>
 <span class="sd">    """</span>
-    <span class="k">global</span> <span class="n">_active_lib</span><span class="p">,</span> <span class="n">_cupy_runtime_probed</span><span class="p">,</span> <span class="n">_cuda_runtime_preloaded</span><span class="p">,</span> <span class="n">_pathfinder_canary_patched</span>
+    <span class="k">global</span> <span class="n">_active_lib</span><span class="p">,</span> <span class="n">_cupy_runtime_probed</span><span class="p">,</span> <span class="n">_cupy_runtime_ok</span><span class="p">,</span> <span class="n">_cuda_runtime_preloaded</span><span class="p">,</span> <span class="n">_pathfinder_canary_patched</span>
 
     <span class="k">if</span> <span class="n">_cupy_runtime_probed</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">_active_lib</span> <span class="o">==</span> <span class="n">ComputationLib</span><span class="o">.</span><span class="n">cupy</span>
+        <span class="c1"># A failed probe stays failed: a second CuPy request must not switch to CuPy.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">_cupy_runtime_ok</span><span class="p">:</span>
+            <span class="n">_active_lib</span> <span class="o">=</span> <span class="n">ComputationLib</span><span class="o">.</span><span class="n">numpy</span>
+        <span class="k">return</span> <span class="n">_cupy_runtime_ok</span> <span class="ow">and</span> <span class="n">_active_lib</span> <span class="o">==</span> <span class="n">ComputationLib</span><span class="o">.</span><span class="n">cupy</span>
 
     <span class="n">_cupy_runtime_probed</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">_has_cupy</span> <span class="ow">or</span> <span class="n">cp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -375,6 +390,7 @@
                 <span class="n">x</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">cp</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
                 <span class="k">if</span> <span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">&lt;</span> <span class="mf">1.0</span><span class="p">:</span>
                     <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"CuPy probe array sum unexpected"</span><span class="p">)</span>
+            <span class="n">_cupy_runtime_ok</span> <span class="o">=</span> <span class="kc">True</span>
             <span class="k">return</span> <span class="kc">True</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
             <span class="n">last_exc</span> <span class="o">=</span> <span class="n">exc</span>
@@ -388,6 +404,49 @@
     <span class="k">return</span> <span class="kc">False</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_verify_default_cupy</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Keep the import-time default of CuPy only if a CUDA device answers.</span>
+
+<span class="sd">    Runs once, on the first backend query, when CuPy imported and nothing requested a</span>
+<span class="sd">    backend (no ``NORNIR_COMPUTATIONAL_LIBRARY``, no ``SetActiveComputationLib``). It is</span>
+<span class="sd">    deferred past import so importing the package never initializes CUDA. Without a</span>
+<span class="sd">    device (no driver, ``CUDA_VISIBLE_DEVICES=-1``) the process falls back to NumPy with</span>
+<span class="sd">    one warning. An explicit CuPy request skips this check, so there a missing device</span>
+<span class="sd">    still fails on first use.</span>
+<span class="sd">    """</span>
+    <span class="k">global</span> <span class="n">_active_lib</span><span class="p">,</span> <span class="n">_default_cupy_unverified</span>
+    <span class="n">_default_cupy_unverified</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">if</span> <span class="n">_active_lib</span> <span class="o">!=</span> <span class="n">ComputationLib</span><span class="o">.</span><span class="n">cupy</span> <span class="ow">or</span> <span class="n">HasCudaDevice</span><span class="p">():</span>
+        <span class="k">return</span>
+    <span class="n">_active_lib</span> <span class="o">=</span> <span class="n">ComputationLib</span><span class="o">.</span><span class="n">numpy</span>
+    <span class="n">_logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+        <span class="s2">"CuPy is installed but no CUDA device answered (</span><span class="si">%s</span><span class="s2">); using the NumPy backend. "</span>
+        <span class="s2">"Set NORNIR_COMPUTATIONAL_LIBRARY=numpy to skip this check."</span><span class="p">,</span> <span class="n">_cuda_device_probe_result</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">HasCudaDevice</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return True if CuPy imports and the CUDA runtime reports at least one device.</span>
+
+<span class="sd">    ``HasCupy`` only says the package imports; in a container without a GPU driver, or</span>
+<span class="sd">    with ``CUDA_VISIBLE_DEVICES=-1``, CuPy imports but every CUDA call fails. This asks</span>
+<span class="sd">    ``cudaGetDeviceCount`` once per process and caches the answer. That initializes the</span>
+<span class="sd">    CUDA driver, so never call it from a forked pool worker. Use it as a test skip guard</span>
+<span class="sd">    for code that needs a real device.</span>
+<span class="sd">    """</span>
+    <span class="k">global</span> <span class="n">_cuda_device_count</span><span class="p">,</span> <span class="n">_cuda_device_probe_result</span>
+    <span class="k">if</span> <span class="n">_cuda_device_count</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">_cuda_device_count</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">if</span> <span class="n">cp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">_cuda_device_probe_result</span> <span class="o">=</span> <span class="s2">"CuPy not importable"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">_cuda_device_count</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">cp</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">runtime</span><span class="o">.</span><span class="n">getDeviceCount</span><span class="p">())</span>
+                <span class="n">_cuda_device_probe_result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_cuda_device_count</span><span class="si">}</span><span class="s2"> CUDA devices"</span>
+            <span class="k">except</span> <span class="p">(</span><span class="ne">RuntimeError</span><span class="p">,</span> <span class="ne">ImportError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># CUDARuntimeError is a RuntimeError</span>
+                <span class="n">_cuda_device_probe_result</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">return</span> <span class="n">_cuda_device_count</span> <span class="o">&gt;</span> <span class="mi">0</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">ConfigureForkPoolWorker</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Force NumPy backend in fork-based pool workers.</span>
 
@@ -398,10 +457,11 @@
 <span class="sd">    Does not modify ``NORNIR_COMPUTATIONAL_LIBRARY`` (the build's requested</span>
 <span class="sd">    backend); marks the worker with ``NORNIR_POOL_WORKER=1`` instead.</span>
 <span class="sd">    """</span>
-    <span class="k">global</span> <span class="n">_active_lib</span>
+    <span class="k">global</span> <span class="n">_active_lib</span><span class="p">,</span> <span class="n">_default_cupy_unverified</span>
     <span class="k">if</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">parent_process</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span>
     <span class="n">_active_lib</span> <span class="o">=</span> <span class="n">ComputationLib</span><span class="o">.</span><span class="n">numpy</span>
+    <span class="n">_default_cupy_unverified</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="n">NORNIR_POOL_WORKER_ENV</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'1'</span>
 
 
@@ -437,6 +497,8 @@
 
 <span class="sd">    :return: True when active lib is cupy, False when numpy.</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">_default_cupy_unverified</span><span class="p">:</span>
+        <span class="n">_verify_default_cupy</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">_active_lib</span> <span class="o">==</span> <span class="n">ComputationLib</span><span class="o">.</span><span class="n">cupy</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">TryInitCupyContext</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -479,7 +541,9 @@
 <span class="sd">    :raises RuntimeError: If cupy is requested from a child process without</span>
 <span class="sd">        ``allow_in_child``, or from a forked child.</span>
 <span class="sd">    """</span>
-    <span class="k">global</span> <span class="n">_active_lib</span><span class="p">,</span> <span class="n">_cupy_runtime_probed</span><span class="p">,</span> <span class="n">_cupy_child_opt_in</span>
+    <span class="k">global</span> <span class="n">_active_lib</span><span class="p">,</span> <span class="n">_cupy_runtime_probed</span><span class="p">,</span> <span class="n">_cupy_child_opt_in</span><span class="p">,</span> <span class="n">_default_cupy_unverified</span>
+
+    <span class="n">_default_cupy_unverified</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># an explicit choice replaces the import-time default</span>
 
     <span class="k">if</span> <span class="n">lib</span> <span class="o">==</span> <span class="n">ComputationLib</span><span class="o">.</span><span class="n">cupy</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">_has_cupy</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ModuleNotFoundError</span><span class="p">(</span><span class="s2">"Cupy is not available"</span><span class="p">)</span>
@@ -524,7 +588,8 @@
 
 <span class="sd">    :return: ComputationLib.numpy or ComputationLib.cupy.</span>
 <span class="sd">    """</span>
-    <span class="k">global</span> <span class="n">_active_lib</span>
+    <span class="k">if</span> <span class="n">_default_cupy_unverified</span><span class="p">:</span>
+        <span class="n">_verify_default_cupy</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">_active_lib</span> <span class="c1"># type: ignore</span>
 </pre></div>
 

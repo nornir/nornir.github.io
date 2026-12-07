@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Configuration reference &mdash; Nornir 1.7.35 documentation</title>
+  <title>Configuration reference &mdash; Nornir 1.7.36 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=dabafcc0"></script>
+      <script src="../_static/documentation_options.js?v=ed4276aa"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -839,6 +839,28 @@ except where a row says it raises.</p>
 at it before a pipeline (or a <code class="docutils literal notranslate"><span class="pre">--then</span></code> chain) starts. <code class="docutils literal notranslate"><span class="pre">nornir_imageregistration.temporaryfiles.gettempdir</span></code>
 returns it, and caches the first answer for the process.</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_COMPUTATIONAL_LIBRARY</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/computational_lib.py</span></code> (module level, at
+import; <code class="docutils literal notranslate"><span class="pre">_verify_default_cupy</span></code>); written by <code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/build.py</span></code>
+<code class="docutils literal notranslate"><span class="pre">init_computational_library</span></code> and by <code class="docutils literal notranslate"><span class="pre">SetActiveComputationLib</span></code></p></td>
+<td><p>Unset: CuPy when it imports and a CUDA device answers (<code class="docutils literal notranslate"><span class="pre">cudaGetDeviceCount</span></code> &gt; 0, asked once on
+the first backend query), else NumPy with one warning. <code class="docutils literal notranslate"><span class="pre">numpy</span></code> or <code class="docutils literal notranslate"><span class="pre">cupy</span></code> (case and spaces
+ignored); other text counts as unset.</p></td>
+<td><p>Backend of a process until <code class="docutils literal notranslate"><span class="pre">SetActiveComputationLib</span></code> picks one. <code class="docutils literal notranslate"><span class="pre">cupy</span></code> is an explicit request
+and skips the device check, so a missing device fails on first use (<code class="docutils literal notranslate"><span class="pre">cupy</span></code> without the CuPy
+package still gives NumPy). Multiprocessing children always start on NumPy. <code class="docutils literal notranslate"><span class="pre">nornir-build</span></code>
+overwrites the variable from <code class="docutils literal notranslate"><span class="pre">-computational_library</span></code> (default <code class="docutils literal notranslate"><span class="pre">detect</span></code>: <code class="docutils literal notranslate"><span class="pre">cupy</span></code> only when
+<code class="docutils literal notranslate"><span class="pre">HasCudaDevice</span></code> answers, else <code class="docutils literal notranslate"><span class="pre">numpy</span></code>), and <code class="docutils literal notranslate"><span class="pre">SetActiveComputationLib</span></code> rewrites it to the
+backend in effect (<code class="docutils literal notranslate"><span class="pre">numpy</span></code> after a failed CuPy runtime probe). Under <code class="docutils literal notranslate"><span class="pre">nornir-build</span></code> use the
+flag; the variable applies to Pyre, scripts and tests.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_COMPUTATIONAL_LIBRARY_REQUESTED</span></code></p></td>
+<td><p>Written by <code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/build.py</span></code> <code class="docutils literal notranslate"><span class="pre">init_computational_library</span></code>;
+no package code reads it</p></td>
+<td><p>Set by <code class="docutils literal notranslate"><span class="pre">nornir-build</span></code>; do not set by hand. <code class="docutils literal notranslate"><span class="pre">numpy</span></code> or <code class="docutils literal notranslate"><span class="pre">cupy</span></code>.</p></td>
+<td><p>The backend <code class="docutils literal notranslate"><span class="pre">nornir-build</span></code> asked for after resolving <code class="docutils literal notranslate"><span class="pre">detect</span></code>. A run whose CuPy probe failed
+shows <code class="docutils literal notranslate"><span class="pre">cupy</span></code> here and <code class="docutils literal notranslate"><span class="pre">numpy</span></code> in <code class="docutils literal notranslate"><span class="pre">NORNIR_COMPUTATIONAL_LIBRARY</span></code>.</p></td>
+</tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_RUN_ID</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">nornir-shared/nornir_shared/mqtt_config.py</span></code> <code class="docutils literal notranslate"><span class="pre">get_or_create_run_id</span></code></p></td>
 <td><p>Unset or blank: <code class="docutils literal notranslate"><span class="pre">&lt;NORNIR_LOG_SESSION_ID</span> <span class="pre">or</span> <span class="pre">timestamp&gt;-&lt;8</span> <span class="pre">hex</span> <span class="pre">digits&gt;</span></code>, exported back into the
@@ -853,11 +875,48 @@ process to its parent’s run.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> also publishes the messages to the old flat <code class="docutils literal notranslate"><span class="pre">nornir/log/*</span></code> topics in addition to the
 run-scoped topics.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_KEEP_PROCESS_POOLS</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_BIND</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-shared/nornir_shared/mqtt_config.py</span></code> <code class="docutils literal notranslate"><span class="pre">MQTT_BIND_HOST</span></code> (read at import)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code>. A host address.</p></td>
+<td><p>Address a mosquitto broker started by Nornir listens on (<code class="docutils literal notranslate"><span class="pre">start_mosquitto_broker</span></code> when no broker
+answers). Clients connect to <code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_HOST</span></code>. Not the dashboard stack’s
+<code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_BIND_HOST</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_KEEP_PROCESS_POOLS</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">nornir-pools/nornir_pools/__init__.py</span></code> <code class="docutils literal notranslate"><span class="pre">_keep_process_pools</span></code></p></td>
 <td><p>Unset (false). <code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">yes</span></code>, <code class="docutils literal notranslate"><span class="pre">on</span></code>.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CloseProcessPools</span></code> waits for the tasks but does not shut the process pools down. A debugging
 aid: pipelines already keep process pools across stages through <code class="docutils literal notranslate"><span class="pre">ReleaseStagePools</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_POOL_BLAS_THREADS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-pools/nornir_pools/__init__.py</span></code> <code class="docutils literal notranslate"><span class="pre">blas_threads_per_worker</span></code></p></td>
+<td><p>Unset: <code class="docutils literal notranslate"><span class="pre">ceil(cores</span> <span class="pre">/</span> <span class="pre">workers)</span></code>. A positive integer (minimum 1); a non-integer keeps the default.</p></td>
+<td><p>BLAS/OpenMP threads per process-pool worker (<code class="docutils literal notranslate"><span class="pre">threadpoolctl</span></code>, plus <code class="docutils literal notranslate"><span class="pre">OMP_NUM_THREADS</span></code>,
+<code class="docutils literal notranslate"><span class="pre">OPENBLAS_NUM_THREADS</span></code>, <code class="docutils literal notranslate"><span class="pre">MKL_NUM_THREADS</span></code> for its children). Without a cap every worker
+sized its BLAS pool to the whole machine.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_POOL_DIAG</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-pools/nornir_pools/__init__.py</span></code> <code class="docutils literal notranslate"><span class="pre">_pool_diag_enabled</span></code></p></td>
+<td><p>Unset (off). <code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">yes</span></code>, <code class="docutils literal notranslate"><span class="pre">on</span></code>.</p></td>
+<td><p>Logs pool name, kind and active task count on each lifecycle call; see <a class="reference internal" href="../performance/pools.html"><span class="doc">Pools</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_POOL_SHUTDOWN_TIMEOUT</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-pools/nornir_pools/multiprocessthreadpool.py</span></code> <code class="docutils literal notranslate"><span class="pre">_shutdown_timeout</span></code></p></td>
+<td><p>Unset, <code class="docutils literal notranslate"><span class="pre">0</span></code> or negative: wait forever. Seconds (a float); a non-number logs an error and waits
+forever.</p></td>
+<td><p>How long a pool’s shutdown waits for its tasks before terminating the workers.
+<code class="docutils literal notranslate"><span class="pre">ClosePools(timeout=)</span></code> sets it for the duration of the call.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_POOL_EXIT_TIMEOUT</span></code></p></td>
+<td><p>same file, <code class="docutils literal notranslate"><span class="pre">_exit_timeout</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">60</span></code>. Seconds (a float, clamped to 0 or more); a non-number keeps <code class="docutils literal notranslate"><span class="pre">60</span></code>.</p></td>
+<td><p>How long shutdown waits for idle workers to exit after every task finished.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_POOL_WORKER</span></code></p></td>
+<td><p>Written by <code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/computational_lib.py</span></code>
+<code class="docutils literal notranslate"><span class="pre">ConfigureForkPoolWorker</span></code>; only tests read it</p></td>
+<td><p>Set by Nornir in each pool worker (<code class="docutils literal notranslate"><span class="pre">1</span></code>); do not set by hand.</p></td>
+<td><p>Marks a process-pool worker, which runs NumPy whatever <code class="docutils literal notranslate"><span class="pre">NORNIR_COMPUTATIONAL_LIBRARY</span></code> says.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MEMMAP_POOL_DIR</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/core/_core.py</span></code> <code class="docutils literal notranslate"><span class="pre">_memmap_pool_file</span></code></p></td>
@@ -872,6 +931,58 @@ file-backed memmap instead of shared memory. Point it at fast local disk.</p></t
 <td><p>Unset (optimised fetch). <code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">yes</span></code>.</p></td>
 <td><p>Turns the optimised fetch used by pipeline <code class="docutils literal notranslate"><span class="pre">Iterate</span></code> filters off.</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_LOG_PIPELINE_PROGRESS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/pipelinemanager.py</span></code> <code class="docutils literal notranslate"><span class="pre">_should_log_pipeline_progress</span></code></p></td>
+<td><p>Unset (off). Flag.</p></td>
+<td><p>Logs the per-iterate pipeline dumps (<code class="docutils literal notranslate"><span class="pre">Iterate:</span> <span class="pre">Mapping</span></code>, <code class="docutils literal notranslate"><span class="pre">MappingNodeObj</span> <span class="pre">=</span> <span class="pre">...</span></code>), like
+<code class="docutils literal notranslate"><span class="pre">nornir-build</span> <span class="pre">-verbose</span></code>. Independent of <code class="docutils literal notranslate"><span class="pre">-debug</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_METADATA_SAVE_INTERVAL_S</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/volumemanager/save_throttle.py</span></code>
+<code class="docutils literal notranslate"><span class="pre">save_interval_seconds</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">30</span></code>. Seconds (a float); <code class="docutils literal notranslate"><span class="pre">0</span></code> saves every time; negative or unparsable text keeps <code class="docutils literal notranslate"><span class="pre">30</span></code>.</p></td>
+<td><p>Checkpoint interval for containers a stage marks with <code class="docutils literal notranslate"><span class="pre">throttle_saves</span></code> (grid refine’s
+StosGroups): their <code class="docutils literal notranslate"><span class="pre">VolumeData.xml</span></code> is saved at most once per interval and when an
+<code class="docutils literal notranslate"><span class="pre">Iterate</span></code> ends or the pipeline exits. A killed process loses at most one interval of
+metadata; the next run redoes that work.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_VOLUME_METADATA_SHADOW_SQLITE</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/metadata/feature_flags.py</span></code> <code class="docutils literal notranslate"><span class="pre">shadow_sqlite_enabled</span></code></p></td>
+<td><p>On when unset. Flag; a false value turns it off.</p></td>
+<td><p>Every <code class="docutils literal notranslate"><span class="pre">VolumeData.xml</span></code> container save also updates <code class="docutils literal notranslate"><span class="pre">VolumeData.db</span></code> at the volume root. XML
+stays the source of truth. See <code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/README.md</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_VOLUME_METADATA_SHADOW_VERIFY</span></code></p></td>
+<td><p>same file, <code class="docutils literal notranslate"><span class="pre">shadow_verify_enabled</span></code></p></td>
+<td><p>Unset (off). Flag.</p></td>
+<td><p>Reloads each shadow write from SQLite and compares it with the saved XML; a mismatch is a
+warning. Costs about a quarter of a Grid32 refine pair; tests and port checks turn it on.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_VOLUME_METADATA_READ_SQLITE</span></code></p></td>
+<td><p>same file, <code class="docutils literal notranslate"><span class="pre">read_sqlite_enabled</span></code></p></td>
+<td><p>Unset (off). Flag.</p></td>
+<td><p>Container loads build their tree from <code class="docutils literal notranslate"><span class="pre">VolumeData.db</span></code> when its rows match the parsed
+<code class="docutils literal notranslate"><span class="pre">VolumeData.xml</span></code>; any difference falls back to the XML with a warning.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MTIME_SKEW_TOLERANCE_SEC</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-shared/nornir_shared/files.py</span></code> <code class="docutils literal notranslate"><span class="pre">mtime_skew_tolerance_ns</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2.0</span></code>. Seconds (a float); negative clamps to 0; unparsable or infinite text keeps <code class="docutils literal notranslate"><span class="pre">2.0</span></code>.</p></td>
+<td><p>Deadband for freshness checks that compare mtimes (import caches, segmentation-training
+exports). An SMB server stamps mtime when the writeback arrives, so a correct output can look
+slightly older than its input.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_IMPORT_STAGE</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/importers/source_staging.py</span></code> <code class="docutils literal notranslate"><span class="pre">staging_enabled</span></code></p></td>
+<td><p>On when unset. Flag; a false value turns it off.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ImportMRC</span></code> copies the next section MRC files from a network share to local disk while the
+current one imports, and reads pixels from the copy. Skipped when the source is already on the
+staging filesystem or free space is short.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_IMPORT_STAGE_DIR</span></code></p></td>
+<td><p>same file, <code class="docutils literal notranslate"><span class="pre">default_stage_dir</span></code></p></td>
+<td><p>Unset or blank: <code class="docutils literal notranslate"><span class="pre">nornir_import_stage</span></code> in the system temp directory. A directory path.</p></td>
+<td><p>Where staged copies go. Holds at most the current file plus two prefetched ones.</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_GUI_PLOTS</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/build.py</span></code> (module level, at import)</p></td>
 <td><p>Unset: matplotlib uses the <code class="docutils literal notranslate"><span class="pre">Agg</span></code> backend. <code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">yes</span></code>, <code class="docutils literal notranslate"><span class="pre">on</span></code>.</p></td>
@@ -880,24 +991,49 @@ session is headless: <code class="docutils literal notranslate"><span class="pre
 (<code class="docutils literal notranslate"><span class="pre">nornir-shared/nornir_shared/headless.py</span></code>). Builds use <code class="docutils literal notranslate"><span class="pre">Agg</span></code> because plotting from a worker
 thread crashed under <code class="docutils literal notranslate"><span class="pre">QtAgg</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_GPU_CONTRAST_BATCH_MB</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_SKIP_MOSAIC_PLOTS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/operations/diagnostics.py</span></code> <code class="docutils literal notranslate"><span class="pre">PlotMosaicOverlaps</span></code></p></td>
+<td><p>Unset (off). Flag.</p></td>
+<td><p>Always skips the tile-overlap SVG of a mosaic layout, including the one
+<code class="docutils literal notranslate"><span class="pre">GenerateMosaicLayoutSVG</span></code> asks for. Headless sessions already skip it for Mosaic builds.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_GPU_CONTRAST_BATCH_MB</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/core/_core.py</span></code>
 <code class="docutils literal notranslate"><span class="pre">_DEFAULT_GPU_BATCH_MB</span></code> (read at import)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">64</span></code>. An integer number of megabytes; a non-integer raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> on import.</p></td>
 <td><p>Chunk size for <code class="docutils literal notranslate"><span class="pre">ConvertImagesInDictGpu</span></code> when the caller gives none.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_GPU_CONTRAST_LOAD_BUDGET_MB</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_GPU_CONTRAST_LOAD_BUDGET_MB</span></code></p></td>
 <td><p>same file, <code class="docutils literal notranslate"><span class="pre">_DEFAULT_GPU_CONTRAST_LOAD_BUDGET_MB</span></code> (read at import)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">2048</span></code>. Integer megabytes; a non-integer raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> on import.</p></td>
 <td><p>Host memory for decoded tiles waiting for the GPU in <code class="docutils literal notranslate"><span class="pre">ConvertImagesInDictGpu</span></code>. A section
 that fits has every load submitted at once; a larger one uses a sliding window of tiles.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_GPU_PYRAMID_BATCH_MB</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_GPU_PYRAMID_BATCH_MB</span></code></p></td>
 <td><p>same file, <code class="docutils literal notranslate"><span class="pre">_DEFAULT_GPU_PYRAMID_BATCH_MB</span></code> (read at import)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">2048</span></code>. Integer megabytes; a non-integer raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> on import.</p></td>
 <td><p>Host memory for decoded source tiles ahead of the GPU in <code class="docutils literal notranslate"><span class="pre">ConvertImagesInDictGpuPyramid</span></code>
 (the default when the caller gives no batch size). Lowering it lowers memory use and slows
 NAS-bound sections.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_PYRAMID_IN_MEMORY</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/nornir_buildmanager/operations/tile.py</span></code> <code class="docutils literal notranslate"><span class="pre">pyramid_memory_budget_bytes</span></code></p></td>
+<td><p>On when unset. <code class="docutils literal notranslate"><span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code>, <code class="docutils literal notranslate"><span class="pre">no</span></code>, <code class="docutils literal notranslate"><span class="pre">off</span></code> turn it off.</p></td>
+<td><p>Builds the next pyramid level in RAM, skipping the local temp directory, when its estimated
+encoded tiles fit the budget below. Off also when <code class="docutils literal notranslate"><span class="pre">psutil</span></code> is missing.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_PYRAMID_MEMORY_FRACTION</span></code></p></td>
+<td><p>same file, same function</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.25</span></code>. A float, clamped to 0..1; unparsable text keeps <code class="docutils literal notranslate"><span class="pre">0.25</span></code>.</p></td>
+<td><p>Fraction of the currently available RAM one pyramid level may hold (0.25 lets four concurrent
+builds share the machine).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_TILESET_MAX_IN_FLIGHT</span></code></p></td>
+<td><p>same file, <code class="docutils literal notranslate"><span class="pre">_tileset_max_in_flight_tasks</span></code></p></td>
+<td><p>Four per logical processor. A positive integer; anything else logs a warning and keeps the
+default.</p></td>
+<td><p>Cap on queued ImageMagick tileset tasks (each a <code class="docutils literal notranslate"><span class="pre">magick</span> <span class="pre">montage</span> <span class="pre">|</span> <span class="pre">magick</span> <span class="pre">convert</span></code> pipeline),
+so a wide section does not queue thousands of subprocesses.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_ASSEMBLE_DISTANCE_WARP_ORDER</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/assemble.py</span></code>
@@ -908,6 +1044,69 @@ NAS-bound sections.</p></td>
 <td><p>Spline order for the distance plane that decides which tile wins an overlap in <code class="docutils literal notranslate"><span class="pre">assemble</span></code>. The
 image warp is unchanged; <code class="docutils literal notranslate"><span class="pre">0</span></code> or <code class="docutils literal notranslate"><span class="pre">1</span></code> can move a seam winner by 1 grey level.</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_ASSEMBLE_SERIAL_GPU</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/mosaic_tileset.py</span></code>
+<code class="docutils literal notranslate"><span class="pre">_assemble_serial_gpu_enabled</span></code></p></td>
+<td><p>Unset (off). Flag.</p></td>
+<td><p>On CuPy, assembles with serial <code class="docutils literal notranslate"><span class="pre">TilesToImage</span></code> instead of <code class="docutils literal notranslate"><span class="pre">TilesToImageThreaded</span></code> (which
+overlaps per-tile CPU inverse-transform work while GPU warps stay serialized).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_ASSEMBLE_PREFETCH</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/assemble_tiles.py</span></code>
+<code class="docutils literal notranslate"><span class="pre">_assemble_prefetch_enabled</span></code></p></td>
+<td><p>Unset: on under CuPy, off under NumPy. Basic flag.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TilesToImage</span></code> loads upcoming tile images on a thread pool.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_ASSEMBLE_GRID_EXTRAPOLATE</span></code></p></td>
+<td><p>same file, <code class="docutils literal notranslate"><span class="pre">_assemble_grid_extrapolate</span></code></p></td>
+<td><p>Unset (off). Basic flag.</p></td>
+<td><p>Tile warps in assemble request RBF extrapolation outside the grid mesh. Off because edge
+tiles needing it are rare and it is costly.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_ASSEMBLE_INVERSE_SCIPY</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/transforms/gridtransform.py</span></code>
+<code class="docutils literal notranslate"><span class="pre">_assemble_inverse_use_scipy</span></code></p></td>
+<td><p>Unset (off: CuPy <code class="docutils literal notranslate"><span class="pre">LinearNDInterpolator</span></code>). Basic flag.</p></td>
+<td><p>On CuPy, builds grid inverse interpolators with SciPy Qhull on the host. The CuPy default
+differs from SciPy by up to 1 grey level on 8-bit tiles; degenerate meshes use SciPy either way.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MAX_ASSEMBLE_BUFFER_BYTES</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/assemble.py</span></code> <code class="docutils literal notranslate"><span class="pre">_max_assemble_buffer_bytes</span></code></p></td>
+<td><p>Unset or blank: 16 GiB (<code class="docutils literal notranslate"><span class="pre">17179869184</span></code>). An integer number of bytes; a non-integer raises
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when an image is assembled.</p></td>
+<td><p>Ceiling on one assemble output canvas (image plus its float16 distance buffer). A larger request
+raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>: it usually means an exploded mosaic transform.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_OVERLAP_MASK_CACHE_MB</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/overlapmasking.py</span></code> <code class="docutils literal notranslate"><span class="pre">_cache_budget_bytes</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">256</span></code>. Megabytes (a float, clamped to 0 or more); unparsable text keeps the default.</p></td>
+<td><p>LRU budget for overlap masks cached on the GPU (<code class="docutils literal notranslate"><span class="pre">GetOverlapMaskOnDevice</span></code>); <code class="docutils literal notranslate"><span class="pre">0</span></code> disables the
+cache.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_OVERLAP_MASK_HOST_CACHE_MB</span></code></p></td>
+<td><p>same file, same function</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">512</span></code>. As above.</p></td>
+<td><p>LRU budget for overlap masks cached in host memory (<code class="docutils literal notranslate"><span class="pre">GetOverlapMask</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_CUVS_NN_MIN_POINTS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/nearest_neighbor.py</span></code> <code class="docutils literal notranslate"><span class="pre">cuvs_nn_min_points</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4096</span></code>. An integer (minimum 1); a non-integer keeps the default.</p></td>
+<td><p>Point count from which nearest-neighbour search uses cuVS brute force instead of SciPy
+<code class="docutils literal notranslate"><span class="pre">cKDTree</span></code> (CuPy with cuVS only); see <a class="reference internal" href="../performance/gpu.html"><span class="doc">CPU and GPU</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_STOS_BRUTE_COARSE_GRID_DIM</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/stos_brute.py</span></code> <code class="docutils literal notranslate"><span class="pre">_coarse_grid_settings</span></code></p></td>
+<td><p>Unset, <code class="docutils literal notranslate"><span class="pre">0</span></code> or negative: off. An integer number of pixels; a non-integer logs a warning and
+leaves it off.</p></td>
+<td><p>Opt-in two-stage StosBrute scale search: score the whole angle x scale grid on images decimated
+to this largest dimension, then rescore the best few at full size. Changes registration output.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_STOS_BRUTE_COARSE_GRID_TOPK</span></code></p></td>
+<td><p>same file, same function</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">3</span></code>. An integer (minimum 1); a non-integer logs a warning and keeps <code class="docutils literal notranslate"><span class="pre">3</span></code>.</p></td>
+<td><p>How many coarse-grid winners are rescored at full size. Read only when
+<code class="docutils literal notranslate"><span class="pre">NORNIR_STOS_BRUTE_COARSE_GRID_DIM</span></code> is on.</p></td>
+</tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_PHASE_PROFILE_LOG</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">nornir-shared/nornir_shared/profiling.py</span></code> <code class="docutils literal notranslate"><span class="pre">_default_log_path</span></code>;
 <code class="docutils literal notranslate"><span class="pre">nornir-pyre/pyre/phase_profile.py</span></code> <code class="docutils literal notranslate"><span class="pre">ensure_configured</span></code></p></td>
@@ -917,6 +1116,22 @@ file in the session folder. An absolute path; a relative path goes in the sessio
 <code class="docutils literal notranslate"><span class="pre">NORNIR_LOG_ROOT</span></code> is set. In Pyre, <code class="docutils literal notranslate"><span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">false</span></code>, <code class="docutils literal notranslate"><span class="pre">no</span></code>, <code class="docutils literal notranslate"><span class="pre">off</span></code> turn profiling off.</p></td>
 <td><p>Where the NDJSON phase timings are written. <code class="docutils literal notranslate"><span class="pre">NORNIR_PHASE_PROFILE_PSTATS</span></code> is the matching
 cProfile output, and <code class="docutils literal notranslate"><span class="pre">NORNIR_PHASE_PROFILE_JOBS=0</span></code> turns Pyre’s per-job profiling off.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_PHASE_PROFILE_SESSION</span></code>, <code class="docutils literal notranslate"><span class="pre">NORNIR_PHASE_PROFILE_RUN_ID</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-shared/nornir_shared/profiling.py</span></code> <code class="docutils literal notranslate"><span class="pre">PhaseProfiler.__init__</span></code></p></td>
+<td><p>Unset or blank: <code class="docutils literal notranslate"><span class="pre">nornir</span></code> and <code class="docutils literal notranslate"><span class="pre">default</span></code>. Any text.</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">sessionId</span></code> and <code class="docutils literal notranslate"><span class="pre">runId</span></code> fields of each phase-profile record when the caller passes none.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_PROFILE</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-pools/nornir_pools/multiprocessthreadpool.py</span></code> <code class="docutils literal notranslate"><span class="pre">NonDaemonPool</span></code>;
+<code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/nornir_imageregistration/phasecorrelation.py</span></code> and <code class="docutils literal notranslate"><span class="pre">stos_brute.py</span></code>
+(<code class="docutils literal notranslate"><span class="pre">__main__</span></code> only)</p></td>
+<td><p>Unset: off. In <code class="docutils literal notranslate"><span class="pre">nornir_pools</span></code> any value turns it on and names the output directory (created;
+an unusable path falls back to a new temp directory). The two <code class="docutils literal notranslate"><span class="pre">__main__</span></code> profilers need a
+flag true value.</p></td>
+<td><p>Pool workers write cProfile stats per pool, merged at exit; see <a class="reference internal" href="../performance/profiling.html"><span class="doc">Profiling</span></a>.
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">nornir_imageregistration.phasecorrelation</span></code> (or <code class="docutils literal notranslate"><span class="pre">.stos_brute</span></code>) runs the legacy
+fixture profiler only when it is set.</p></td>
 </tr>
 </tbody>
 </table>
@@ -960,36 +1175,69 @@ automatic size is wrong for the card; the log warns when free VRAM forced a smal
 <td><p>Decodes the next STOS pair’s images on background threads while the current pair refines
 (<code class="docutils literal notranslate"><span class="pre">refine_shared/image_prefetch.py</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_PASS_DIAGNOSTICS</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_GPU_TRANSFORM</span></code></p></td>
+<td><p>On when unset. Flag; any false value turns it off.</p></td>
+<td><p>Under CuPy, mosaic prewarp and STOS exact-ROI sampling map coordinates through the mesh on the
+device (cupyx <code class="docutils literal notranslate"><span class="pre">LinearNDInterpolator</span></code>); not bit-identical to SciPy’s host lookup. Off keeps the
+host transform.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_PREWARP_MODE</span></code></p></td>
+<td><p>Unset or blank: process pool, cross-pass prewarp cache on NumPy only. Text containing any of
+<code class="docutils literal notranslate"><span class="pre">serial</span></code>, <code class="docutils literal notranslate"><span class="pre">thread</span></code>, <code class="docutils literal notranslate"><span class="pre">cache</span></code>, <code class="docutils literal notranslate"><span class="pre">singlewarp</span></code>.</p></td>
+<td><p>Mosaic prewarp dispatch and caching. <code class="docutils literal notranslate"><span class="pre">serial</span></code> uses the serial pool (and wins over
+<code class="docutils literal notranslate"><span class="pre">thread</span></code>); <code class="docutils literal notranslate"><span class="pre">thread</span></code> the shared thread pool; <code class="docutils literal notranslate"><span class="pre">cache</span></code> allows the cross-pass prewarp cache
+under CuPy; <code class="docutils literal notranslate"><span class="pre">singlewarp</span></code> derives coverage from the warp itself instead of warping a second
+ones-image.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DISABLE_PREWARP_CACHE</span></code></p></td>
+<td><p>Unset (off). Flag.</p></td>
+<td><p>Turns the cross-pass prewarp cache off on both backends.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_TILE_PARALLEL</span></code></p></td>
+<td><p>Unset (off). Flag.</p></td>
+<td><p>Measures mosaic tiles’ vertices on the shared thread pool instead of serially; results are
+combined in tile order, so output is unchanged.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_LEGACY_MATCH</span></code></p></td>
+<td><p>On when unset. Flag; any false value turns it off.</p></td>
+<td><p>Mosaic refine measures vertices with the ir-refine-grid estimator (<code class="docutils literal notranslate"><span class="pre">legacy_cell_match</span></code>); off
+restores the single-peak estimator.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_PASS_DIAGNOSTICS</span></code></p></td>
 <td><p>Off when unset. Flag; true values <code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">yes</span></code>, <code class="docutils literal notranslate"><span class="pre">on</span></code>.</p></td>
 <td><p>Writes <code class="docutils literal notranslate"><span class="pre">refine_pass&lt;NN&gt;_diagnostics.npz</span></code> and <code class="docutils literal notranslate"><span class="pre">.csv</span></code> (per-cell role and ZNCC) for each pass, without
 heatmaps; <code class="docutils literal notranslate"><span class="pre">SavePlots</span></code> turns it on as well
 (<code class="docutils literal notranslate"><span class="pre">refine_shared/pass_diagnostics.py</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_STOS_REGULARIZE</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_STOS_REGULARIZE</span></code></p></td>
 <td><p>Off when unset. Flag; true values as above.</p></td>
 <td><p>Spatially regularizes the STOS alignment peaks before the transform is built (needs at least
 3 cells; <code class="docutils literal notranslate"><span class="pre">local_distortion_correction.py</span></code> <code class="docutils literal notranslate"><span class="pre">_maybe_regularize_stos_alignment_peaks</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_MOSAIC_CUTOFF</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_MOSAIC_CUTOFF</span></code></p></td>
 <td><p>Off when unset. Flag; true values as above.</p></td>
 <td><p>Mosaic refine drops vertex measurements whose weight is below the <code class="docutils literal notranslate"><span class="pre">estimate_cutoff</span></code> inflection
 (<code class="docutils literal notranslate"><span class="pre">refine_shared/cutoff.py</span></code>), treating them as failed registrations
 (<code class="docutils literal notranslate"><span class="pre">local_distortion_correction.py</span></code> <code class="docutils literal notranslate"><span class="pre">_apply_optional_mosaic_weight_cutoff</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_ZNCC_PROMINENCE_MIN</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_ZNCC_PROMINENCE_MIN</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code>. A float; unparsable text keeps <code class="docutils literal notranslate"><span class="pre">4.0</span></code>.</p></td>
 <td><p>Minimum ZNCC prominence (peak against decoy shifts, in noise units) for a cell to be a lock
 candidate; below it the cell is <code class="docutils literal notranslate"><span class="pre">IDENTITY_SUSPECT</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_IDENTITY_ZNCC_MIN</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_IDENTITY_ZNCC_MIN</span></code></p></td>
 <td><p>Unset: no floor. A float; unparsable text leaves it unset.</p></td>
 <td><p>An absolute ZNCC floor lock candidates must also clear (the older gate).</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_LOW_CONTENT_STD_MIN</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_LOW_CONTENT_STD_MIN</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">0.001</span></code>. A float, clamped to 0 or more; unparsable text keeps the default.</p></td>
 <td><p>Minimum intensity standard deviation of a cell’s source ROI. Below it the cell is skipped and
 rejected as <code class="docutils literal notranslate"><span class="pre">LOW_CONTENT</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_SHARP_WARPS</span></code></p></td>
+<td><p>On when unset. Flag; any false value turns it off.</p></td>
+<td><p>Tags discontinuity cells and relaxes their travel limit (the two rows below); off tags none
+(<code class="docutils literal notranslate"><span class="pre">refine_shared/discontinuity.py</span></code>).</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_DISCONTINUITY_K</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1.5</span></code>. A float, clamped to 0.1 or more; unparsable text keeps the default.</p></td>
@@ -1001,10 +1249,63 @@ before it is tagged a discontinuity (<code class="docutils literal notranslate">
 <td><p>How much larger a travel the stable discontinuity cells are allowed
 (<code class="docutils literal notranslate"><span class="pre">refine_shared/discontinuity.py</span></code> <code class="docutils literal notranslate"><span class="pre">discontinuity_travel_relax</span></code>).</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_FINALIZE_LEGACY</span></code></p></td>
+<td><p>Unset (off). Flag.</p></td>
+<td><p>Restores the older distance-primary finalize gate with a 2% weight floor
+(<code class="docutils literal notranslate"><span class="pre">refine_shared/finalize.py</span></code> <code class="docutils literal notranslate"><span class="pre">use_legacy_finalize_gate</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_FINALIZED_RECHECK_MODE</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">all</span></code>. <code class="docutils literal notranslate"><span class="pre">all</span></code>, <code class="docutils literal notranslate"><span class="pre">shadow</span></code>, <code class="docutils literal notranslate"><span class="pre">local</span></code>; other text gives <code class="docutils literal notranslate"><span class="pre">all</span></code>.</p></td>
+<td><p>Which finalized cells are re-registered each pass. <code class="docutils literal notranslate"><span class="pre">all</span></code>: every one. <code class="docutils literal notranslate"><span class="pre">local</span></code> and <code class="docutils literal notranslate"><span class="pre">shadow</span></code>
+skip cells whose scoring inputs are unchanged since a successful recheck; <code class="docutils literal notranslate"><span class="pre">local</span></code> also skips
+cells whose local mesh moved no more than 0.2 x the finalize stability epsilon, and <code class="docutils literal notranslate"><span class="pre">shadow</span></code>
+only logs those (<code class="docutils literal notranslate"><span class="pre">refine_shared/finalized_recheck.py</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_LOG_GPU_MEM</span></code></p></td>
+<td><p>Unset (off). Flag.</p></td>
+<td><p>Logs the CuPy memory pool’s used and total bytes at the start of mosaic refine and around each
+pass’s prewarp and release (<code class="docutils literal notranslate"><span class="pre">local_distortion_correction.py</span></code> <code class="docutils literal notranslate"><span class="pre">_log_refinement_gpu_memory</span></code>,
+read on every call).</p></td>
+</tr>
 </tbody>
 </table>
 <p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_PHASE_TIMING=1</span></code> (per-pass phase buckets) is described in
 <a class="reference internal" href="../performance/profiling.html"><span class="doc">Profiling</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">NORNIR_REFINE_TRUSTED_MESH</span></code> is set by the refine A/B runner
+(<code class="docutils literal notranslate"><span class="pre">refine_assessment/ab_runner.py</span></code>) but no refine code reads it.</p>
+<p>Test harness variables are read only by pytest code, never by a build:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 28.0%" />
+<col style="width: 48.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Variable</p></th>
+<th class="head"><p>Read in</p></th>
+<th class="head"><p>Default and effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_ALLOW_LEAKED_WORKERS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/conftest.py</span></code> <code class="docutils literal notranslate"><span class="pre">pytest_sessionfinish</span></code></p></td>
+<td><p>Unset, blank or <code class="docutils literal notranslate"><span class="pre">0</span></code>: a session that leaves pool worker processes behind fails, and the
+survivors are killed. Any other value skips that check entirely (nothing is reported or killed).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_REQUIRE_GRID_REFINE_INPUT_SECTION</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-imageregistration/tests/grid_seam_metrics.py</span></code>
+<code class="docutils literal notranslate"><span class="pre">require_grid_refine_input_section_fixture</span></code></p></td>
+<td><p>Unset: tests needing the grid refine input section skip when it is missing. <code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">true</span></code>,
+<code class="docutils literal notranslate"><span class="pre">yes</span></code>: they fail instead.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_VOLUME_METADATA_TIMINGS_VOLUME_PATH</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/tests/test_metadata_sqlite_read_timings.py</span></code> (through
+<code class="docutils literal notranslate"><span class="pre">metadata/feature_flags.py</span></code> <code class="docutils literal notranslate"><span class="pre">timings_volume_path</span></code>)</p></td>
+<td><p>Unset: the test copies its PMG fixture volume. A volume root: the timings run on that volume
+in place and rebuild its <code class="docutils literal notranslate"><span class="pre">VolumeData.db</span></code> (skipped if it has no <code class="docutils literal notranslate"><span class="pre">VolumeData.xml</span></code>). See <code class="docutils literal notranslate"><span class="pre">nornir-buildmanager/README.md</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="deprecated-names">
 <h2>Deprecated names<a class="headerlink" href="#deprecated-names" title="Link to this heading"></a></h2>
@@ -1045,7 +1346,11 @@ before it is tagged a discontinuity (<code class="docutils literal notranslate">
 <td><p><code class="docutils literal notranslate"><span class="pre">Run/nornir-cursor-worker/nornir-cursor-worker.run.env</span></code></p></td>
 <td><p>yes, as fallbacks</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Initialize-NornirBuildAppliance.ps1</span> <span class="pre">-MonorepoRoot</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_TILE_TWO_STAGE_SAVE=0</span></code></p></td>
+<td><p>none: <code class="docutils literal notranslate"><span class="pre">AssembleTilesetNumpy</span></code> always saves in two stages</p></td>
+<td><p>no; a false value logs a warning</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Initialize-NornirBuildAppliance.ps1</span> <span class="pre">-MonorepoRoot</span></code></p></td>
 <td><p>connectomes-deploy <code class="docutils literal notranslate"><span class="pre">Initialize-DockerHost.ps1</span> <span class="pre">-Role</span> <span class="pre">compute</span> <span class="pre">-NornirRepoRoot</span></code> (<code class="docutils literal notranslate"><span class="pre">-RepoRoot</span></code>
 is still accepted as an alias)</p></td>
 <td><p>removed</p></td>

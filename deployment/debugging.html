@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Debugging &mdash; Nornir 1.7.35 documentation</title>
+  <title>Debugging &mdash; Nornir 1.7.36 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=dabafcc0"></script>
+      <script src="../_static/documentation_options.js?v=ed4276aa"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -150,10 +150,20 @@ anything; <code class="docutils literal notranslate"><span class="pre">stack.ps1
 <h2>Persistent logs<a class="headerlink" href="#persistent-logs" title="Link to this heading"></a></h2>
 <p>Container stdout and stderr go to Docker’s log (<code class="docutils literal notranslate"><span class="pre">logs</span></code> above). Files that must survive a
 <code class="docutils literal notranslate"><span class="pre">rebuild</span></code> go under <code class="docutils literal notranslate"><span class="pre">&lt;root&gt;/Logs/&lt;stack&gt;/</span></code> (<code class="docutils literal notranslate"><span class="pre">STACK_LOGS_DIR</span></code> in compose):</p>
-<ul class="simple">
+<ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">nornir-build</span></code>: <code class="docutils literal notranslate"><span class="pre">Logs/nornir-build</span></code> is mounted at <code class="docutils literal notranslate"><span class="pre">/var/log/nornir</span></code> and
 <code class="docutils literal notranslate"><span class="pre">NORNIR_LOG_ROOT=/var/log/nornir</span></code>, so every <code class="docutils literal notranslate"><span class="pre">nornir-build</span></code> session writes its unified log
-there (<code class="docutils literal notranslate"><span class="pre">nornir_shared.misc.SetupLogging</span></code>; see <a class="reference internal" href="../development/logging.html"><span class="doc">Logging convention</span></a>).</p></li>
+there (<code class="docutils literal notranslate"><span class="pre">nornir_shared.misc.SetupLogging</span></code>; see <a class="reference internal" href="../development/logging.html"><span class="doc">Logging convention</span></a>):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">/var/log/nornir/&lt;YYYY-MM-DD&gt;/nornir-session-&lt;YYYYMMDD-HHMMSS&gt;.log</span></code>: the main process and
+its pool workers, at DEBUG with <code class="docutils literal notranslate"><span class="pre">-debug</span></code>, otherwise WARNING and above.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.../nornir-session-&lt;YYYYMMDD-HHMMSS&gt;-errors.log</span></code> next to it: WARNING and above.</p></li>
+</ul>
+<p>Each run also writes the volume’s own log, main process only:
+<code class="docutils literal notranslate"><span class="pre">&lt;volume&gt;/logs/log-&lt;YYYYMMDD-HHMMSS&gt;.txt</span></code> (same level as the session log) and
+<code class="docutils literal notranslate"><span class="pre">&lt;volume&gt;/logs/log-&lt;YYYYMMDD-HHMMSS&gt;-Errors.txt</span></code> (ERROR and above). A run that stops on an
+exception logs the traceback at ERROR to both logs, as well as to stderr.</p>
+</li>
 <li><p>Viking stacks: whatever their compose file mounts from <code class="docutils literal notranslate"><span class="pre">STACK_LOGS_DIR</span></code>.</p></li>
 </ul>
 <p>Read them on the host (<code class="docutils literal notranslate"><span class="pre">less</span> <span class="pre">/srv/docker/Logs/nornir-build/...</span></code>) or through VS Code
