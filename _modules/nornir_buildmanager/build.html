@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager.build &mdash; Nornir 1.7.43 documentation</title>
+  <title>nornir_buildmanager.build &mdash; Nornir 1.7.44 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=5055df89"></script>
+      <script src="../../_static/documentation_options.js?v=9bdc4f44"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -852,6 +852,12 @@
     <span class="k">return</span> <span class="n">occurrences</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_chain_range_error</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Exit 2 with one error line: ``parser.error`` would print the usage of every pipeline first (Docs RC)."""</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">parser</span><span class="o">.</span><span class="n">prog</span><span class="si">}</span><span class="s2">: error: </span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2"> (see </span><span class="si">{</span><span class="n">parser</span><span class="o">.</span><span class="n">prog</span><span class="si">}</span><span class="s2"> -h)</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_chain_range</span><span class="p">(</span><span class="n">names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">start_at</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">stop_after</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return the inclusive 0-based ``(first, last)`` steps to run from ``-start-at`` / ``-stop-after``.</span>
 
@@ -954,7 +960,7 @@
     <span class="k">try</span><span class="p">:</span>
         <span class="n">first_step</span><span class="p">,</span> <span class="n">last_step</span> <span class="o">=</span> <span class="n">_resolve_chain_range</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">first_args</span><span class="o">.</span><span class="n">start_at</span><span class="p">,</span> <span class="n">first_args</span><span class="o">.</span><span class="n">stop_after</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
+        <span class="n">_chain_range_error</span><span class="p">(</span><span class="n">parser</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
 
     <span class="k">if</span> <span class="n">first_args</span><span class="o">.</span><span class="n">lowpriority</span><span class="p">:</span>
         <span class="n">lowpriority</span><span class="p">()</span>
@@ -1089,7 +1095,7 @@
     <span class="k">try</span><span class="p">:</span>
         <span class="n">_resolve_chain_range</span><span class="p">([</span><span class="n">_pipeline_name_from_args</span><span class="p">(</span><span class="n">args</span><span class="p">)</span> <span class="ow">or</span> <span class="s1">''</span><span class="p">],</span> <span class="n">args</span><span class="o">.</span><span class="n">start_at</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">stop_after</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
+        <span class="n">_chain_range_error</span><span class="p">(</span><span class="n">parser</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
 
     <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">lowpriority</span><span class="p">:</span>
         <span class="n">lowpriority</span><span class="p">()</span>
