@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_imageregistration.assemble_tiles &mdash; Nornir 1.7.39 documentation</title>
+  <title>nornir_imageregistration.assemble_tiles &mdash; Nornir 1.7.40 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=0558d568"></script>
+      <script src="../../_static/documentation_options.js?v=67ad55e3"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -811,6 +811,22 @@
 
 
 
+<span class="n">_SPAWN_BOOTSTRAP_ERROR_TEXT</span> <span class="o">=</span> <span class="s1">'bootstrapping phase'</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_raise_if_missing_main_guard</span><span class="p">(</span><span class="n">e</span><span class="p">:</span> <span class="ne">RuntimeError</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Re-raise multiprocessing's bootstrapping RuntimeError with a message naming the ``__main__`` guard.</span>
+
+<span class="sd">    Returns without raising for any other RuntimeError, so the caller re-raises it unchanged.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">_SPAWN_BOOTSTRAP_ERROR_TEXT</span> <span class="ow">not</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">):</span>
+        <span class="k">return</span>
+    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+        <span class="s1">'Assembling more than one tile starts a process pool, and on spawn platforms (Windows, macOS) each worker '</span>
+        <span class="s1">'re-imports the calling script. Put the script</span><span class="se">\'</span><span class="s1">s top-level code under '</span>
+        <span class="s1">'`if __name__ == "__main__":` so the workers do not run it again.'</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+
+
 <div class="viewcode-block" id="TilesToImageParallel">
 <a class="viewcode-back" href="../../api/nornir_imageregistration.html#nornir_imageregistration.assemble_tiles.TilesToImageParallel">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">TilesToImageParallel</span><span class="p">(</span><span class="n">mosaic_tileset</span><span class="p">:</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">MosaicTileset</span><span class="p">,</span>
@@ -822,8 +838,12 @@
 <span class="sd">    :param MosaicTileset mosaic_tileset: Tileset to assemble</span>
 <span class="sd">    :param tuple TargetRegion: (MinX, MinY, Width, Height) or Rectangle class.  Specifies the SourceSpace to render from</span>
 <span class="sd">    :param float target_space_scale: Scalar for the target space coordinates.  Used to downsample or upsample the output image.  Changes the coordinates of the target space control points of the transform. </span>
-<span class="sd">    :param float target_space_scale: Scalar for the source space coordinates.  Must match the change in scale of input images relative to the transform source space coordinates.  So if downsampled by</span>
-<span class="sd">    4 images are used, this value should be 0.25.  Calculated to be correct if None.  Specifying is an optimization to reduce I/O of reading image files to calculate.</span>
+<span class="sd">    The source-space scale comes from ``mosaic_tileset.image_to_source_space_scale`` (the images' downsample</span>
+<span class="sd">    factor, e.g. 4); when ``target_space_scale`` is None the output uses its inverse (e.g. 0.25).</span>
+
+<span class="sd">    The warps run in a process pool. On platforms that start processes by spawning (Windows, macOS) every worker</span>
+<span class="sd">    re-imports the calling script, so a script that calls this must put its top-level code under</span>
+<span class="sd">    ``if __name__ == "__main__":``; without it the workers fail with a RuntimeError about the bootstrapping phase.</span>
 <span class="sd">    """</span>
     <span class="n">timer</span> <span class="o">=</span> <span class="n">nornir_shared</span><span class="o">.</span><span class="n">tasktimer</span><span class="o">.</span><span class="n">TaskTimer</span><span class="p">()</span>
 
@@ -894,8 +914,13 @@
         <span class="n">pending</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">tile</span><span class="p">,</span> <span class="n">task</span><span class="p">))</span>
         <span class="n">next_work_item</span> <span class="o">+=</span> <span class="mi">1</span>
 
-    <span class="k">while</span> <span class="n">next_work_item</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">work_items</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">pending</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">max_in_flight</span><span class="p">:</span>
-        <span class="n">_submit_next</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># The first add_task starts the process pool.</span>
+        <span class="k">while</span> <span class="n">next_work_item</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">work_items</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">pending</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">max_in_flight</span><span class="p">:</span>
+            <span class="n">_submit_next</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">RuntimeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">_raise_if_missing_main_guard</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+        <span class="k">raise</span>
     <span class="n">timer</span><span class="o">.</span><span class="n">End</span><span class="p">(</span><span class="s1">'Task Queuing'</span><span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">'All warps queued, integrating results into final image'</span><span class="p">)</span>
 

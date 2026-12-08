@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager.pipelinemanager &mdash; Nornir 1.7.39 documentation</title>
+  <title>nornir_buildmanager.pipelinemanager &mdash; Nornir 1.7.40 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=0558d568"></script>
+      <script src="../../_static/documentation_options.js?v=67ad55e3"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -1061,7 +1061,10 @@
         <span class="k">if</span> <span class="n">RegExStr</span> <span class="o">==</span> <span class="s1">'*'</span><span class="p">:</span>
             <span class="k">return</span>
 
-        <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">RegExStr</span><span class="p">,</span> <span class="n">Attrib</span><span class="p">)</span>
+        <span class="c1"># FullMatch="True" matches the whole attribute: a name pattern "Grid" must not also select "GridX" (Docs RC</span>
+        <span class="c1"># round 40, 2026-12-07). Without it the pattern is anchored at the start only (re.match).</span>
+        <span class="n">full_match</span> <span class="o">=</span> <span class="n">PipelineNode</span><span class="o">.</span><span class="n">attrib</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"FullMatch"</span><span class="p">,</span> <span class="s2">"False"</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"true"</span>
+        <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">RegExStr</span><span class="p">,</span> <span class="n">Attrib</span><span class="p">)</span> <span class="k">if</span> <span class="n">full_match</span> <span class="k">else</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">RegExStr</span><span class="p">,</span> <span class="n">Attrib</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">PipelineRegExSearchFailed</span><span class="p">(</span><span class="n">VolumeElem</span><span class="o">=</span><span class="n">VolumeElem</span><span class="p">,</span> <span class="n">PipelineNode</span><span class="o">=</span><span class="n">PipelineNode</span><span class="p">,</span> <span class="n">regex</span><span class="o">=</span><span class="n">RegExStr</span><span class="p">,</span>
                                             <span class="n">attribValue</span><span class="o">=</span><span class="n">Attrib</span><span class="p">)</span>

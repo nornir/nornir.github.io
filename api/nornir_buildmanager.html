@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager &mdash; Nornir 1.7.39 documentation</title>
+  <title>nornir_buildmanager &mdash; Nornir 1.7.40 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=0558d568"></script>
+      <script src="../_static/documentation_options.js?v=67ad55e3"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -1789,7 +1789,7 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Transform</kbd></dt>
-<dd><p>Regular expression describing transform names whose input transform checksum is updated</p>
+<dd><p>Regular expression describing transform names whose input transform checksum is updated, matched against the whole name: Grid matches Grid only, Grid.* also matches GridX.  * selects every transform.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 </dl>
@@ -2116,7 +2116,7 @@
 <dd><p>Legacy (-NoCrush) imports only: the actual bits-per-pixel of the camera.  Limits the range of image histograms being expanded beyond reason due to errors in input image data or meta-data.  Not allowed when crushing (the default): giving it without -NoCrush is an error.</p>
 </dd>
 <dt><kbd>-NoCrush</kbd></dt>
-<dd><p>Store the legacy contrast-stretched Raw16 tiles instead of noise-crushed codes in the Quantized filter.  Legacy tiles stay in Raw16, so a volume can hold both.</p>
+<dd><p>Store contrast-stretched 8-bit tiles in Raw8 (the IDoc -NoCrush stretch; build with TEMBuildLegacy) instead of noise-crushed codes in the Quantized filter, so a volume can hold both.  A Raw16 filter from an older -NoCrush import is left in place.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 <dt><kbd>-CrushK</kbd></dt>
@@ -2709,7 +2709,7 @@
                                <span class="p">[</span><span class="o">-</span><span class="n">MaxTranslateIterations</span> <span class="n">MAX_TRANSLATE_ITERATIONS</span><span class="p">]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">RelaxIterations</span> <span class="n">MAX_RELAX_ITERATIONS</span><span class="p">]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">OffsetChangeTolerance</span> <span class="n">OFFSET_ACCEPTANCE_THRESHOLD</span><span class="p">]</span>
-                               <span class="p">[</span><span class="o">-</span><span class="n">PhaseCorrelationExponent</span> <span class="n">OFFSET_ACCEPTANCE_THRESHOLD</span><span class="p">]</span>
+                               <span class="p">[</span><span class="o">-</span><span class="n">PhaseCorrelationExponent</span> <span class="n">PHASE_CORRELATION_EXPONENT</span><span class="p">]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">RelaxThreshold</span> <span class="n">MAX_RELAX_TENSION_CUTOFF</span><span class="p">]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">CellArea</span> <span class="n">CELLAREA</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">MeshSize</span> <span class="n">MESHSIZE</span><span class="p">]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">IncludeDiagonalOverlaps</span><span class="p">]</span>
@@ -2803,7 +2803,7 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">1</span></code></p>
 </dd>
 <dt><kbd>-PhaseCorrelationExponent</kbd></dt>
-<dd><p>Setting this value to 1 is equivalent to using phase correlation.  Setting it to 0 is equivalent to using Pierson Correlation.  The default is .65.  If you have a difficult to register section changing this value to 1 may help.</p>
+<dd><p>Setting this value to 1 is equivalent to using phase correlation.  Setting it to 0 is equivalent to using Pierson Correlation.  The default is .65.  If you have a difficult to register section changing this value to 1 may help.  Not used yet: the translate stage measures offsets with masked correlation and does not read this value.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">0.65</span></code></p>
 </dd>
 <dt><kbd>-RelaxThreshold</kbd></dt>
@@ -3458,7 +3458,7 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Transform</kbd></dt>
-<dd><p>Regular expression describing transform names to remove</p>
+<dd><p>Regular expression describing transform names to remove, matched against the whole name: Grid removes Grid only, Grid.* also removes GridX.  * selects every transform.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 </dl>
@@ -3994,7 +3994,7 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Transforms</kbd></dt>
-<dd><p>Regular expression describing transform names to be edited</p>
+<dd><p>Regular expression describing transform names to be edited, matched against the whole name: Grid matches Grid only, Grid.* also matches GridX.  * selects every transform.</p>
 </dd>
 </dl>
 </section>
@@ -4086,7 +4086,7 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Transform</kbd></dt>
-<dd><p>Name of the transform to lock/unlock</p>
+<dd><p>Name of the transform to lock/unlock.  A regular expression matched against the whole name: Grid matches Grid only, Grid.* also matches GridX.  * selects every transform.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 </dl>
@@ -6165,7 +6165,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Transform</kbd></dt>
-<dd><p>Regular expression describing transform names whose input transform checksum is updated</p>
+<dd><p>Regular expression describing transform names whose input transform checksum is updated, matched against the whole name: Grid matches Grid only, Grid.* also matches GridX.  * selects every transform.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 </dl>
@@ -6492,7 +6492,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <dd><p>Legacy (-NoCrush) imports only: the actual bits-per-pixel of the camera.  Limits the range of image histograms being expanded beyond reason due to errors in input image data or meta-data.  Not allowed when crushing (the default): giving it without -NoCrush is an error.</p>
 </dd>
 <dt><kbd>-NoCrush</kbd></dt>
-<dd><p>Store the legacy contrast-stretched Raw16 tiles instead of noise-crushed codes in the Quantized filter.  Legacy tiles stay in Raw16, so a volume can hold both.</p>
+<dd><p>Store contrast-stretched 8-bit tiles in Raw8 (the IDoc -NoCrush stretch; build with TEMBuildLegacy) instead of noise-crushed codes in the Quantized filter, so a volume can hold both.  A Raw16 filter from an older -NoCrush import is left in place.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 <dt><kbd>-CrushK</kbd></dt>
@@ -7085,7 +7085,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
                                <span class="p">[</span><span class="o">-</span><span class="n">MaxTranslateIterations</span> <span class="n">MAX_TRANSLATE_ITERATIONS</span><span class="p">]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">RelaxIterations</span> <span class="n">MAX_RELAX_ITERATIONS</span><span class="p">]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">OffsetChangeTolerance</span> <span class="n">OFFSET_ACCEPTANCE_THRESHOLD</span><span class="p">]</span>
-                               <span class="p">[</span><span class="o">-</span><span class="n">PhaseCorrelationExponent</span> <span class="n">OFFSET_ACCEPTANCE_THRESHOLD</span><span class="p">]</span>
+                               <span class="p">[</span><span class="o">-</span><span class="n">PhaseCorrelationExponent</span> <span class="n">PHASE_CORRELATION_EXPONENT</span><span class="p">]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">RelaxThreshold</span> <span class="n">MAX_RELAX_TENSION_CUTOFF</span><span class="p">]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">CellArea</span> <span class="n">CELLAREA</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">MeshSize</span> <span class="n">MESHSIZE</span><span class="p">]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">IncludeDiagonalOverlaps</span><span class="p">]</span>
@@ -7179,7 +7179,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">1</span></code></p>
 </dd>
 <dt><kbd>-PhaseCorrelationExponent</kbd></dt>
-<dd><p>Setting this value to 1 is equivalent to using phase correlation.  Setting it to 0 is equivalent to using Pierson Correlation.  The default is .65.  If you have a difficult to register section changing this value to 1 may help.</p>
+<dd><p>Setting this value to 1 is equivalent to using phase correlation.  Setting it to 0 is equivalent to using Pierson Correlation.  The default is .65.  If you have a difficult to register section changing this value to 1 may help.  Not used yet: the translate stage measures offsets with masked correlation and does not read this value.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">0.65</span></code></p>
 </dd>
 <dt><kbd>-RelaxThreshold</kbd></dt>
@@ -7834,7 +7834,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Transform</kbd></dt>
-<dd><p>Regular expression describing transform names to remove</p>
+<dd><p>Regular expression describing transform names to remove, matched against the whole name: Grid removes Grid only, Grid.* also removes GridX.  * selects every transform.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 </dl>
@@ -8370,7 +8370,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Transforms</kbd></dt>
-<dd><p>Regular expression describing transform names to be edited</p>
+<dd><p>Regular expression describing transform names to be edited, matched against the whole name: Grid matches Grid only, Grid.* also matches GridX.  * selects every transform.</p>
 </dd>
 </dl>
 </section>
@@ -8462,7 +8462,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Transform</kbd></dt>
-<dd><p>Name of the transform to lock/unlock</p>
+<dd><p>Name of the transform to lock/unlock.  A regular expression matched against the whole name: Grid matches Grid only, Grid.* also matches GridX.  * selects every transform.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 </dl>
