@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager &mdash; Nornir 1.7.44 documentation</title>
+  <title>nornir_buildmanager &mdash; Nornir 1.7.45 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=9bdc4f44"></script>
+      <script src="../_static/documentation_options.js?v=3fa4cb5d"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -637,7 +637,6 @@
 </dd>
 <dt><kbd>-InputFilter</kbd></dt>
 <dd><p>Filter to draw images from</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Raw8'</span></code></p>
 </dd>
 <dt><kbd>-OutputFilter</kbd></dt>
 <dd><p>Filter to draw images from</p>
@@ -648,7 +647,6 @@
 </dd>
 <dt><kbd>-InputTransform</kbd></dt>
 <dd><p>Mosaic transform to prune.  The transform provides the list of tiles in the mosaic.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Prune'</span></code></p>
 </dd>
 </dl>
 </section>
@@ -748,7 +746,7 @@
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be aligned</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-UseMasks</kbd></dt>
 <dd><p>Ignored: every .stos registration uses the Assemble masks. Kept so existing command lines still parse.</p>
@@ -756,7 +754,6 @@
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
 <dd><p>Amount to downsample input images before attempting alignment.  Images are padded to the next power of two for the FFT.  Large images, roughly greater than 2048x2048, can be very slow.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">1</span></code></p>
 </dd>
 <dt><kbd>-OutputStosMap</kbd></dt>
 <dd><p>Name assigned to generated stos map.</p>
@@ -836,7 +833,7 @@
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be assembled</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-Transform</kbd></dt>
 <dd><p>Directory to move assembled images to</p>
@@ -885,14 +882,12 @@
 </dd>
 <dt><kbd>-StosGroup</kbd></dt>
 <dd><p>Stos group to assemble</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'StosBrute'</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
 <dd><p>Downsample level to assemble</p>
 </dd>
 <dt><kbd>-StosMap</kbd></dt>
 <dd><p>Name assigned to generated stos map.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'FinalStosMap'</span></code></p>
 </dd>
 </dl>
 </section>
@@ -940,7 +935,7 @@
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be assembled</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-Transform</kbd></dt>
 <dd><p>Transform defining images into mosaic</p>
@@ -1004,7 +999,7 @@
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be assembled</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-HighestDownsample</kbd></dt>
 <dd><p>Highest level downsample to generate.  Defaults to the coarsest level: the whole section in one tile, or one row of tiles when the section is at least twice as long as wide.</p>
@@ -1151,14 +1146,12 @@
 </dd>
 <dt><kbd>-StosGroup</kbd></dt>
 <dd><p>Stos group to assemble</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'StosBrute'</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
 <dd><p>Downsample level to assemble</p>
 </dd>
 <dt><kbd>-StosMap</kbd></dt>
 <dd><p>Name assigned to generated stos map.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'FinalStosMap'</span></code></p>
 </dd>
 <dt><kbd>-MaxAngle</kbd></dt>
 <dd><p>Maximum angle value, in degrees, in output image heatmaps.  Defaults to max angle found for each section.  Specify a value to ensure consistent heatmap ranges for each transform.  15-30 degrees is usually a reasonable value.  Warp images are drawn only when their file is missing: to redraw with a new -MaxAngle, delete the group’s warp_*.png files first.</p>
@@ -1533,7 +1526,7 @@
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be assembled</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
 <dd><p>Downsample output images by this factor</p>
@@ -1846,7 +1839,6 @@
 </dd>
 <dt><kbd>-Transform</kbd></dt>
 <dd><p>Name of the input transform</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Prune'</span></code></p>
 </dd>
 <dt><kbd>-OutputFilename</kbd></dt>
 <dd><p>Prefix of output image.</p>
@@ -1907,11 +1899,10 @@
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to include, * processes all filters</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-InputTransform</kbd></dt>
 <dd><p>The transform provided the list of tiles in the mosaic.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Prune'</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
 <dd><p>Use downsampled tiles for faster histogram calculation</p>
@@ -2213,7 +2204,6 @@
 </dd>
 <dt><kbd>-OutputFilter</kbd></dt>
 <dd><p>Prefix added to output filters</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Inverted'</span></code></p>
 </dd>
 </dl>
 </section>
@@ -2271,7 +2261,7 @@
 <dd><p>Deprecated alias for -min_blend.</p>
 </dd>
 <dt><kbd>-max_blend</kbd></dt>
-<dd><p>Cap on each control point’s weight toward the rigid fit (0–1). Defaults to 0.9.</p>
+<dd><p>Cap on each control point’s weight toward the rigid fit (0–1). When omitted: equal to -min_blend if -min_blend is given without -travel_limit, otherwise 0.9.</p>
 </dd>
 <dt><kbd>-travel_limit</kbd></dt>
 <dd><p>Distance from the rigid prediction, in full-resolution pixels, at which a control point’s weight toward the rigid fit would reach 1; it rises smoothly from -min_blend below it and is capped at -max_blend, so with the default cap the weight reaches -max_blend before this distance.</p>
@@ -2397,7 +2387,7 @@
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to include, * processes all filters</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 </dl>
 </section>
@@ -2749,7 +2739,6 @@
 </dd>
 <dt><kbd>-InputFilter</kbd></dt>
 <dd><p>Filter to use for registration</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Raw8'</span></code></p>
 </dd>
 <dt><kbd>-InputTransform</kbd></dt>
 <dd><p>Name of the input transform</p>
@@ -2894,7 +2883,6 @@
 </dd>
 <dt><kbd>-InputFilter</kbd></dt>
 <dd><p>Filter to use for registration</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Raw8'</span></code></p>
 </dd>
 <dt><kbd>-InputTransform</kbd></dt>
 <dd><p>Name of the input transform</p>
@@ -3202,7 +3190,7 @@
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be aligned</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-Spacing</kbd></dt>
 <dd><p>Grid cell spacing in pixels</p>
@@ -3303,7 +3291,7 @@
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be aligned</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-UseMasks</kbd></dt>
 <dd><p>Ignored: every .stos registration uses the Assemble masks. Kept so existing command lines still parse.</p>
@@ -3458,7 +3446,6 @@
 </dd>
 <dt><kbd>-Transform</kbd></dt>
 <dd><p>Regular expression describing transform names to remove, matched against the whole name: Grid removes Grid only, Grid.* also removes GridX.  * selects every transform.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 </dl>
 </section>
@@ -3745,14 +3732,12 @@
 </dd>
 <dt><kbd>-StosGroup</kbd></dt>
 <dd><p>Stos group to score</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'StosBrute'</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
 <dd><p>Downsample level of the stos group</p>
 </dd>
 <dt><kbd>-StosMap</kbd></dt>
 <dd><p>Stos map describing which pairs to score</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'FinalStosMap'</span></code></p>
 </dd>
 <dt><kbd>-MaxSide</kbd></dt>
 <dd><p>Clamp longest image side (pixels) before scoring</p>
@@ -3798,14 +3783,12 @@
 </dd>
 <dt><kbd>-StosGroup</kbd></dt>
 <dd><p>Stos group to assemble</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'StosBrute'</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
 <dd><p>Downsample level to assemble</p>
 </dd>
 <dt><kbd>-InputStosMap</kbd></dt>
 <dd><p>Name assigned to generated stos map.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'PotentialRegistrationChain'</span></code></p>
 </dd>
 <dt><kbd>-OutputStosMap</kbd></dt>
 <dd><p>Name assigned to generated stos map.</p>
@@ -4029,7 +4012,6 @@
 </dd>
 <dt><kbd>-Value</kbd></dt>
 <dd><p>Prune threshold to set</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">0</span></code></p>
 </dd>
 <dt><kbd>-Sections</kbd></dt>
 <dd><p>Section numbers to edit.  Values are separated with commas and ranges are indicated by hyphens. Ex: ‘1,3,5-7’ == [1,3,5,6,7]</p>
@@ -4131,7 +4113,7 @@
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to include, * processes all filters</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-OutputFilter</kbd></dt>
 <dd><p>Prefix added to output filters</p>
@@ -4140,7 +4122,6 @@
 <dt><kbd>-Correction</kbd></dt>
 <dd><p>Possible choices: brightfield, darkfield</p>
 <p>Brightfield images have a light background with darker features.  Darkfield images have a dark background with light features.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'brightfield'</span></code></p>
 </dd>
 </dl>
 </section>
@@ -4190,7 +4171,6 @@
 </dd>
 <dt><kbd>-InputGroup</kbd></dt>
 <dd><p>Slice-to-slice transform group whose transforms are composed, named without its downsample: the group read is this name followed by -Downsample (Grid and 16 read Grid16)</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'StosGrid'</span></code></p>
 </dd>
 <dt><kbd>-OutputGroup</kbd></dt>
 <dd><p>Name of output group</p>
@@ -4223,7 +4203,7 @@
 <dd><p>Deprecated alias for -min_blend.</p>
 </dd>
 <dt><kbd>-max_blend</kbd></dt>
-<dd><p>Cap per-point rigid blend weight during composition.</p>
+<dd><p>Cap on each control point’s weight toward the rigid fit (0–1). When omitted: equal to -min_blend if -min_blend is given without -travel_limit, otherwise 0.9.</p>
 </dd>
 <dt><kbd>-travel_limit</kbd></dt>
 <dd><p>Full-resolution distance scale for smooth per-point blend toward the rigid transform prediction during chain composition.</p>
@@ -4330,7 +4310,7 @@
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be aligned</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-OutputGroup</kbd></dt>
 <dd><p>StosGroup name; the downsample is appended (StosBrute64)</p>
@@ -5012,7 +4992,6 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-InputFilter</kbd></dt>
 <dd><p>Filter to draw images from</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Raw8'</span></code></p>
 </dd>
 <dt><kbd>-OutputFilter</kbd></dt>
 <dd><p>Filter to draw images from</p>
@@ -5023,7 +5002,6 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-InputTransform</kbd></dt>
 <dd><p>Mosaic transform to prune.  The transform provides the list of tiles in the mosaic.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Prune'</span></code></p>
 </dd>
 </dl>
 </section>
@@ -5123,7 +5101,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be aligned</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-UseMasks</kbd></dt>
 <dd><p>Ignored: every .stos registration uses the Assemble masks. Kept so existing command lines still parse.</p>
@@ -5131,7 +5109,6 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
 <dd><p>Amount to downsample input images before attempting alignment.  Images are padded to the next power of two for the FFT.  Large images, roughly greater than 2048x2048, can be very slow.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">1</span></code></p>
 </dd>
 <dt><kbd>-OutputStosMap</kbd></dt>
 <dd><p>Name assigned to generated stos map.</p>
@@ -5211,7 +5188,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be assembled</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-Transform</kbd></dt>
 <dd><p>Directory to move assembled images to</p>
@@ -5260,14 +5237,12 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-StosGroup</kbd></dt>
 <dd><p>Stos group to assemble</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'StosBrute'</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
 <dd><p>Downsample level to assemble</p>
 </dd>
 <dt><kbd>-StosMap</kbd></dt>
 <dd><p>Name assigned to generated stos map.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'FinalStosMap'</span></code></p>
 </dd>
 </dl>
 </section>
@@ -5315,7 +5290,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be assembled</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-Transform</kbd></dt>
 <dd><p>Transform defining images into mosaic</p>
@@ -5379,7 +5354,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be assembled</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-HighestDownsample</kbd></dt>
 <dd><p>Highest level downsample to generate.  Defaults to the coarsest level: the whole section in one tile, or one row of tiles when the section is at least twice as long as wide.</p>
@@ -5526,14 +5501,12 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-StosGroup</kbd></dt>
 <dd><p>Stos group to assemble</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'StosBrute'</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
 <dd><p>Downsample level to assemble</p>
 </dd>
 <dt><kbd>-StosMap</kbd></dt>
 <dd><p>Name assigned to generated stos map.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'FinalStosMap'</span></code></p>
 </dd>
 <dt><kbd>-MaxAngle</kbd></dt>
 <dd><p>Maximum angle value, in degrees, in output image heatmaps.  Defaults to max angle found for each section.  Specify a value to ensure consistent heatmap ranges for each transform.  15-30 degrees is usually a reasonable value.  Warp images are drawn only when their file is missing: to redraw with a new -MaxAngle, delete the group’s warp_*.png files first.</p>
@@ -5908,7 +5881,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be assembled</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
 <dd><p>Downsample output images by this factor</p>
@@ -6221,7 +6194,6 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-Transform</kbd></dt>
 <dd><p>Name of the input transform</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Prune'</span></code></p>
 </dd>
 <dt><kbd>-OutputFilename</kbd></dt>
 <dd><p>Prefix of output image.</p>
@@ -6282,11 +6254,10 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to include, * processes all filters</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-InputTransform</kbd></dt>
 <dd><p>The transform provided the list of tiles in the mosaic.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Prune'</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
 <dd><p>Use downsampled tiles for faster histogram calculation</p>
@@ -6588,7 +6559,6 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-OutputFilter</kbd></dt>
 <dd><p>Prefix added to output filters</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Inverted'</span></code></p>
 </dd>
 </dl>
 </section>
@@ -6646,7 +6616,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <dd><p>Deprecated alias for -min_blend.</p>
 </dd>
 <dt><kbd>-max_blend</kbd></dt>
-<dd><p>Cap on each control point’s weight toward the rigid fit (0–1). Defaults to 0.9.</p>
+<dd><p>Cap on each control point’s weight toward the rigid fit (0–1). When omitted: equal to -min_blend if -min_blend is given without -travel_limit, otherwise 0.9.</p>
 </dd>
 <dt><kbd>-travel_limit</kbd></dt>
 <dd><p>Distance from the rigid prediction, in full-resolution pixels, at which a control point’s weight toward the rigid fit would reach 1; it rises smoothly from -min_blend below it and is capped at -max_blend, so with the default cap the weight reaches -max_blend before this distance.</p>
@@ -6772,7 +6742,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to include, * processes all filters</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 </dl>
 </section>
@@ -7124,7 +7094,6 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-InputFilter</kbd></dt>
 <dd><p>Filter to use for registration</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Raw8'</span></code></p>
 </dd>
 <dt><kbd>-InputTransform</kbd></dt>
 <dd><p>Name of the input transform</p>
@@ -7269,7 +7238,6 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-InputFilter</kbd></dt>
 <dd><p>Filter to use for registration</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'Raw8'</span></code></p>
 </dd>
 <dt><kbd>-InputTransform</kbd></dt>
 <dd><p>Name of the input transform</p>
@@ -7577,7 +7545,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be aligned</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-Spacing</kbd></dt>
 <dd><p>Grid cell spacing in pixels</p>
@@ -7678,7 +7646,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be aligned</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-UseMasks</kbd></dt>
 <dd><p>Ignored: every .stos registration uses the Assemble masks. Kept so existing command lines still parse.</p>
@@ -7833,7 +7801,6 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-Transform</kbd></dt>
 <dd><p>Regular expression describing transform names to remove, matched against the whole name: Grid removes Grid only, Grid.* also removes GridX.  * selects every transform.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 </dl>
 </section>
@@ -8120,14 +8087,12 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-StosGroup</kbd></dt>
 <dd><p>Stos group to score</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'StosBrute'</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
 <dd><p>Downsample level of the stos group</p>
 </dd>
 <dt><kbd>-StosMap</kbd></dt>
 <dd><p>Stos map describing which pairs to score</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'FinalStosMap'</span></code></p>
 </dd>
 <dt><kbd>-MaxSide</kbd></dt>
 <dd><p>Clamp longest image side (pixels) before scoring</p>
@@ -8173,14 +8138,12 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-StosGroup</kbd></dt>
 <dd><p>Stos group to assemble</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'StosBrute'</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
 <dd><p>Downsample level to assemble</p>
 </dd>
 <dt><kbd>-InputStosMap</kbd></dt>
 <dd><p>Name assigned to generated stos map.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'PotentialRegistrationChain'</span></code></p>
 </dd>
 <dt><kbd>-OutputStosMap</kbd></dt>
 <dd><p>Name assigned to generated stos map.</p>
@@ -8404,7 +8367,6 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-Value</kbd></dt>
 <dd><p>Prune threshold to set</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">0</span></code></p>
 </dd>
 <dt><kbd>-Sections</kbd></dt>
 <dd><p>Section numbers to edit.  Values are separated with commas and ranges are indicated by hyphens. Ex: ‘1,3,5-7’ == [1,3,5,6,7]</p>
@@ -8506,7 +8468,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to include, * processes all filters</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-OutputFilter</kbd></dt>
 <dd><p>Prefix added to output filters</p>
@@ -8515,7 +8477,6 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <dt><kbd>-Correction</kbd></dt>
 <dd><p>Possible choices: brightfield, darkfield</p>
 <p>Brightfield images have a light background with darker features.  Darkfield images have a dark background with light features.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'brightfield'</span></code></p>
 </dd>
 </dl>
 </section>
@@ -8565,7 +8526,6 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-InputGroup</kbd></dt>
 <dd><p>Slice-to-slice transform group whose transforms are composed, named without its downsample: the group read is this name followed by -Downsample (Grid and 16 read Grid16)</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'StosGrid'</span></code></p>
 </dd>
 <dt><kbd>-OutputGroup</kbd></dt>
 <dd><p>Name of output group</p>
@@ -8598,7 +8558,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <dd><p>Deprecated alias for -min_blend.</p>
 </dd>
 <dt><kbd>-max_blend</kbd></dt>
-<dd><p>Cap per-point rigid blend weight during composition.</p>
+<dd><p>Cap on each control point’s weight toward the rigid fit (0–1). When omitted: equal to -min_blend if -min_blend is given without -travel_limit, otherwise 0.9.</p>
 </dd>
 <dt><kbd>-travel_limit</kbd></dt>
 <dd><p>Full-resolution distance scale for smooth per-point blend toward the rigid transform prediction during chain composition.</p>
@@ -8705,7 +8665,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dd>
 <dt><kbd>-Filters</kbd></dt>
 <dd><p>Regular expression describing filters to be aligned</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![M|m]ask)'</span></code></p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'(?![Mm]ask)'</span></code></p>
 </dd>
 <dt><kbd>-OutputGroup</kbd></dt>
 <dd><p>StosGroup name; the downsample is appended (StosBrute64)</p>
