@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager &mdash; Nornir 1.7.41 documentation</title>
+  <title>nornir_buildmanager &mdash; Nornir 1.7.42 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=c3d5d1fa"></script>
+      <script src="../_static/documentation_options.js?v=f42d5b90"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -1936,7 +1936,7 @@
 <dd><p>The path to the volume</p>
 </dd>
 <dt><kbd>ImportDir</kbd></dt>
-<dd><p>Directory to import from</p>
+<dd><p>Directory to import from.  Every .dm4 file under it, in any subfolder, is imported.  Each file is one tile, named (name)_(tile)_(anything)_(section): the last ‘_’ part is the section number and the third from last the tile number (Glumi1_3VBSED_stack_00_slice_0476.dm4 is section 476, tile 0); folder names do not matter.</p>
 </dd>
 </dl>
 </section>
@@ -1983,7 +1983,7 @@
 <dd><p>The path to the volume</p>
 </dd>
 <dt><kbd>ImportDir</kbd></dt>
-<dd><p>Directory to import from.  The .idoc files in subdirectories should be named with the desired section number after import. i.e. 0005.idoc to import the file as section #5.</p>
+<dd><p>Directory to import from: one subfolder per section, named with the section number (0005 or 0005_Name; Name becomes the section name).  Every .idoc in a section’s subfolder is imported into that section; the .idoc file name does not matter.  A version letter after the number (0005b) marks a recapture and the highest version is imported.  ImportDir may also be a single section’s folder.</p>
 </dd>
 </dl>
 </section>
@@ -2085,7 +2085,7 @@
 <dd><p>The path to the volume</p>
 </dd>
 <dt><kbd>ImportDir</kbd></dt>
-<dd><p>Directory to import from.  The .mrc files in subdirectories should be named with the desired section number after import. i.e. 0005.mrc to import the file as section #5.</p>
+<dd><p>Directory to import from.  Every .mrc file under it, in any subfolder, is imported.  The section number comes from the .mrc file name (0005.mrc is section 5); folder names do not matter.  When two files give the same section number, the highest version letter (0005b.mrc) wins, then the newer file.</p>
 </dd>
 </dl>
 </section>
@@ -2145,7 +2145,7 @@
 <dd><p>The path to the volume</p>
 </dd>
 <dt><kbd>ImportDir</kbd></dt>
-<dd><p>Directory to import from.  The PMG file should follow this format: Slide#_Block#_Section#_Initials_Mag_Spot_Probe.  However only Section and Probe are used as the section number and channel name respectively.  The rest is stored as meta-data.</p>
+<dd><p>Directory to import from.  Every .pmg file under it, in any subfolder, is imported, with its tile images in the same folder.  The PMG file name should follow this format: Slide#_Block_Section#_Initials_Mag_Spot#_Probe.  Section and Probe are used as the section number and channel name respectively (without a Section field, Spot is the section number).  The rest is stored as meta-data; folder names do not matter.</p>
 </dd>
 </dl>
 </section>
@@ -2264,7 +2264,7 @@
 <dd><p>Name of the output stos group</p>
 </dd>
 <dt><kbd>-min_blend</kbd></dt>
-<dd><p>Floor weight toward the rigid fit (0–1). Each control point’s weight rises from this floor toward -max_blend the farther the point is from the rigid prediction (see -travel_limit). -min_blend 1 replaces each transform with its rigid fit.</p>
+<dd><p>Floor weight toward the rigid fit (0–1). Each control point’s weight rises smoothly from this floor toward 1 the farther the point is from the rigid prediction, and never exceeds -max_blend (see -travel_limit). -min_blend 1 replaces each transform with its rigid fit.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">0.05</span></code></p>
 </dd>
 <dt><kbd>-linear_factor</kbd></dt>
@@ -2274,7 +2274,7 @@
 <dd><p>Cap on each control point’s weight toward the rigid fit (0–1). Defaults to 0.9.</p>
 </dd>
 <dt><kbd>-travel_limit</kbd></dt>
-<dd><p>Distance from the rigid prediction, in full-resolution pixels, at which a control point’s weight reaches -max_blend; the weight rises smoothly from -min_blend below it.</p>
+<dd><p>Distance from the rigid prediction, in full-resolution pixels, at which a control point’s weight toward the rigid fit would reach 1; it rises smoothly from -min_blend below it and is capped at -max_blend, so with the default cap the weight reaches -max_blend before this distance.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">512</span></code></p>
 </dd>
 <dt><kbd>-reblend_iterations</kbd></dt>
@@ -2327,7 +2327,7 @@
 </section>
 <section id="nornir_build-volumepath-ListDamagedSections">
 <span id="ListDamagedSections"></span><h3>ListDamagedSections<a class="headerlink" href="#nornir_build-volumepath-ListDamagedSections" title="Link to this heading"></a></h3>
-<p>Print a list of all damaged sections.  Damaged sections are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms</p>
+<p>Print the block’s leaf (damaged) sections.  Leaf sections (the block’s NonStosSectionNumbers, listed as damaged) are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">ListDamagedSections</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                             <span class="p">[</span><span class="o">-</span><span class="n">Block</span> <span class="n">BLOCKREGEX</span><span class="p">]</span>
                                             <span class="n">volumepath</span>
@@ -2614,7 +2614,7 @@
 </section>
 <section id="nornir_build-volumepath-MarkSectionsDamaged">
 <span id="MarkSectionsDamaged"></span><h3>MarkSectionsDamaged<a class="headerlink" href="#nornir_build-volumepath-MarkSectionsDamaged" title="Link to this heading"></a></h3>
-<p>Mark sections as damaged.  Damaged sections are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms</p>
+<p>Mark sections as damaged.  Leaf sections (the block’s NonStosSectionNumbers, listed as damaged) are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">MarkSectionsDamaged</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                             <span class="p">[</span><span class="o">-</span><span class="n">Block</span> <span class="n">BLOCKREGEX</span><span class="p">]</span>
                                             <span class="p">[</span><span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span><span class="p">]</span>
@@ -2652,7 +2652,7 @@
 </section>
 <section id="nornir_build-volumepath-MarkSectionsUndamaged">
 <span id="MarkSectionsUndamaged"></span><h3>MarkSectionsUndamaged<a class="headerlink" href="#nornir_build-volumepath-MarkSectionsUndamaged" title="Link to this heading"></a></h3>
-<p>Remove sections from the damaged list.  Damaged sections are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms</p>
+<p>Remove sections from the damaged list.  Leaf sections (the block’s NonStosSectionNumbers, listed as damaged) are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">MarkSectionsUndamaged</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span>
                                               <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                               <span class="p">[</span><span class="o">-</span><span class="n">Block</span> <span class="n">BLOCKREGEX</span><span class="p">]</span>
@@ -3767,7 +3767,7 @@
 </section>
 <section id="nornir_build-volumepath-SelectBestRegistrationChain">
 <span id="SelectBestRegistrationChain"></span><h3>SelectBestRegistrationChain<a class="headerlink" href="#nornir_build-volumepath-SelectBestRegistrationChain" title="Link to this heading"></a></h3>
-<p>Create a new registration chain by examining the stos overlays produced by AssembleStosOverlays.  If two registrations are possible for a section the overlay with the most overlap is chosen.</p>
+<p>Create a new registration chain by examining the stos overlays produced by AssembleStosOverlays.  If two registrations are possible for a section, the one whose overlay scores the highest contrast-normalized masked NCC on the Leveled images is chosen.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">SelectBestRegistrationChain</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span>
                                                     <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                                     <span class="o">-</span><span class="n">StosGroup</span> <span class="n">STOSGROUP</span>
@@ -6311,7 +6311,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <dd><p>The path to the volume</p>
 </dd>
 <dt><kbd>ImportDir</kbd></dt>
-<dd><p>Directory to import from</p>
+<dd><p>Directory to import from.  Every .dm4 file under it, in any subfolder, is imported.  Each file is one tile, named (name)_(tile)_(anything)_(section): the last ‘_’ part is the section number and the third from last the tile number (Glumi1_3VBSED_stack_00_slice_0476.dm4 is section 476, tile 0); folder names do not matter.</p>
 </dd>
 </dl>
 </section>
@@ -6358,7 +6358,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <dd><p>The path to the volume</p>
 </dd>
 <dt><kbd>ImportDir</kbd></dt>
-<dd><p>Directory to import from.  The .idoc files in subdirectories should be named with the desired section number after import. i.e. 0005.idoc to import the file as section #5.</p>
+<dd><p>Directory to import from: one subfolder per section, named with the section number (0005 or 0005_Name; Name becomes the section name).  Every .idoc in a section’s subfolder is imported into that section; the .idoc file name does not matter.  A version letter after the number (0005b) marks a recapture and the highest version is imported.  ImportDir may also be a single section’s folder.</p>
 </dd>
 </dl>
 </section>
@@ -6460,7 +6460,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <dd><p>The path to the volume</p>
 </dd>
 <dt><kbd>ImportDir</kbd></dt>
-<dd><p>Directory to import from.  The .mrc files in subdirectories should be named with the desired section number after import. i.e. 0005.mrc to import the file as section #5.</p>
+<dd><p>Directory to import from.  Every .mrc file under it, in any subfolder, is imported.  The section number comes from the .mrc file name (0005.mrc is section 5); folder names do not matter.  When two files give the same section number, the highest version letter (0005b.mrc) wins, then the newer file.</p>
 </dd>
 </dl>
 </section>
@@ -6520,7 +6520,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <dd><p>The path to the volume</p>
 </dd>
 <dt><kbd>ImportDir</kbd></dt>
-<dd><p>Directory to import from.  The PMG file should follow this format: Slide#_Block#_Section#_Initials_Mag_Spot_Probe.  However only Section and Probe are used as the section number and channel name respectively.  The rest is stored as meta-data.</p>
+<dd><p>Directory to import from.  Every .pmg file under it, in any subfolder, is imported, with its tile images in the same folder.  The PMG file name should follow this format: Slide#_Block_Section#_Initials_Mag_Spot#_Probe.  Section and Probe are used as the section number and channel name respectively (without a Section field, Spot is the section number).  The rest is stored as meta-data; folder names do not matter.</p>
 </dd>
 </dl>
 </section>
@@ -6639,7 +6639,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <dd><p>Name of the output stos group</p>
 </dd>
 <dt><kbd>-min_blend</kbd></dt>
-<dd><p>Floor weight toward the rigid fit (0–1). Each control point’s weight rises from this floor toward -max_blend the farther the point is from the rigid prediction (see -travel_limit). -min_blend 1 replaces each transform with its rigid fit.</p>
+<dd><p>Floor weight toward the rigid fit (0–1). Each control point’s weight rises smoothly from this floor toward 1 the farther the point is from the rigid prediction, and never exceeds -max_blend (see -travel_limit). -min_blend 1 replaces each transform with its rigid fit.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">0.05</span></code></p>
 </dd>
 <dt><kbd>-linear_factor</kbd></dt>
@@ -6649,7 +6649,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <dd><p>Cap on each control point’s weight toward the rigid fit (0–1). Defaults to 0.9.</p>
 </dd>
 <dt><kbd>-travel_limit</kbd></dt>
-<dd><p>Distance from the rigid prediction, in full-resolution pixels, at which a control point’s weight reaches -max_blend; the weight rises smoothly from -min_blend below it.</p>
+<dd><p>Distance from the rigid prediction, in full-resolution pixels, at which a control point’s weight toward the rigid fit would reach 1; it rises smoothly from -min_blend below it and is capped at -max_blend, so with the default cap the weight reaches -max_blend before this distance.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">512</span></code></p>
 </dd>
 <dt><kbd>-reblend_iterations</kbd></dt>
@@ -6702,7 +6702,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="ListDamagedSections">
 <span id="id116"></span><h4>ListDamagedSections<a class="headerlink" href="#ListDamagedSections" title="Link to this heading"></a></h4>
-<p>Print a list of all damaged sections.  Damaged sections are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms</p>
+<p>Print the block’s leaf (damaged) sections.  Leaf sections (the block’s NonStosSectionNumbers, listed as damaged) are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">ListDamagedSections</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                             <span class="p">[</span><span class="o">-</span><span class="n">Block</span> <span class="n">BLOCKREGEX</span><span class="p">]</span>
                                             <span class="n">volumepath</span>
@@ -6989,7 +6989,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="MarkSectionsDamaged">
 <span id="id137"></span><h4>MarkSectionsDamaged<a class="headerlink" href="#MarkSectionsDamaged" title="Link to this heading"></a></h4>
-<p>Mark sections as damaged.  Damaged sections are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms</p>
+<p>Mark sections as damaged.  Leaf sections (the block’s NonStosSectionNumbers, listed as damaged) are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">MarkSectionsDamaged</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                             <span class="p">[</span><span class="o">-</span><span class="n">Block</span> <span class="n">BLOCKREGEX</span><span class="p">]</span>
                                             <span class="p">[</span><span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span><span class="p">]</span>
@@ -7027,7 +7027,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="MarkSectionsUndamaged">
 <span id="id140"></span><h4>MarkSectionsUndamaged<a class="headerlink" href="#MarkSectionsUndamaged" title="Link to this heading"></a></h4>
-<p>Remove sections from the damaged list.  Damaged sections are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms</p>
+<p>Remove sections from the damaged list.  Leaf sections (the block’s NonStosSectionNumbers, listed as damaged) are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">MarkSectionsUndamaged</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span>
                                               <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                               <span class="p">[</span><span class="o">-</span><span class="n">Block</span> <span class="n">BLOCKREGEX</span><span class="p">]</span>
@@ -8142,7 +8142,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="SelectBestRegistrationChain">
 <span id="id197"></span><h4>SelectBestRegistrationChain<a class="headerlink" href="#SelectBestRegistrationChain" title="Link to this heading"></a></h4>
-<p>Create a new registration chain by examining the stos overlays produced by AssembleStosOverlays.  If two registrations are possible for a section the overlay with the most overlap is chosen.</p>
+<p>Create a new registration chain by examining the stos overlays produced by AssembleStosOverlays.  If two registrations are possible for a section, the one whose overlay scores the highest contrast-normalized masked NCC on the Leveled images is chosen.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">SelectBestRegistrationChain</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span>
                                                     <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                                     <span class="o">-</span><span class="n">StosGroup</span> <span class="n">STOSGROUP</span>

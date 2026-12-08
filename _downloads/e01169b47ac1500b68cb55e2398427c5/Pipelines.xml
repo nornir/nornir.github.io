@@ -13,7 +13,7 @@
     <Pipeline Name="ImportIDoc" Help="Import SerialEM IDOC into a volume." Description="Imports SerialEM IDOC metadata and tile images into VolumeData.xml sections/channels. Use this as the normal first step for IDOC datasets before prune/mosaic alignment." Epilog="Example: nornir-build ImportIDoc /data/volume /data/idoc -Sections 1-10  (legacy contrast-stretched tiles: add -NoCrush -CameraBpp 14)">
         <Arguments>
             <Argument flag="ImportDir"
-                      help="Directory to import from.  The .idoc files in subdirectories should be named with the desired section number after import. i.e. 0005.idoc to import the file as section #5."/>
+                      help="Directory to import from: one subfolder per section, named with the section number (0005 or 0005_Name; Name becomes the section name).  Every .idoc in a section's subfolder is imported into that section; the .idoc file name does not matter.  A version letter after the number (0005b) marks a recapture and the highest version is imported.  ImportDir may also be a single section's folder."/>
             <Argument flag="-ext" dest="extension" default="*.idoc"
                       help="Extension of idoc files, default is idoc"/>
             <Argument flag="-Min" dest="MinValue" type="float"
@@ -53,7 +53,7 @@
     <Pipeline Name="ImportPMG" Help="Import PMG file into a volume" Description="Imports PMG files named with section/channel metadata into a volume. Use -Scale to provide nanometers-per-pixel for downstream geometry and reporting." Epilog="Example: nornir-build ImportPMG /data/volume /data/pmg -Scale 4.0">
         <Arguments>
             <Argument flag="ImportDir"
-                      help="Directory to import from.  The PMG file should follow this format: Slide#_Block#_Section#_Initials_Mag_Spot_Probe.  However only Section and Probe are used as the section number and channel name respectively.  The rest is stored as meta-data."/>
+                      help="Directory to import from.  Every .pmg file under it, in any subfolder, is imported, with its tile images in the same folder.  The PMG file name should follow this format: Slide#_Block_Section#_Initials_Mag_Spot#_Probe.  Section and Probe are used as the section number and channel name respectively (without a Section field, Spot is the section number).  The rest is stored as meta-data; folder names do not matter."/>
             <Argument flag="-Scale" type="float" dest="scaleValueInNm"
                       help="Pixel size in nanometers" required="True"/>
             <Argument flag="-ext" dest="extension" default="pmg"
@@ -68,7 +68,7 @@
     <Pipeline Name="ImportMRC" Help="Import SerialEM MRC files into a volume.">
         <Arguments>
             <Argument flag="ImportDir"
-                      help="Directory to import from.  The .mrc files in subdirectories should be named with the desired section number after import. i.e. 0005.mrc to import the file as section #5."/>
+                      help="Directory to import from.  Every .mrc file under it, in any subfolder, is imported.  The section number comes from the .mrc file name (0005.mrc is section 5); folder names do not matter.  When two files give the same section number, the highest version letter (0005b.mrc) wins, then the newer file."/>
             <Argument flag="-ext" dest="extension" default="mrc"
                       help="Extension of mrc files, default is mrc"/>
             <Argument flag="-Min" dest="MinValue" type="float"
@@ -123,7 +123,7 @@
 
     <Pipeline Name="ImportDM4" Help="Import Digital Micrograph 4" Description="Imports DM4 tile datasets into channels/sections and records overlap metadata for mosaic registration." Epilog="Example: nornir-build ImportDM4 /data/volume /data/dm4 -Sections 1-20 -overlap 10,20">
         <Arguments>
-            <Argument flag="ImportDir" help="Directory to import from"/>
+            <Argument flag="ImportDir" help="Directory to import from.  Every .dm4 file under it, in any subfolder, is imported.  Each file is one tile, named (name)_(tile)_(anything)_(section): the last '_' part is the section number and the third from last the tile number (Glumi1_3VBSED_stack_00_slice_0476.dm4 is section 476, tile 0); folder names do not matter."/>
             <Argument flag="-ext" dest="extension" default="dm4"
                       help="Extension of digital micrograph version 4 files, default is dm4"/>
             <Argument flag="-Sections" dest="Sections" type="IntegerList"
@@ -1002,7 +1002,8 @@
                             TransformNode="#TranslatedTransformNode"/>
                 <PythonCall Function="registration.GridTransform"
                             OutputTransform="#OutputTransformName" TransformNode="#TranslatedTransformNode"
-                            FilterNode="#FilterNode" RegistrationDownsample="#Downsample">
+                            FilterNode="#FilterNode" RegistrationDownsample="#Downsample"
+                            ExplicitArguments="#ExplicitArguments">
                     <Parameters>
                         <Entry Name="MeshWidth" Value="#MeshSize"/>
                         <Entry Name="MeshHeight" Value="#MeshSize"/>
@@ -1067,7 +1068,8 @@
 
                 <PythonCall Function="registration.GridTransform"
                             OutputTransform="#OutputTransformName" TransformNode="#TransformNode"
-                            FilterNode="#FilterNode" RegistrationDownsample="#Downsample">
+                            FilterNode="#FilterNode" RegistrationDownsample="#Downsample"
+                            ExplicitArguments="#ExplicitArguments">
                     <Parameters>
                         <Entry Name="MeshWidth" Value="8"/>
                         <Entry Name="MeshHeight" Value="8"/>
@@ -1579,7 +1581,7 @@
     </Pipeline>
 
     <Pipeline Name="ListDamagedSections"
-              Help="Print a list of all damaged sections.  Damaged sections are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms">
+              Help="Print the block's leaf (damaged) sections.  Leaf sections (the block's NonStosSectionNumbers, listed as damaged) are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms">
         <Arguments>
             <Argument flag="-Block" default="*" dest="BlockRegEx" type="str"
                       help="Regular expression describing blocks to include, * processes all blocks"
@@ -1593,7 +1595,7 @@
     </Pipeline>
 
     <Pipeline Name="MarkSectionsDamaged"
-              Help="Mark sections as damaged.  Damaged sections are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms">
+              Help="Mark sections as damaged.  Leaf sections (the block's NonStosSectionNumbers, listed as damaged) are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms">
         <Arguments>
             <Argument flag="-Block" default="*" dest="BlockRegEx" type="str"
                       help="Regular expression describing blocks to include, * processes all blocks"
@@ -1610,7 +1612,7 @@
     </Pipeline>
 
     <Pipeline Name="MarkSectionsUndamaged"
-              Help="Remove sections from the damaged list.  Damaged sections are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms">
+              Help="Remove sections from the damaged list.  Leaf sections (the block's NonStosSectionNumbers, listed as damaged) are never used as control sections when chaining slice-to-slice transforms together to build slice-to-volume transforms">
         <Arguments>
             <Argument flag="-Block" default="*" dest="BlockRegEx" type="str"
                       help="Regular expression describing blocks to include, * processes all blocks"
@@ -2163,7 +2165,7 @@
     </Pipeline>
 
     <Pipeline Name="SelectBestRegistrationChain"
-              Help="Create a new registration chain by examining the stos overlays produced by AssembleStosOverlays.  If two registrations are possible for a section the overlay with the most overlap is chosen.">
+              Help="Create a new registration chain by examining the stos overlays produced by AssembleStosOverlays.  If two registrations are possible for a section, the one whose overlay scores the highest contrast-normalized masked NCC on the Leveled images is chosen.">
         <Arguments>
             <Argument flag="-StosGroup" default="StosBrute" dest="StosGroup"
                       type="str" help="Stos group to assemble" required="True"/>
@@ -2361,14 +2363,14 @@
                       help="Name of the output stos group"/>
             <Argument flag="-min_blend" type="float" required="False" dest="min_blend"
                       default="0.05"
-                      help="Floor weight toward the rigid fit (0–1). Each control point's weight rises from this floor toward -max_blend the farther the point is from the rigid prediction (see -travel_limit). -min_blend 1 replaces each transform with its rigid fit."/>
+                      help="Floor weight toward the rigid fit (0–1). Each control point's weight rises smoothly from this floor toward 1 the farther the point is from the rigid prediction, and never exceeds -max_blend (see -travel_limit). -min_blend 1 replaces each transform with its rigid fit."/>
             <Argument flag="-linear_factor" type="float" required="False" dest="linear_blend_factor"
                       help="Deprecated alias for -min_blend."/>
             <Argument flag="-max_blend" type="float" required="False" dest="max_blend"
                       help="Cap on each control point's weight toward the rigid fit (0–1). Defaults to 0.9."/>
             <Argument flag="-travel_limit" type="float" required="False" dest="travel_limit"
                       default="512"
-                      help="Distance from the rigid prediction, in full-resolution pixels, at which a control point's weight reaches -max_blend; the weight rises smoothly from -min_blend below it."/>
+                      help="Distance from the rigid prediction, in full-resolution pixels, at which a control point's weight toward the rigid fit would reach 1; it rises smoothly from -min_blend below it and is capped at -max_blend, so with the default cap the weight reaches -max_blend before this distance."/>
             <Argument flag="-reblend_iterations" type="int" required="False" dest="reblend_iterations"
                       default="8"
                       help="Maximum linear-blend passes per transform. Use 1 for a single pass."/>

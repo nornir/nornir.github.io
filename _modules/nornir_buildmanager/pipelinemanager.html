@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager.pipelinemanager &mdash; Nornir 1.7.41 documentation</title>
+  <title>nornir_buildmanager.pipelinemanager &mdash; Nornir 1.7.42 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=c3d5d1fa"></script>
+      <script src="../../_static/documentation_options.js?v=f42d5b90"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -774,6 +774,8 @@
         <span class="c1"># (args, unused) = parser.parse_known_args(passedArgs)</span>
 
         <span class="n">ArgSet</span><span class="o">.</span><span class="n">AddArguments</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
+        <span class="c1"># Set by build.py; None (unknown) when a caller passes its own args, so "#ExplicitArguments" always resolves.</span>
+        <span class="n">ArgSet</span><span class="o">.</span><span class="n">Arguments</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s1">'ExplicitArguments'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
 
         <span class="n">ArgSet</span><span class="o">.</span><span class="n">AddParameters</span><span class="p">(</span><span class="n">PipelineElement</span><span class="p">)</span>
 
@@ -901,7 +903,9 @@
 <span class="w">        </span><span class="sd">"""Run all of the child pipeline elements on the volume element"""</span>
 
         <span class="k">if</span> <span class="n">PipelineNode</span><span class="o">.</span><span class="n">tag</span> <span class="o">!=</span> <span class="s2">"Iterate"</span> <span class="ow">or</span> <span class="n">_should_log_pipeline_progress</span><span class="p">(</span><span class="n">ArgSet</span><span class="p">):</span>
-            <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">PipelineManager</span><span class="o">.</span><span class="n">ToElementString</span><span class="p">(</span><span class="n">PipelineNode</span><span class="p">))</span>
+            <span class="c1"># The &lt;Pipeline&gt; start tag carries every Help/Description attribute: DEBUG, not INFO (Docs RC, 1.7.41).</span>
+            <span class="n">level</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">DEBUG</span> <span class="k">if</span> <span class="n">PipelineNode</span><span class="o">.</span><span class="n">tag</span> <span class="o">==</span> <span class="s2">"Pipeline"</span> <span class="k">else</span> <span class="n">logging</span><span class="o">.</span><span class="n">INFO</span>
+            <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">level</span><span class="p">,</span> <span class="n">PipelineManager</span><span class="o">.</span><span class="n">ToElementString</span><span class="p">(</span><span class="n">PipelineNode</span><span class="p">))</span>
 
         <span class="n">PipelinesRun</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="k">try</span><span class="p">:</span>

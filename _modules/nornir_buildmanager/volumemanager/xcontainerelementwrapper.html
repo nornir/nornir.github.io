@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager.volumemanager.xcontainerelementwrapper &mdash; Nornir 1.7.41 documentation</title>
+  <title>nornir_buildmanager.volumemanager.xcontainerelementwrapper &mdash; Nornir 1.7.42 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=c3d5d1fa"></script>
+      <script src="../../../_static/documentation_options.js?v=f42d5b90"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -459,7 +459,13 @@
             <span class="n">prettyoutput</span><span class="o">.</span><span class="n">LogErr</span><span class="p">(</span><span class="s2">"Unexpected error loading linked XML file: </span><span class="si">{0}</span><span class="se">\n</span><span class="si">{1}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">fullpath</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)))</span>
             <span class="k">raise</span> <span class="n">e</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">_ReplaceChildElementInPlace</span><span class="p">(</span><span class="n">old</span><span class="o">=</span><span class="n">link_node</span><span class="p">,</span> <span class="n">new</span><span class="o">=</span><span class="n">loaded_element</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_ReplaceChildElementInPlace</span><span class="p">(</span><span class="n">old</span><span class="o">=</span><span class="n">link_node</span><span class="p">,</span> <span class="n">new</span><span class="o">=</span><span class="n">loaded_element</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">MissingElementError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="c1"># A nested call replaced this link first: validating a sibling regenerates levels, which reads</span>
+            <span class="c1"># TilePyramid.Levels again. The multi-link path below already tolerates this (RC2_4Square_Aligned, 2026-12-07).</span>
+            <span class="n">prettyoutput</span><span class="o">.</span><span class="n">Log</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Link already replaced by a nested load: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
 
         <span class="c1"># Check to ensure the newly loaded element is valid</span>
         <span class="k">if</span> <span class="n">loaded_element</span><span class="o">.</span><span class="n">NeedsValidation</span><span class="p">:</span>

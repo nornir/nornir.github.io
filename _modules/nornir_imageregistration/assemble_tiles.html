@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_imageregistration.assemble_tiles &mdash; Nornir 1.7.41 documentation</title>
+  <title>nornir_imageregistration.assemble_tiles &mdash; Nornir 1.7.42 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=c3d5d1fa"></script>
+      <script src="../../_static/documentation_options.js?v=f42d5b90"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -457,6 +457,8 @@
             <span class="n">scaled_transform</span><span class="o">.</span><span class="n">Scale</span><span class="p">(</span><span class="n">source_space_scale</span><span class="p">)</span>
             <span class="n">transform</span> <span class="o">=</span> <span class="n">scaled_transform</span>
     <span class="k">else</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">base_transform</span><span class="p">,</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">transforms</span><span class="o">.</span><span class="n">ITransformRelativeScaling</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">_rigid_as_scaled_similarity</span><span class="p">(</span><span class="n">base_transform</span><span class="p">,</span> <span class="n">source_space_scale</span><span class="p">,</span> <span class="n">target_space_scale</span><span class="p">)</span>
         <span class="c1"># One copy takes both scales; copying base_transform again for ScaleFixed dropped ScaleWarped.</span>
         <span class="n">scaled_transform</span> <span class="o">=</span> <span class="n">__CreateScalableTransformCopy</span><span class="p">(</span><span class="n">base_transform</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">source_space_scale</span> <span class="o">!=</span> <span class="mf">1.0</span><span class="p">:</span>
@@ -466,6 +468,29 @@
             <span class="n">scaled_transform</span><span class="o">.</span><span class="n">ScaleFixed</span><span class="p">(</span><span class="n">target_space_scale</span><span class="p">)</span>  <span class="c1"># type: ignore[attr-defined]</span>
         <span class="n">transform</span> <span class="o">=</span> <span class="n">scaled_transform</span>
     <span class="k">return</span> <span class="n">transform</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_rigid_as_scaled_similarity</span><span class="p">(</span>
+        <span class="n">transform</span><span class="p">:</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">ITransform</span><span class="p">,</span>
+        <span class="n">source_space_scale</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">target_space_scale</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">ITransform</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A rigid transform as a similarity for tile images at source_space_scale drawn at target_space_scale.</span>
+
+<span class="sd">    Translated_*.mosaic tiles are rigid and have no separate source and target scale, so a ds64 image from ds16</span>
+<span class="sd">    tiles failed on ScaleWarped. With R the rotation and o = T(0): T(p) = R p + o, and the scaled map is</span>
+<span class="sd">    p_img -&gt; target * T(p_img / source) = (target / source) R p_img + target * o, a CenteredSimilarity2DTransform</span>
+<span class="sd">    centred on the source origin.</span>
+<span class="sd">    """</span>
+    <span class="n">transforms</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">transforms</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">transform</span><span class="p">,</span> <span class="n">transforms</span><span class="o">.</span><span class="n">RigidTranslation</span><span class="p">)</span> <span class="ow">or</span> <span class="n">transform</span><span class="o">.</span><span class="n">flip_ud</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">transform</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> cannot take different source and target scales"</span><span class="p">)</span>
+    <span class="n">origin</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">transform</span><span class="o">.</span><span class="n">Transform</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">scaled</span> <span class="o">=</span> <span class="n">transforms</span><span class="o">.</span><span class="n">CenteredSimilarity2DTransform</span><span class="p">(</span><span class="n">origin</span> <span class="o">*</span> <span class="n">target_space_scale</span><span class="p">,</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">transform</span><span class="o">.</span><span class="n">angle</span><span class="p">,</span>
+                                                      <span class="n">target_space_scale</span> <span class="o">/</span> <span class="n">source_space_scale</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">transform</span><span class="o">.</span><span class="n">MappedBoundingBox</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">scaled</span><span class="o">.</span><span class="n">MappedBoundingBox</span> <span class="o">=</span> <span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">Rectangle</span><span class="o">.</span><span class="n">scale_on_origin</span><span class="p">(</span><span class="n">transform</span><span class="o">.</span><span class="n">MappedBoundingBox</span><span class="p">,</span>
+                                                                                      <span class="n">source_space_scale</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">scaled</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_get_scaled_transform_for_tile</span><span class="p">(</span>

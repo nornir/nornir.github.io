@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_imageregistration.core._core &mdash; Nornir 1.7.41 documentation</title>
+  <title>nornir_imageregistration.core._core &mdash; Nornir 1.7.42 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=c3d5d1fa"></script>
+      <script src="../../../_static/documentation_options.js?v=f42d5b90"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -112,6 +112,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">bisect</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">errno</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">multiprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">shared_memory</span>
@@ -132,9 +133,9 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">PIL.PngImagePlugin</span><span class="w"> </span><span class="kn">import</span> <span class="n">PngInfo</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">nornir_shared.prettyoutput</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">prettyoutput</span>
+<span class="n">_logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
-<span class="c1"># Only show cupy/mkl missing messages once and on the main process</span>
+<span class="c1"># Only log the cupy/mkl missing messages once and on the main process. DEBUG: the run header names the compute lib.</span>
 <span class="n">is_main_process</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">current_process</span><span class="p">()</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">'MainProcess'</span>
 <span class="n">__cupy_missing_message_shown</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">is_main_process</span>
 <span class="n">__mkl_fft_missing_message_shown</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">is_main_process</span>
@@ -148,7 +149,7 @@
     <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_imageregistration.cupyx_thunk</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cupyx</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">__cupy_missing_message_shown</span><span class="p">:</span>
-        <span class="n">prettyoutput</span><span class="o">.</span><span class="n">Log</span><span class="p">(</span><span class="s1">'cupy not installed on system - cupy is an optional package that may increase performance'</span><span class="p">)</span>
+        <span class="n">_logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">'cupy not installed on system - cupy is an optional package that may increase performance'</span><span class="p">)</span>
         <span class="n">__cupy_missing_message_shown</span> <span class="o">=</span> <span class="kc">True</span>
 
 <span class="k">try</span><span class="p">:</span>
@@ -159,8 +160,8 @@
     <span class="c1"># except (ModuleNotFoundError, ImportError):</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">__mkl_random_missing_message_shown</span><span class="p">:</span>
-        <span class="n">prettyoutput</span><span class="o">.</span><span class="n">Log</span><span class="p">(</span>
-            <span class="s1">'mkl_fft not installed on system - mkl_random is an optional packages that may increase performance'</span><span class="p">)</span>
+        <span class="c1"># This branch is reached when cupy.random is missing; mkl_random is never tried (import above is commented).</span>
+        <span class="n">_logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">'cupy.random not available on system - random numbers use numpy.random'</span><span class="p">)</span>
         <span class="n">__mkl_random_missing_message_shown</span> <span class="o">=</span> <span class="kc">True</span>
 
     <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.random</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">random</span>
