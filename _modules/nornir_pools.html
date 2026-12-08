@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_pools &mdash; Nornir 1.7.40 documentation</title>
+  <title>nornir_pools &mdash; Nornir 1.7.41 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=67ad55e3"></script>
+      <script src="../_static/documentation_options.js?v=c3d5d1fa"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -254,6 +254,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_pools.ipool</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ipool</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_pools.local_machine_pool</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">local_machine_pool</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_pools</span><span class="w"> </span><span class="kn">import</span> <span class="n">main_guard</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_pools.multiprocessthreadpool</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">multiprocessthreadpool</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_pools.poolbase</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">poolbase</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_pools.processpool</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">processpool</span>
@@ -263,6 +264,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_pools.threadpool</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">threadpool</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_pools.ipool</span><span class="w"> </span><span class="kn">import</span> <span class="n">IPool</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_pools.instrumented_executor</span><span class="w"> </span><span class="kn">import</span> <span class="n">InstrumentedThreadPoolExecutor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_pools.main_guard</span><span class="w"> </span><span class="kn">import</span> <span class="n">MissingMainGuardError</span> <span class="k">as</span> <span class="n">MissingMainGuardError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_pools.shared_memory</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_or_create_shared_memory_manager</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_pools.task</span><span class="w"> </span><span class="kn">import</span> <span class="n">Task</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_shared</span><span class="w"> </span><span class="kn">import</span> <span class="n">misc</span> <span class="k">as</span> <span class="n">nornir_logging_misc</span>
@@ -371,6 +373,7 @@
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">blas_threads</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">blas_threads</span> <span class="o">=</span> <span class="n">blas_threads_per_worker</span><span class="p">(</span><span class="n">max_workers</span><span class="p">)</span>
+    <span class="n">main_guard</span><span class="o">.</span><span class="n">check_main_guard</span><span class="p">(</span><span class="kc">None</span> <span class="k">if</span> <span class="n">mp_context</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">mp_context</span><span class="o">.</span><span class="n">get_start_method</span><span class="p">())</span>
     <span class="k">return</span> <span class="n">concurrent</span><span class="o">.</span><span class="n">futures</span><span class="o">.</span><span class="n">ProcessPoolExecutor</span><span class="p">(</span>
         <span class="n">max_workers</span><span class="o">=</span><span class="n">max_workers</span><span class="p">,</span> <span class="n">mp_context</span><span class="o">=</span><span class="n">mp_context</span><span class="p">,</span> <span class="n">initializer</span><span class="o">=</span><span class="n">_executor_worker_init</span><span class="p">,</span>
         <span class="n">initargs</span><span class="o">=</span><span class="p">(</span><span class="n">blas_threads</span><span class="p">,</span> <span class="n">initializer</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">initargs</span><span class="p">)))</span></div>

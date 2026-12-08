@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_pools &mdash; Nornir 1.7.40 documentation</title>
+  <title>nornir_pools &mdash; Nornir 1.7.41 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=67ad55e3"></script>
+      <script src="../_static/documentation_options.js?v=c3d5d1fa"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -152,6 +152,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#nornir_pools.Iterable"><code class="docutils literal notranslate"><span class="pre">Iterable</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#nornir_pools.Iterator"><code class="docutils literal notranslate"><span class="pre">Iterator</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#nornir_pools.MergeProfilerStats"><code class="docutils literal notranslate"><span class="pre">MergeProfilerStats()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#nornir_pools.MissingMainGuardError"><code class="docutils literal notranslate"><span class="pre">MissingMainGuardError</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#nornir_pools.ParamSpec"><code class="docutils literal notranslate"><span class="pre">ParamSpec</span></code></a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#nornir_pools.ParamSpec.args"><code class="docutils literal notranslate"><span class="pre">ParamSpec.args</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#nornir_pools.ParamSpec.has_default"><code class="docutils literal notranslate"><span class="pre">ParamSpec.has_default()</span></code></a></li>
@@ -1205,6 +1206,13 @@ callable.</p>
 <dt class="sig sig-object py" id="nornir_pools.MergeProfilerStats">
 <span class="sig-prename descclassname"><span class="pre">nornir_pools.</span></span><span class="sig-name descname"><span class="pre">MergeProfilerStats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root_output_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">profile_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">pool_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_pools.html#MergeProfilerStats"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_pools.MergeProfilerStats" title="Link to this definition"></a></dt>
 <dd><p>Called by atexit.  Merges all <a href="#id16"><span class="problematic" id="id17">*</span></a>.profile files in the profile_dir into a single .profile file</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="nornir_pools.MissingMainGuardError">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">nornir_pools.</span></span><span class="sig-name descname"><span class="pre">MissingMainGuardError</span></span><a class="reference internal" href="../_modules/nornir_pools/main_guard.html#MissingMainGuardError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_pools.MissingMainGuardError" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></a></p>
+<p>A process pool was started from top-level code that every worker would run again.</p>
 </dd></dl>
 
 <dl class="py class">

@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager &mdash; Nornir 1.7.40 documentation</title>
+  <title>nornir_buildmanager &mdash; Nornir 1.7.41 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=67ad55e3"></script>
+      <script src="../_static/documentation_options.js?v=c3d5d1fa"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -1110,7 +1110,7 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
-<dd><p>Comma separated tile pyramid levels to build, e.g. 2,4,8,16,32. Defaults to the standard pyramid AdjustContrast builds. Existing levels with tiles are kept.</p>
+<dd><p>Comma separated tile pyramid levels to build, e.g. 2,4,8,16,32. Defaults to the standard pyramid AdjustContrast builds. Existing levels with tiles are kept, except on a crushed (Quantized) filter, where every coarse level quantized before the per-level rule (or with another histogram) is rebuilt from the level above.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'1,2,4,8,16,32,64,128,256'</span></code></p>
 </dd>
 </dl>
@@ -2776,11 +2776,10 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">1.0</span></code></p>
 </dd>
 <dt><kbd>-first_pass_inter_tile_distance</kbd></dt>
-<dd><p>A value from 0 to 1 that scales the distance between the centers of the two tiles.  A value of 0 considers the full images when registering.  A value of 1.0 only considers the overlapping regions according to the tile transforms.  Reduce this value in the first registration pass to increase the search area.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">0.75</span></code></p>
+<dd><p>A scale from 0 to 1, not a distance, for the first translate pass: the factor applied to the distance between the centers of two overlapping tiles before their overlap is cut out.  Default: half of -inter_tile_distance.  Recorded in the section’s Translate settings file; the translate stage does not use it yet (every pass uses -inter_tile_distance).</p>
 </dd>
 <dt><kbd>-inter_tile_distance</kbd></dt>
-<dd><p>A value from 0 to 1 that scales the distance between the centers of the two tiles.  A value of 0 considers the full images when registering.  A value of 1.0 only considers the overlapping regions according to the tile transforms.  Reduce this value in early registration passes to increase the search area.</p>
+<dd><p>A scale from 0 to 1, not a distance: the factor applied to the distance between the centers of two overlapping tiles before their overlap is cut out for registration.  1 registers only the overlap the input transform reports; smaller values move the tiles’ centers closer, so a larger region of each tile is compared (0 compares the whole tiles).  Lower it when the stage positions are unreliable.  Like the other translate options, it is read only when the section’s Translate settings file is written; edit that file or delete it to change a section that was already translated.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">1</span></code></p>
 </dd>
 <dt><kbd>-MinFeatureScore</kbd></dt>
@@ -5486,7 +5485,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
-<dd><p>Comma separated tile pyramid levels to build, e.g. 2,4,8,16,32. Defaults to the standard pyramid AdjustContrast builds. Existing levels with tiles are kept.</p>
+<dd><p>Comma separated tile pyramid levels to build, e.g. 2,4,8,16,32. Defaults to the standard pyramid AdjustContrast builds. Existing levels with tiles are kept, except on a crushed (Quantized) filter, where every coarse level quantized before the per-level rule (or with another histogram) is rebuilt from the level above.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">'1,2,4,8,16,32,64,128,256'</span></code></p>
 </dd>
 </dl>
@@ -7152,11 +7151,10 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">1.0</span></code></p>
 </dd>
 <dt><kbd>-first_pass_inter_tile_distance</kbd></dt>
-<dd><p>A value from 0 to 1 that scales the distance between the centers of the two tiles.  A value of 0 considers the full images when registering.  A value of 1.0 only considers the overlapping regions according to the tile transforms.  Reduce this value in the first registration pass to increase the search area.</p>
-<p>Default: <code class="docutils literal notranslate"><span class="pre">0.75</span></code></p>
+<dd><p>A scale from 0 to 1, not a distance, for the first translate pass: the factor applied to the distance between the centers of two overlapping tiles before their overlap is cut out.  Default: half of -inter_tile_distance.  Recorded in the section’s Translate settings file; the translate stage does not use it yet (every pass uses -inter_tile_distance).</p>
 </dd>
 <dt><kbd>-inter_tile_distance</kbd></dt>
-<dd><p>A value from 0 to 1 that scales the distance between the centers of the two tiles.  A value of 0 considers the full images when registering.  A value of 1.0 only considers the overlapping regions according to the tile transforms.  Reduce this value in early registration passes to increase the search area.</p>
+<dd><p>A scale from 0 to 1, not a distance: the factor applied to the distance between the centers of two overlapping tiles before their overlap is cut out for registration.  1 registers only the overlap the input transform reports; smaller values move the tiles’ centers closer, so a larger region of each tile is compared (0 compares the whole tiles).  Lower it when the stage positions are unreliable.  Like the other translate options, it is read only when the section’s Translate settings file is written; edit that file or delete it to change a section that was already translated.</p>
 <p>Default: <code class="docutils literal notranslate"><span class="pre">1</span></code></p>
 </dd>
 <dt><kbd>-MinFeatureScore</kbd></dt>

@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_imageregistration &mdash; Nornir 1.7.40 documentation</title>
+  <title>nornir_imageregistration &mdash; Nornir 1.7.41 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=67ad55e3"></script>
+      <script src="../_static/documentation_options.js?v=c3d5d1fa"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -146,6 +146,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#nornir_imageregistration.core.uint16_img_from_float_array"><code class="docutils literal notranslate"><span class="pre">uint16_img_from_float_array()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#nornir_imageregistration.core.uint16_img_from_uint16_array"><code class="docutils literal notranslate"><span class="pre">uint16_img_from_uint16_array()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#nornir_imageregistration.core.unlink_shared_memory"><code class="docutils literal notranslate"><span class="pre">unlink_shared_memory()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#nornir_imageregistration.core.write_with_io_retry"><code class="docutils literal notranslate"><span class="pre">write_with_io_retry()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#module-nornir_imageregistration.assemble">assemble</a><ul>
@@ -1457,6 +1458,17 @@ scope if you are responsible for unlinking it.</p>
 <p>For <a class="reference internal" href="#nornir_imageregistration.core.memmap_metadata" title="nornir_imageregistration.core.memmap_metadata"><code class="xref py py-class docutils literal notranslate"><span class="pre">memmap_metadata</span></code></a> (file-backed pool buffers), removes the backing file.</p>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="nornir_imageregistration.core.write_with_io_retry">
+<span class="sig-prename descclassname"><span class="pre">nornir_imageregistration.core.</span></span><span class="sig-name descname"><span class="pre">write_with_io_retry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">path:</span> <span class="pre">str,</span> <span class="pre">write:</span> <span class="pre">~collections.abc.Callable[[str],</span> <span class="pre">None],</span> <span class="pre">attempts:</span> <span class="pre">int</span> <span class="pre">=</span> <span class="pre">6,</span> <span class="pre">base_delay:</span> <span class="pre">float</span> <span class="pre">=</span> <span class="pre">0.5,</span> <span class="pre">sleep:</span> <span class="pre">~collections.abc.Callable[[float],</span> <span class="pre">None]</span> <span class="pre">=</span> <span class="pre">&lt;built-in</span> <span class="pre">function</span> <span class="pre">sleep&gt;</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/nornir_imageregistration/io_retry.html#write_with_io_retry"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_imageregistration.core.write_with_io_retry" title="Link to this definition"></a></dt>
+<dd><p>Call <code class="docutils literal notranslate"><span class="pre">write(path)</span></code>, retrying transient share errors (<code class="xref py py-func docutils literal notranslate"><span class="pre">call_with_io_retry()</span></code>).</p>
+<p><em>write</em> must write the whole file, overwriting it. A failed attempt deletes the partial <em>path</em>, so the last
+failure leaves no file; other errors, and the last transient one, propagate.</p>
+<p>The file is written in place, not to a temporary name and renamed: on a local disk the rename made
+BuildTilePyramids 70-90% slower (2026-12-07), and <code class="docutils literal notranslate"><span class="pre">nornir_shared.files.copy_file</span></code> measured about 40% on a
+network share. A killed process can still leave a truncated file.</p>
+</dd></dl>
+
 </section>
 <section id="module-nornir_imageregistration.assemble">
 <span id="assemble"></span><h2>assemble<a class="headerlink" href="#module-nornir_imageregistration.assemble" title="Link to this heading"></a></h2>
@@ -2110,9 +2122,10 @@ callable.</p>
 :param float target_space_scale: Scalar for the target space coordinates.  Used to downsample or upsample the output image.  Changes the coordinates of the target space control points of the transform.
 The source-space scale comes from <code class="docutils literal notranslate"><span class="pre">mosaic_tileset.image_to_source_space_scale</span></code> (the images’ downsample
 factor, e.g. 4); when <code class="docutils literal notranslate"><span class="pre">target_space_scale</span></code> is None the output uses its inverse (e.g. 0.25).</p>
-<p>The warps run in a process pool. On platforms that start processes by spawning (Windows, macOS) every worker
-re-imports the calling script, so a script that calls this must put its top-level code under
-<code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">&quot;__main__&quot;:</span></code>; without it the workers fail with a RuntimeError about the bootstrapping phase.</p>
+<p>The warps run in a process pool. With the spawn or forkserver start method (Windows, macOS, and Linux since
+Python 3.14) every worker re-imports the calling script, so a script that calls this must put its top-level code
+under <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">__name__</span> <span class="pre">==</span> <span class="pre">&quot;__main__&quot;:</span></code>; without it nornir_pools raises <code class="docutils literal notranslate"><span class="pre">MissingMainGuardError</span></code> before any worker
+starts.</p>
 </dd></dl>
 
 <dl class="py function">
