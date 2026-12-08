@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager.pipelinemanager &mdash; Nornir 1.7.42 documentation</title>
+  <title>nornir_buildmanager.pipelinemanager &mdash; Nornir 1.7.43 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=f42d5b90"></script>
+      <script src="../../_static/documentation_options.js?v=5055df89"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -863,21 +863,38 @@
         <span class="n">output_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_VolumePath</span><span class="p">,</span> <span class="s2">"StageTimings.json"</span><span class="p">)</span>
         <span class="n">existing</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">output_path</span><span class="p">):</span>
+            <span class="n">unusable</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">output_path</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">input_file</span><span class="p">:</span>
                     <span class="n">loaded</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">input_file</span><span class="p">)</span>
                 <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">loaded</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
                     <span class="n">existing</span> <span class="o">=</span> <span class="n">loaded</span>
                 <span class="k">else</span><span class="p">:</span>
-                    <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                        <span class="s2">"StageTimings.json is not a list; starting a fresh timing log at </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
-                        <span class="n">output_path</span><span class="p">)</span>
-            <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">UnicodeError</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">JSONDecodeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="n">unusable</span> <span class="o">=</span> <span class="s2">"it is not a list"</span>
+            <span class="k">except</span> <span class="p">(</span><span class="ne">UnicodeError</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">JSONDecodeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                 <span class="c1"># Called from Execute's finally; a truncated file from a killed run</span>
                 <span class="c1"># must not mask the original exception (#139).</span>
+                <span class="n">unusable</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="c1"># The file may be fine and the share only busy (EMFILE on CIFS overwrote RC2-v2's 1070-run history,</span>
+                <span class="c1"># 2026-12-08): never replace a log that could not be read. This run's record is dropped.</span>
                 <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                    <span class="s2">"Ignoring unreadable StageTimings.json at </span><span class="si">%s</span><span class="s2"> (</span><span class="si">%s</span><span class="s2">); starting a fresh timing log"</span><span class="p">,</span>
+                    <span class="s2">"Could not read StageTimings.json at </span><span class="si">%s</span><span class="s2"> (</span><span class="si">%s</span><span class="s2">); this run's timings are not recorded"</span><span class="p">,</span>
                     <span class="n">output_path</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+                <span class="k">return</span>
+            <span class="k">if</span> <span class="n">unusable</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="c1"># Keep the unusable log beside the new one rather than writing over it.</span>
+                <span class="n">aside_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">output_path</span><span class="si">}</span><span class="s2">.unreadable-</span><span class="si">{</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">'%Y%m</span><span class="si">%d</span><span class="s1">T%H%M%SZ'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">output_path</span><span class="p">,</span> <span class="n">aside_path</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                        <span class="s2">"StageTimings.json at </span><span class="si">%s</span><span class="s2"> is unusable (</span><span class="si">%s</span><span class="s2">) and could not be set aside (</span><span class="si">%s</span><span class="s2">); "</span>
+                        <span class="s2">"this run's timings are not recorded"</span><span class="p">,</span> <span class="n">output_path</span><span class="p">,</span> <span class="n">unusable</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+                    <span class="k">return</span>
+                <span class="n">PipelineManager</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                    <span class="s2">"StageTimings.json at </span><span class="si">%s</span><span class="s2"> is unusable (</span><span class="si">%s</span><span class="s2">); kept as </span><span class="si">%s</span><span class="s2">, starting a fresh timing log"</span><span class="p">,</span>
+                    <span class="n">output_path</span><span class="p">,</span> <span class="n">unusable</span><span class="p">,</span> <span class="n">aside_path</span><span class="p">)</span>
 
         <span class="n">existing</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
 
