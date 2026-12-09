@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager &mdash; Nornir 1.7.46 documentation</title>
+  <title>nornir_buildmanager &mdash; Nornir 1.7.47 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=085c4137"></script>
+      <script src="../_static/documentation_options.js?v=ac24c52e"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -9544,15 +9544,10 @@ re-read the deleted VolumeData.xml to merge links (a false “Could not re-read�
 <dl class="py method">
 <dt class="sig sig-object py" id="nornir_buildmanager.pipelinemanager.XContainerElementWrapper.IsValid">
 <span class="sig-name descname"><span class="pre">IsValid</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/nornir_buildmanager/volumemanager/xcontainerelementwrapper.html#XContainerElementWrapper.IsValid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_buildmanager.pipelinemanager.XContainerElementWrapper.IsValid" title="Link to this definition"></a></dt>
-<dd><p>This function should be overridden by derived classes.  It returns true if the file system or other external
-resources match the state recorded within the element.</p>
-<p>IsValid should always do the full work of validation and then update
-any meta-data, such as ValidationTime, to indicate the validation was
-done.  NeedsValidation should be used to determine if an element needs
-an IsValid call or if a check of the XElement state was sufficient to
-believe it is in a valid state.  IsValidLazy will only call IsValid
-on elements whose NeedsValidation call is True.</p>
-<p>Returns Tuple of state and a string with a reason</p>
+<dd><p>Invalid when the container’s folder is missing or holds no file or folder (hidden entries aside).</p>
+<p>A folder that cannot be read is not invalid: transient share errors are retried (<code class="docutils literal notranslate"><span class="pre">fs_checks</span></code>) and any other
+error, or the last transient one, propagates, so <code class="docutils literal notranslate"><span class="pre">CleanIfInvalid</span></code> never deletes a container over a failed
+read.</p>
 </dd></dl>
 
 <dl class="py property">

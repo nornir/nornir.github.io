@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Configuration reference &mdash; Nornir 1.7.46 documentation</title>
+  <title>Configuration reference &mdash; Nornir 1.7.47 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=085c4137"></script>
+      <script src="../_static/documentation_options.js?v=ac24c52e"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -484,8 +484,8 @@ certificate here.</p></td>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_HOST</span></code></p></td>
 <td><p>auto</p></td>
 <td></td>
-<td><p>Broker host seen from the container. Unset: join <code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_NETWORK</span></code> and use
-<code class="docutils literal notranslate"><span class="pre">mosquitto</span></code> when that network exists, else <code class="docutils literal notranslate"><span class="pre">host.docker.internal</span></code>.</p></td>
+<td><p>Broker host seen from the container. Unset: <code class="docutils literal notranslate"><span class="pre">mosquitto</span></code>, the dashboard stack’s broker, reached on
+<code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_NETWORK</span></code>. Set it (e.g. <code class="docutils literal notranslate"><span class="pre">host.docker.internal</span></code>) only for a broker outside that stack.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_PORT</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">1883</span></code></p></td>
@@ -495,7 +495,9 @@ certificate here.</p></td>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_NETWORK</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">nornir-dashboard_default</span></code></p></td>
 <td></td>
-<td><p>Docker network the build container joins to reach Mosquitto by name.</p></td>
+<td><p>Docker network the build container joins to reach Mosquitto by name (when this is set or
+<code class="docutils literal notranslate"><span class="pre">NORNIR_MQTT_HOST</span></code> is <code class="docutils literal notranslate"><span class="pre">mosquitto</span></code>). The launcher creates it when missing, so the build and the
+dashboard can start in either order. A <code class="docutils literal notranslate"><span class="pre">--network</span></code> in <code class="docutils literal notranslate"><span class="pre">NORNIR_DOCKER_EXTRA_ARGS</span></code> replaces the join.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">NORNIR_DEBUGPY</span></code></p></td>
 <td></td>
