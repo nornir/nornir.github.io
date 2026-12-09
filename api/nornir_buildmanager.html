@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager &mdash; Nornir 1.7.45 documentation</title>
+  <title>nornir_buildmanager &mdash; Nornir 1.7.46 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=3fa4cb5d"></script>
+      <script src="../_static/documentation_options.js?v=085c4137"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -753,7 +753,7 @@
 <p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
-<dd><p>Amount to downsample input images before attempting alignment.  Images are padded to the next power of two for the FFT.  Large images, roughly greater than 2048x2048, can be very slow.</p>
+<dd><p>Amount to downsample input images before attempting alignment.  Images are padded to the next power of two for the FFT.  Large images, roughly greater than 2048x2048, can be very slow.  A pair whose smaller section is under 512 px on its shorter side at this level registers at the coarsest finer level both sections have where it reaches 512 px (else the finest), and the result is scaled back into this level’s group.</p>
 </dd>
 <dt><kbd>-OutputStosMap</kbd></dt>
 <dd><p>Name assigned to generated stos map.</p>
@@ -5108,7 +5108,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <p>Default: <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
 </dd>
 <dt><kbd>-Downsample</kbd></dt>
-<dd><p>Amount to downsample input images before attempting alignment.  Images are padded to the next power of two for the FFT.  Large images, roughly greater than 2048x2048, can be very slow.</p>
+<dd><p>Amount to downsample input images before attempting alignment.  Images are padded to the next power of two for the FFT.  Large images, roughly greater than 2048x2048, can be very slow.  A pair whose smaller section is under 512 px on its shorter side at this level registers at the coarsest finer level both sections have where it reaches 512 px (else the finest), and the result is scaled back into this level’s group.</p>
 </dd>
 <dt><kbd>-OutputStosMap</kbd></dt>
 <dd><p>Name assigned to generated stos map.</p>
