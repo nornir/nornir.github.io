@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_imageregistration.core._core &mdash; Nornir 1.7.48 documentation</title>
+  <title>nornir_imageregistration.core._core &mdash; Nornir 1.7.49 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=443e66ec"></script>
+      <script src="../../../_static/documentation_options.js?v=e046e2f5"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -176,7 +176,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_shared.images</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">nornir_shared.prettyoutput</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">prettyoutput</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration</span><span class="w"> </span><span class="kn">import</span> <span class="n">ImageLike</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.io_retry</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_with_io_retry</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.io_retry</span><span class="w"> </span><span class="kn">import</span> <span class="n">WRITE_ATTEMPTS</span><span class="p">,</span> <span class="n">WRITE_BASE_DELAY</span><span class="p">,</span> <span class="n">call_with_io_retry</span><span class="p">,</span> <span class="n">write_with_io_retry</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">nornir_imageregistration.mmap_metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">memmap_metadata</span>
 
 <span class="c1"># Disable decompression bomb protection since we are dealing with huge images on purpose</span>
@@ -581,25 +581,27 @@
         <span class="k">if</span> <span class="n">Scalar</span> <span class="o">&lt;</span> <span class="mf">1.0</span><span class="p">:</span>
             <span class="n">resample</span> <span class="o">=</span> <span class="n">Image</span><span class="o">.</span><span class="n">Resampling</span><span class="o">.</span><span class="n">LANCZOS</span>
 
-    <span class="k">with</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">InFile</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">img</span><span class="p">:</span>
-        <span class="k">if</span> <span class="s1">'pnginfo'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">kwargs</span> <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">OutFile</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'.png'</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read_and_resize</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Image</span><span class="o">.</span><span class="n">Image</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Read *InFile* and resize it; the whole read is retried, so a partial decode is never kept."""</span>
+        <span class="k">with</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">InFile</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'r'</span><span class="p">)</span> <span class="k">as</span> <span class="n">img</span><span class="p">:</span>
             <span class="n">crush_text</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">noise_crush</span><span class="o">.</span><span class="n">PNG_TEXT_KEY</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">crush_text</span><span class="p">:</span>
-                <span class="c1"># A shrunk crushed tile holds the same codes, so it keeps the crush parameters.</span>
-                <span class="n">kwargs</span><span class="p">[</span><span class="s1">'pnginfo'</span><span class="p">]</span> <span class="o">=</span> <span class="n">PngInfo</span><span class="p">()</span>
-                <span class="n">kwargs</span><span class="p">[</span><span class="s1">'pnginfo'</span><span class="p">]</span><span class="o">.</span><span class="n">add_text</span><span class="p">(</span><span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">noise_crush</span><span class="o">.</span><span class="n">PNG_TEXT_KEY</span><span class="p">,</span> <span class="n">crush_text</span><span class="p">)</span>
+            <span class="n">dims</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">img</span><span class="o">.</span><span class="n">size</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="n">desired_dims</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">around</span><span class="p">(</span><span class="n">dims</span> <span class="o">*</span> <span class="n">Scalar</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">img</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">desired_dims</span><span class="p">,</span> <span class="n">resample</span><span class="o">=</span><span class="n">resample</span><span class="p">),</span> <span class="n">crush_text</span>
 
-        <span class="n">dims</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">img</span><span class="o">.</span><span class="n">size</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="n">desired_dims</span> <span class="o">=</span> <span class="n">dims</span> <span class="o">*</span> <span class="n">Scalar</span>
-        <span class="n">desired_dims</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">around</span><span class="p">(</span><span class="n">desired_dims</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+    <span class="c1"># The source read retries transient share errors on the write schedule, as the write does (RC1_Crush 228,</span>
+    <span class="c1"># 2026-12-09: EAGAIN reading level-001 tiles failed level 002).</span>
+    <span class="n">shrunk_img</span><span class="p">,</span> <span class="n">crush_text</span> <span class="o">=</span> <span class="n">call_with_io_retry</span><span class="p">(</span><span class="n">read_and_resize</span><span class="p">,</span> <span class="n">attempts</span><span class="o">=</span><span class="n">WRITE_ATTEMPTS</span><span class="p">,</span>
+                                                <span class="n">base_delay</span><span class="o">=</span><span class="n">WRITE_BASE_DELAY</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="sa">f</span><span class="s1">'read of </span><span class="si">{</span><span class="n">InFile</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">crush_text</span> <span class="ow">and</span> <span class="s1">'pnginfo'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">kwargs</span> <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">OutFile</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'.png'</span><span class="p">):</span>
+        <span class="c1"># A shrunk crushed tile holds the same codes, so it keeps the crush parameters.</span>
+        <span class="n">kwargs</span><span class="p">[</span><span class="s1">'pnginfo'</span><span class="p">]</span> <span class="o">=</span> <span class="n">PngInfo</span><span class="p">()</span>
+        <span class="n">kwargs</span><span class="p">[</span><span class="s1">'pnginfo'</span><span class="p">]</span><span class="o">.</span><span class="n">add_text</span><span class="p">(</span><span class="n">nornir_imageregistration</span><span class="o">.</span><span class="n">noise_crush</span><span class="o">.</span><span class="n">PNG_TEXT_KEY</span><span class="p">,</span> <span class="n">crush_text</span><span class="p">)</span>
 
-        <span class="n">shrunk_img</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">desired_dims</span><span class="p">,</span> <span class="n">resample</span><span class="o">=</span><span class="n">resample</span><span class="p">)</span>
-        <span class="k">del</span> <span class="n">img</span>
-
-        <span class="c1"># Retried when a network share refuses the write for a moment (EAGAIN, EBUSY).</span>
-        <span class="n">write_with_io_retry</span><span class="p">(</span><span class="n">OutFile</span><span class="p">,</span> <span class="n">functools</span><span class="o">.</span><span class="n">partial</span><span class="p">(</span><span class="n">shrunk_img</span><span class="o">.</span><span class="n">save</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span>
-        <span class="n">shrunk_img</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-        <span class="k">del</span> <span class="n">shrunk_img</span>
+    <span class="c1"># Retried when a network share refuses the write for a moment (EAGAIN, EBUSY).</span>
+    <span class="n">write_with_io_retry</span><span class="p">(</span><span class="n">OutFile</span><span class="p">,</span> <span class="n">functools</span><span class="o">.</span><span class="n">partial</span><span class="p">(</span><span class="n">shrunk_img</span><span class="o">.</span><span class="n">save</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">))</span>
+    <span class="n">shrunk_img</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="k">del</span> <span class="n">shrunk_img</span>
 
     <span class="k">return</span> <span class="kc">None</span>
 

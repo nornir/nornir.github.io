@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_imageregistration &mdash; Nornir 1.7.48 documentation</title>
+  <title>nornir_imageregistration &mdash; Nornir 1.7.49 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=443e66ec"></script>
+      <script src="../_static/documentation_options.js?v=e046e2f5"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -129,6 +129,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#nornir_imageregistration.core.SmoothFFTSizeWithOverlap"><code class="docutils literal notranslate"><span class="pre">SmoothFFTSizeWithOverlap()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#nornir_imageregistration.core.TileGridShape"><code class="docutils literal notranslate"><span class="pre">TileGridShape()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#nornir_imageregistration.core.array_distance"><code class="docutils literal notranslate"><span class="pre">array_distance()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#nornir_imageregistration.core.call_with_io_retry"><code class="docutils literal notranslate"><span class="pre">call_with_io_retry()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#nornir_imageregistration.core.cast"><code class="docutils literal notranslate"><span class="pre">cast()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#nornir_imageregistration.core.close_shared_memory"><code class="docutils literal notranslate"><span class="pre">close_shared_memory()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#nornir_imageregistration.core.create_shared_memory_array"><code class="docutils literal notranslate"><span class="pre">create_shared_memory_array()</span></code></a></li>
@@ -1171,6 +1172,27 @@ task is returned. kwargs are passed on to Pillow’s image save function
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="nornir_imageregistration.core.call_with_io_retry">
+<span class="sig-prename descclassname"><span class="pre">nornir_imageregistration.core.</span></span><span class="sig-name descname"><span class="pre">call_with_io_retry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">read:</span> <span class="pre">~collections.abc.Callable[[],</span> <span class="pre">~nornir_imageregistration.io_retry.T],</span> <span class="pre">attempts:</span> <span class="pre">int,</span> <span class="pre">base_delay:</span> <span class="pre">float,</span> <span class="pre">description:</span> <span class="pre">str</span> <span class="pre">=</span> <span class="pre">'',</span> <span class="pre">sleep:</span> <span class="pre">~collections.abc.Callable[[float],</span> <span class="pre">None]</span> <span class="pre">=</span> <span class="pre">&lt;built-in</span> <span class="pre">function</span> <span class="pre">sleep&gt;,</span> <span class="pre">log_retries:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">True</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">T</span></span></span><a class="reference internal" href="../_modules/nornir_imageregistration/io_retry.html#call_with_io_retry"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_imageregistration.core.call_with_io_retry" title="Link to this definition"></a></dt>
+<dd><p>Call <code class="docutils literal notranslate"><span class="pre">read</span></code>, retrying transient share errors with doubling delays.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>read</strong> – the read to attempt; called with no arguments.</p></li>
+<li><p><strong>attempts</strong> – total calls, the first included.</p></li>
+<li><p><strong>base_delay</strong> – seconds before the first retry; each later wait doubles.</p></li>
+<li><p><strong>description</strong> – what is being read, for the retry log line.</p></li>
+<li><p><strong>sleep</strong> – injectable for tests.</p></li>
+<li><p><strong>log_retries</strong> – log a warning before each retry.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#OSError" title="(in Python v3.15)"><strong>OSError</strong></a> – the last transient error after <code class="docutils literal notranslate"><span class="pre">attempts</span></code> tries, or any other error at once.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="nornir_imageregistration.core.cast">
 <span class="sig-prename descclassname"><span class="pre">nornir_imageregistration.core.</span></span><span class="sig-name descname"><span class="pre">cast</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">typ</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">val</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/typing.html#cast"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_imageregistration.core.cast" title="Link to this definition"></a></dt>
 <dd><p>Cast a value to a type.</p>
@@ -1461,7 +1483,7 @@ scope if you are responsible for unlinking it.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="nornir_imageregistration.core.write_with_io_retry">
 <span class="sig-prename descclassname"><span class="pre">nornir_imageregistration.core.</span></span><span class="sig-name descname"><span class="pre">write_with_io_retry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">path:</span> <span class="pre">str,</span> <span class="pre">write:</span> <span class="pre">~collections.abc.Callable[[str],</span> <span class="pre">None],</span> <span class="pre">attempts:</span> <span class="pre">int</span> <span class="pre">=</span> <span class="pre">8,</span> <span class="pre">base_delay:</span> <span class="pre">float</span> <span class="pre">=</span> <span class="pre">0.5,</span> <span class="pre">sleep:</span> <span class="pre">~collections.abc.Callable[[float],</span> <span class="pre">None]</span> <span class="pre">=</span> <span class="pre">&lt;built-in</span> <span class="pre">function</span> <span class="pre">sleep&gt;</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/nornir_imageregistration/io_retry.html#write_with_io_retry"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#nornir_imageregistration.core.write_with_io_retry" title="Link to this definition"></a></dt>
-<dd><p>Call <code class="docutils literal notranslate"><span class="pre">write(path)</span></code>, retrying transient share errors (<code class="xref py py-func docutils literal notranslate"><span class="pre">call_with_io_retry()</span></code>).</p>
+<dd><p>Call <code class="docutils literal notranslate"><span class="pre">write(path)</span></code>, retrying transient share errors (<a class="reference internal" href="#nornir_imageregistration.core.call_with_io_retry" title="nornir_imageregistration.core.call_with_io_retry"><code class="xref py py-func docutils literal notranslate"><span class="pre">call_with_io_retry()</span></code></a>).</p>
 <p><em>write</em> must write the whole file, overwriting it. A failed attempt deletes the partial <em>path</em>, so the last
 failure leaves no file; other errors, and the last transient one, propagate.</p>
 <p>The file is written in place, not to a temporary name and renamed: on a local disk the rename made
