@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Publication notes: nornir &mdash; Nornir 1.7.49 documentation</title>
+  <title>Publication notes: nornir &mdash; Nornir 1.7.50 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=e046e2f5"></script>
+      <script src="_static/documentation_options.js?v=036285a7"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -161,6 +161,23 @@ $n &lt; 0.25 \min(|m_f|, |m_g|)$ or either variance is flat. The peak is found o
 <section id="algorithmic-decisions">
 <h2>Algorithmic decisions<a class="headerlink" href="#algorithmic-decisions" title="Link to this heading"></a></h2>
 <ul class="simple">
+<li><p><strong>2026-12-09 Within-tile shading: clipped per-pixel mean, degree-2 surface, flag above about 2 quanta.</strong> A pattern
+repeated inside every tile (beam-centering gradient, vignetting) is not removed by per-tile gains. Per-pixel max and
+min across a section’s tiles were set by single tiles’ debris, knife lines and holes (RC3-v2 1103’s min shard is one
+fragment in one tile), so the estimate is the per-pixel mean over all tiles with the tile’s gain divided out, keeping
+a pixel only within mean ± 2.5σ at that position and not at code 0 or the top code. Clipping rejected 0.6-1.1% of
+pixels and changed the fit by under 0.001, kept as insurance against heavy debris. The mean is fitted on a 64×64
+block grid with all terms x^i y^j, i+j ≤ 2 (x, y in [-1, 1]) and normalised to mean 1. Measured on RC3-v2 level 4:
+artifact sections 1102, 1103, 1112 had a top-to-bottom ramp of 3.8-5.6 quanta; clean sections 1148, 1149 0.6-1.0;
+degree 3 lowered the RMS residual by at most 0.01 q; the four CCD quadrants were balanced (offsets ≤ 0.08 q). Rejected:
+per-pixel max/min (debris-dominated), degree 1 (misses the curvature), degree 3 (no gain). Not covered: stripes
+repeated in every tile (RC3 1062), which need a per-pixel field. Stored as six coefficients per filter. Applied
+(flagged filters only) where the per-tile gain is applied: assembly and exported tilesets divide each tile by the
+field after the gain; registration inputs and raw-tile pyramids stay uncorrected, so existing mosaics stay valid and
+the camera artifact stays visible for debugging. On RC2 0943 (2.9 q, a 1.9% ramp) the field re-measured from
+corrected tiles fell to 0.004%. Where:
+<code class="docutils literal notranslate"><span class="pre">nornir_imageregistration/tile_shading.py</span></code>, buildmanager TileGains and <code class="docutils literal notranslate"><span class="pre">importers/shared.SolveImportTileGains</span></code>;
+James, review question q001335.</p></li>
 <li><p><strong>2026-12-08 Tile gains: one overlap alone may not set a large gain step, and a step at one place is not a gain.</strong>
 Why: RC3 1217 (gain-first import, nornir 1.7.45) gave tiles 388-389, 408-409 and 424-426 gains of 0.33 and, through
 the capture-order ties, 410 and 416-423 0.45-0.64; divided by those, their film and tissue clipped to code 255. Film
