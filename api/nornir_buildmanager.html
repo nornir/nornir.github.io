@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager &mdash; Nornir 1.7.52 documentation</title>
+  <title>nornir_buildmanager &mdash; Nornir 1.7.53 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=90e28bd4"></script>
+      <script src="../_static/documentation_options.js?v=349a0fcd"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -4402,7 +4402,7 @@
 </section>
 <section id="nornir_build-volumepath-TileGains">
 <span id="TileGains"></span><h3>TileGains<a class="headerlink" href="#nornir_build-volumepath-TileGains" title="Link to this heading"></a></h3>
-<p>Solves one gain per tile from the brightness ratios of overlapping tile strips (robust least squares with edge-shading constants and a weak capture-order prior). Each crushed tile carries its gain in its own nornir_crush chunk (gain, effective_step and effective_offset, next to the crush step) at every pyramid level, written without changing pixels; the filter records TileGainsSource / TileGainsChecksum. Legacy filters’ tiles have no chunk: their gains are only logged. Run on Stage after import, or on a translated or grid mosaic after alignment.</p>
+<p>Solves one gain per tile from the brightness ratios of overlapping tile strips (robust least squares with edge-shading constants and a weak capture-order prior). Each crushed tile carries its gain in its own nornir_crush chunk (gain, effective_step and effective_offset, next to the crush step) at every pyramid level, written without changing pixels; the filter records TileGainsSource / TileGainsChecksum. The same reads measure the section’s within-tile shade field (TileShading* attributes), and every crushed tile at every level gets it in its own nornir_shade chunk, spliced in without re-encoding pixels and keeping the file’s time; this also adds the chunk to tiles imported before it existed. Legacy filters’ tiles have no chunk: their gains are only logged. Run on Stage after import, or on a translated or grid mosaic after alignment.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">TileGains</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                   <span class="p">[</span><span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span><span class="p">]</span>
                                   <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELREGEX</span><span class="p">]</span>
@@ -8765,7 +8765,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </section>
 <section id="TileGains">
 <span id="id236"></span><h4>TileGains<a class="headerlink" href="#TileGains" title="Link to this heading"></a></h4>
-<p>Solves one gain per tile from the brightness ratios of overlapping tile strips (robust least squares with edge-shading constants and a weak capture-order prior). Each crushed tile carries its gain in its own nornir_crush chunk (gain, effective_step and effective_offset, next to the crush step) at every pyramid level, written without changing pixels; the filter records TileGainsSource / TileGainsChecksum. Legacy filters’ tiles have no chunk: their gains are only logged. Run on Stage after import, or on a translated or grid mosaic after alignment.</p>
+<p>Solves one gain per tile from the brightness ratios of overlapping tile strips (robust least squares with edge-shading constants and a weak capture-order prior). Each crushed tile carries its gain in its own nornir_crush chunk (gain, effective_step and effective_offset, next to the crush step) at every pyramid level, written without changing pixels; the filter records TileGainsSource / TileGainsChecksum. The same reads measure the section’s within-tile shade field (TileShading* attributes), and every crushed tile at every level gets it in its own nornir_shade chunk, spliced in without re-encoding pixels and keeping the file’s time; this also adds the chunk to tiles imported before it existed. Legacy filters’ tiles have no chunk: their gains are only logged. Run on Stage after import, or on a translated or grid mosaic after alignment.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">TileGains</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
                                   <span class="p">[</span><span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span><span class="p">]</span>
                                   <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELREGEX</span><span class="p">]</span>
