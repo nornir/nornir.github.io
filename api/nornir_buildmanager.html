@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_buildmanager &mdash; Nornir 1.7.62 documentation</title>
+  <title>nornir_buildmanager &mdash; Nornir 1.7.63 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=3db2fb18"></script>
+      <script src="../_static/documentation_options.js?v=99ca7f01"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/js/theme.js"></script>
@@ -162,6 +162,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#nornir_build-volumepath-SyncValidationTimes">SyncValidationTimes</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#nornir_build-volumepath-TileGains">TileGains</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#nornir_build-volumepath-VolumeImage">VolumeImage</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#nornir_build-volumepath-WarpCheck">WarpCheck</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#nornir_buildmanager.build.BuildParserRoot"><code class="docutils literal notranslate"><span class="pre">BuildParserRoot()</span></code></a></li>
@@ -188,20 +189,20 @@
 <li class="toctree-l4"><a class="reference internal" href="#nornir_buildmanager.build-BuildParserRoot-named-arguments">Named Arguments</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#nornir_buildmanager.build-BuildParserRoot-commands">Commands</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#Sub-commands">Sub-commands</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id242"><code class="docutils literal notranslate"><span class="pre">BuildParserRoot()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id243"><code class="docutils literal notranslate"><span class="pre">Execute()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id244"><code class="docutils literal notranslate"><span class="pre">ExecuteChain()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id245"><code class="docutils literal notranslate"><span class="pre">InitLogging()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id246"><code class="docutils literal notranslate"><span class="pre">SetupLogging()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id247"><code class="docutils literal notranslate"><span class="pre">TaskTimer</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id252"><code class="docutils literal notranslate"><span class="pre">call_pipeline()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id253"><code class="docutils literal notranslate"><span class="pre">call_recover_import_meta_data()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id254"><code class="docutils literal notranslate"><span class="pre">call_recover_links()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id255"><code class="docutils literal notranslate"><span class="pre">call_repair_xml()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id256"><code class="docutils literal notranslate"><span class="pre">init_computational_library()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id257"><code class="docutils literal notranslate"><span class="pre">is_headless()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id258"><code class="docutils literal notranslate"><span class="pre">lowpriority()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#id259"><code class="docutils literal notranslate"><span class="pre">print_help()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id245"><code class="docutils literal notranslate"><span class="pre">BuildParserRoot()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id246"><code class="docutils literal notranslate"><span class="pre">Execute()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id247"><code class="docutils literal notranslate"><span class="pre">ExecuteChain()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id248"><code class="docutils literal notranslate"><span class="pre">InitLogging()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id249"><code class="docutils literal notranslate"><span class="pre">SetupLogging()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id250"><code class="docutils literal notranslate"><span class="pre">TaskTimer</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id255"><code class="docutils literal notranslate"><span class="pre">call_pipeline()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id256"><code class="docutils literal notranslate"><span class="pre">call_recover_import_meta_data()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id257"><code class="docutils literal notranslate"><span class="pre">call_recover_links()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id258"><code class="docutils literal notranslate"><span class="pre">call_repair_xml()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id259"><code class="docutils literal notranslate"><span class="pre">init_computational_library()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id260"><code class="docutils literal notranslate"><span class="pre">is_headless()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id261"><code class="docutils literal notranslate"><span class="pre">lowpriority()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#id262"><code class="docutils literal notranslate"><span class="pre">print_help()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#nornir_buildmanager.pipelinemanager.Any"><code class="docutils literal notranslate"><span class="pre">Any</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#nornir_buildmanager.pipelinemanager.ArgumentSet"><code class="docutils literal notranslate"><span class="pre">ArgumentSet</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#nornir_buildmanager.pipelinemanager.NornirMissingDependencyException"><code class="docutils literal notranslate"><span class="pre">NornirMissingDependencyException</span></code></a></li>
@@ -278,7 +279,7 @@
                                <span class="p">[</span><span class="o">-</span><span class="n">computational_library</span> <span class="p">{</span><span class="n">cupy</span><span class="p">,</span><span class="n">numpy</span><span class="p">,</span><span class="n">detect</span><span class="p">}]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">no</span><span class="o">-</span><span class="n">delete</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">start</span><span class="o">-</span><span class="n">at</span> <span class="n">STEP</span><span class="p">]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">stop</span><span class="o">-</span><span class="n">after</span> <span class="n">STEP</span><span class="p">]</span>
-                               <span class="p">{</span><span class="n">help</span><span class="p">,</span><span class="n">RecoverLinks</span><span class="p">,</span><span class="n">RecoverNotes</span><span class="p">,</span><span class="n">RepairXML</span><span class="p">,</span><span class="n">AddStos</span><span class="p">,</span><span class="n">AddToStosMap</span><span class="p">,</span><span class="n">AdjustAssembledContrast</span><span class="p">,</span><span class="n">AdjustContrast</span><span class="p">,</span><span class="n">AdoptVikingVolume</span><span class="p">,</span><span class="n">AlignSections</span><span class="p">,</span><span class="n">Assemble</span><span class="p">,</span><span class="n">AssembleStosOverlays</span><span class="p">,</span><span class="n">AssembleTiles</span><span class="p">,</span><span class="n">AssembleTilesFromImage</span><span class="p">,</span><span class="n">BuildImagePyramids</span><span class="p">,</span><span class="n">BuildTilePyramids</span><span class="p">,</span><span class="n">CalculateStosGroupWarpMetrics</span><span class="p">,</span><span class="n">Cleanup</span><span class="p">,</span><span class="n">CleanupStos</span><span class="p">,</span><span class="n">ComputeCodeHistograms</span><span class="p">,</span><span class="n">CopyStosGroup</span><span class="p">,</span><span class="n">CreateBlobFilter</span><span class="p">,</span><span class="n">CreateStosGroup</span><span class="p">,</span><span class="n">CreateVikingXML</span><span class="p">,</span><span class="n">ExportImages</span><span class="p">,</span><span class="n">ExportMetadata</span><span class="p">,</span><span class="n">ExportTrainingData</span><span class="p">,</span><span class="n">ForceUpdateInputTransform</span><span class="p">,</span><span class="n">GenerateMosaicLayoutSVG</span><span class="p">,</span><span class="n">Histogram</span><span class="p">,</span><span class="n">ImportDM4</span><span class="p">,</span><span class="n">ImportIDoc</span><span class="p">,</span><span class="n">ImportImages</span><span class="p">,</span><span class="n">ImportMRC</span><span class="p">,</span><span class="n">ImportPMG</span><span class="p">,</span><span class="n">InvertFilter</span><span class="p">,</span><span class="n">LinearizeVolume</span><span class="p">,</span><span class="n">ListBlockStosMaps</span><span class="p">,</span><span class="n">ListDamagedSections</span><span class="p">,</span><span class="n">ListFilterContrast</span><span class="p">,</span><span class="n">ListGroupSectionMappings</span><span class="p">,</span><span class="n">ListMissingTilesets</span><span class="p">,</span><span class="n">ListPruneCutoff</span><span class="p">,</span><span class="n">ListStosGroups</span><span class="p">,</span><span class="n">ListStosMap</span><span class="p">,</span><span class="n">MarkSectionsDamaged</span><span class="p">,</span><span class="n">MarkSectionsUndamaged</span><span class="p">,</span><span class="n">Mosaic</span><span class="p">,</span><span class="n">MosaicNoTranslate</span><span class="p">,</span><span class="n">MosaicReport</span><span class="p">,</span><span class="n">MosaicToVolume</span><span class="p">,</span><span class="n">PrintContrast</span><span class="p">,</span><span class="n">Prune</span><span class="p">,</span><span class="n">RefineSectionAlignment</span><span class="p">,</span><span class="n">RefineSectionAlignment</span><span class="o">-</span><span class="n">IrTools</span><span class="p">,</span><span class="n">RemoveFromStosMap</span><span class="p">,</span><span class="n">RemoveStosGroup</span><span class="p">,</span><span class="n">RemoveTransform</span><span class="p">,</span><span class="n">RenameFilter</span><span class="p">,</span><span class="n">RepairAnnotationOverlays</span><span class="p">,</span><span class="n">RepairStosAngles</span><span class="p">,</span><span class="n">ReportVolumeBounds</span><span class="p">,</span><span class="n">ScaleVolumeTransforms</span><span class="p">,</span><span class="n">ScoreAnnotationCrops</span><span class="p">,</span><span class="n">ScoreStosGroupQuality</span><span class="p">,</span><span class="n">SelectBestRegistrationChain</span><span class="p">,</span><span class="n">SetContrast</span><span class="p">,</span><span class="n">SetFilterLock</span><span class="p">,</span><span class="n">SetFilterMaskName</span><span class="p">,</span><span class="n">SetMosaicLock</span><span class="p">,</span><span class="n">SetPruneCutoff</span><span class="p">,</span><span class="n">SetTransformLock</span><span class="p">,</span><span class="n">ShadeCorrect</span><span class="p">,</span><span class="n">SliceToVolume</span><span class="p">,</span><span class="n">StampCrushMetadata</span><span class="p">,</span><span class="n">StosBrutePair</span><span class="p">,</span><span class="n">StosReport</span><span class="p">,</span><span class="n">SyncValidationTimes</span><span class="p">,</span><span class="n">TileGains</span><span class="p">,</span><span class="n">VolumeImage</span><span class="p">}</span> <span class="o">...</span>
+                               <span class="p">{</span><span class="n">help</span><span class="p">,</span><span class="n">RecoverLinks</span><span class="p">,</span><span class="n">RecoverNotes</span><span class="p">,</span><span class="n">RepairXML</span><span class="p">,</span><span class="n">AddStos</span><span class="p">,</span><span class="n">AddToStosMap</span><span class="p">,</span><span class="n">AdjustAssembledContrast</span><span class="p">,</span><span class="n">AdjustContrast</span><span class="p">,</span><span class="n">AdoptVikingVolume</span><span class="p">,</span><span class="n">AlignSections</span><span class="p">,</span><span class="n">Assemble</span><span class="p">,</span><span class="n">AssembleStosOverlays</span><span class="p">,</span><span class="n">AssembleTiles</span><span class="p">,</span><span class="n">AssembleTilesFromImage</span><span class="p">,</span><span class="n">BuildImagePyramids</span><span class="p">,</span><span class="n">BuildTilePyramids</span><span class="p">,</span><span class="n">CalculateStosGroupWarpMetrics</span><span class="p">,</span><span class="n">Cleanup</span><span class="p">,</span><span class="n">CleanupStos</span><span class="p">,</span><span class="n">ComputeCodeHistograms</span><span class="p">,</span><span class="n">CopyStosGroup</span><span class="p">,</span><span class="n">CreateBlobFilter</span><span class="p">,</span><span class="n">CreateStosGroup</span><span class="p">,</span><span class="n">CreateVikingXML</span><span class="p">,</span><span class="n">ExportImages</span><span class="p">,</span><span class="n">ExportMetadata</span><span class="p">,</span><span class="n">ExportTrainingData</span><span class="p">,</span><span class="n">ForceUpdateInputTransform</span><span class="p">,</span><span class="n">GenerateMosaicLayoutSVG</span><span class="p">,</span><span class="n">Histogram</span><span class="p">,</span><span class="n">ImportDM4</span><span class="p">,</span><span class="n">ImportIDoc</span><span class="p">,</span><span class="n">ImportImages</span><span class="p">,</span><span class="n">ImportMRC</span><span class="p">,</span><span class="n">ImportPMG</span><span class="p">,</span><span class="n">InvertFilter</span><span class="p">,</span><span class="n">LinearizeVolume</span><span class="p">,</span><span class="n">ListBlockStosMaps</span><span class="p">,</span><span class="n">ListDamagedSections</span><span class="p">,</span><span class="n">ListFilterContrast</span><span class="p">,</span><span class="n">ListGroupSectionMappings</span><span class="p">,</span><span class="n">ListMissingTilesets</span><span class="p">,</span><span class="n">ListPruneCutoff</span><span class="p">,</span><span class="n">ListStosGroups</span><span class="p">,</span><span class="n">ListStosMap</span><span class="p">,</span><span class="n">MarkSectionsDamaged</span><span class="p">,</span><span class="n">MarkSectionsUndamaged</span><span class="p">,</span><span class="n">Mosaic</span><span class="p">,</span><span class="n">MosaicNoTranslate</span><span class="p">,</span><span class="n">MosaicReport</span><span class="p">,</span><span class="n">MosaicToVolume</span><span class="p">,</span><span class="n">PrintContrast</span><span class="p">,</span><span class="n">Prune</span><span class="p">,</span><span class="n">RefineSectionAlignment</span><span class="p">,</span><span class="n">RefineSectionAlignment</span><span class="o">-</span><span class="n">IrTools</span><span class="p">,</span><span class="n">RemoveFromStosMap</span><span class="p">,</span><span class="n">RemoveStosGroup</span><span class="p">,</span><span class="n">RemoveTransform</span><span class="p">,</span><span class="n">RenameFilter</span><span class="p">,</span><span class="n">RepairAnnotationOverlays</span><span class="p">,</span><span class="n">RepairStosAngles</span><span class="p">,</span><span class="n">ReportVolumeBounds</span><span class="p">,</span><span class="n">ScaleVolumeTransforms</span><span class="p">,</span><span class="n">ScoreAnnotationCrops</span><span class="p">,</span><span class="n">ScoreStosGroupQuality</span><span class="p">,</span><span class="n">SelectBestRegistrationChain</span><span class="p">,</span><span class="n">SetContrast</span><span class="p">,</span><span class="n">SetFilterLock</span><span class="p">,</span><span class="n">SetFilterMaskName</span><span class="p">,</span><span class="n">SetMosaicLock</span><span class="p">,</span><span class="n">SetPruneCutoff</span><span class="p">,</span><span class="n">SetTransformLock</span><span class="p">,</span><span class="n">ShadeCorrect</span><span class="p">,</span><span class="n">SliceToVolume</span><span class="p">,</span><span class="n">StampCrushMetadata</span><span class="p">,</span><span class="n">StosBrutePair</span><span class="p">,</span><span class="n">StosReport</span><span class="p">,</span><span class="n">SyncValidationTimes</span><span class="p">,</span><span class="n">TileGains</span><span class="p">,</span><span class="n">VolumeImage</span><span class="p">,</span><span class="n">WarpCheck</span><span class="p">}</span> <span class="o">...</span>
 </pre></div>
 </div>
 <section id="nornir_build-volumepath-named-arguments">
@@ -317,7 +318,7 @@
 <span id="nornir_buildmanager.build-BuildParserRoot-commands"></span><h2>Commands<a class="headerlink" href="#nornir_build-volumepath-commands" title="Link to this heading"></a></h2>
 <dl class="option-list">
 <dt><kbd>command</kbd></dt>
-<dd><p>Possible choices: help, RecoverLinks, RecoverNotes, RepairXML, AddStos, AddToStosMap, AdjustAssembledContrast, AdjustContrast, AdoptVikingVolume, AlignSections, Assemble, AssembleStosOverlays, AssembleTiles, AssembleTilesFromImage, BuildImagePyramids, BuildTilePyramids, CalculateStosGroupWarpMetrics, Cleanup, CleanupStos, ComputeCodeHistograms, CopyStosGroup, CreateBlobFilter, CreateStosGroup, CreateVikingXML, ExportImages, ExportMetadata, ExportTrainingData, ForceUpdateInputTransform, GenerateMosaicLayoutSVG, Histogram, ImportDM4, ImportIDoc, ImportImages, ImportMRC, ImportPMG, InvertFilter, LinearizeVolume, ListBlockStosMaps, ListDamagedSections, ListFilterContrast, ListGroupSectionMappings, ListMissingTilesets, ListPruneCutoff, ListStosGroups, ListStosMap, MarkSectionsDamaged, MarkSectionsUndamaged, Mosaic, MosaicNoTranslate, MosaicReport, MosaicToVolume, PrintContrast, Prune, RefineSectionAlignment, RefineSectionAlignment-IrTools, RemoveFromStosMap, RemoveStosGroup, RemoveTransform, RenameFilter, RepairAnnotationOverlays, RepairStosAngles, ReportVolumeBounds, ScaleVolumeTransforms, ScoreAnnotationCrops, ScoreStosGroupQuality, SelectBestRegistrationChain, SetContrast, SetFilterLock, SetFilterMaskName, SetMosaicLock, SetPruneCutoff, SetTransformLock, ShadeCorrect, SliceToVolume, StampCrushMetadata, StosBrutePair, StosReport, SyncValidationTimes, TileGains, VolumeImage</p>
+<dd><p>Possible choices: help, RecoverLinks, RecoverNotes, RepairXML, AddStos, AddToStosMap, AdjustAssembledContrast, AdjustContrast, AdoptVikingVolume, AlignSections, Assemble, AssembleStosOverlays, AssembleTiles, AssembleTilesFromImage, BuildImagePyramids, BuildTilePyramids, CalculateStosGroupWarpMetrics, Cleanup, CleanupStos, ComputeCodeHistograms, CopyStosGroup, CreateBlobFilter, CreateStosGroup, CreateVikingXML, ExportImages, ExportMetadata, ExportTrainingData, ForceUpdateInputTransform, GenerateMosaicLayoutSVG, Histogram, ImportDM4, ImportIDoc, ImportImages, ImportMRC, ImportPMG, InvertFilter, LinearizeVolume, ListBlockStosMaps, ListDamagedSections, ListFilterContrast, ListGroupSectionMappings, ListMissingTilesets, ListPruneCutoff, ListStosGroups, ListStosMap, MarkSectionsDamaged, MarkSectionsUndamaged, Mosaic, MosaicNoTranslate, MosaicReport, MosaicToVolume, PrintContrast, Prune, RefineSectionAlignment, RefineSectionAlignment-IrTools, RemoveFromStosMap, RemoveStosGroup, RemoveTransform, RenameFilter, RepairAnnotationOverlays, RepairStosAngles, ReportVolumeBounds, ScaleVolumeTransforms, ScoreAnnotationCrops, ScoreStosGroupQuality, SelectBestRegistrationChain, SetContrast, SetFilterLock, SetFilterMaskName, SetMosaicLock, SetPruneCutoff, SetTransformLock, ShadeCorrect, SliceToVolume, StampCrushMetadata, StosBrutePair, StosReport, SyncValidationTimes, TileGains, VolumeImage, WarpCheck</p>
 </dd>
 </dl>
 </section>
@@ -4493,6 +4494,84 @@
 </dl>
 </section>
 </section>
+<section id="nornir_build-volumepath-WarpCheck">
+<span id="WarpCheck"></span><h3>WarpCheck<a class="headerlink" href="#nornir_build-volumepath-WarpCheck" title="Link to this heading"></a></h3>
+<p>Measures the overlaps where the stage returned to tiles already exposed to the beam (the seam between the two halves of SerialEM’s centre-outward capture, found from tile numbers far apart) and a sample of the other overlaps, each in thirds along its long axis. A warped overlap lines up in its centre while its ends are offset in opposite directions. Writes &lt;Transform&gt;_WarpCheck.json (capture_warnings for the capture watcher) and &lt;Transform&gt;_WarpCheck.png (the worst warped pair) beside the mosaic. Does not change the mosaic.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">WarpCheck</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELSREGEX</span><span class="p">]</span>
+                                  <span class="o">-</span><span class="n">InputFilter</span> <span class="n">INPUTFILTER</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">Transform</span> <span class="n">INPUTTRANSFORMNAME</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">Downsample</span> <span class="n">DOWNSAMPLE</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">SeamGapFraction</span> <span class="n">SEAM_INDEX_GAP_FRACTION</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">SampleFraction</span> <span class="n">SAMPLE_FRACTION</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">MinSamplePairs</span> <span class="n">MIN_SAMPLE_PAIRS</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">ExpandOverlapScalar</span> <span class="n">EXCESS_SCALAR</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">MinOverlap</span> <span class="n">MIN_OVERLAP</span><span class="p">]</span>
+                                  <span class="n">volumepath</span>
+</pre></div>
+</div>
+<section id="nornir_build-volumepath-WarpCheck-positional-arguments">
+<span id="-positional-arguments_repeat80"></span><h4>Positional Arguments<a class="headerlink" href="#nornir_build-volumepath-WarpCheck-positional-arguments" title="Link to this heading"></a></h4>
+<dl class="option-list">
+<dt><kbd>volumepath</kbd></dt>
+<dd><p>The path to the volume</p>
+</dd>
+</dl>
+</section>
+<section id="nornir_build-volumepath-WarpCheck-named-arguments">
+<span id="-named-arguments_repeat78"></span><h4>Named Arguments<a class="headerlink" href="#nornir_build-volumepath-WarpCheck-named-arguments" title="Link to this heading"></a></h4>
+<dl class="option-list">
+<dt><kbd>-to</kbd></dt>
+<dd><p>E-Mail addresses for reports. Use with pipelines that emit notifications.</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">''</span></code></p>
+</dd>
+<dt><kbd>-cc</kbd></dt>
+<dd><p>E-Mail addresses for reports. Use with pipelines that emit notifications.</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">''</span></code></p>
+</dd>
+<dt><kbd>-Sections</kbd></dt>
+<dd><p>Section numbers to process.  If omitted all sections are processed.  Values are separated with commas and ranges are indicated by hyphens. Ex: ‘1,3,5-7’ == [1,3,5,6,7]</p>
+</dd>
+<dt><kbd>-Channels</kbd></dt>
+<dd><p>Regular expression describing channels to include, * processes all channels</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
+</dd>
+<dt><kbd>-InputFilter</kbd></dt>
+<dd><p>Filter whose tiles are checked</p>
+</dd>
+<dt><kbd>-Transform</kbd></dt>
+<dd><p>Name of the translate mosaic to check</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'Translated_Prune'</span></code></p>
+</dd>
+<dt><kbd>-Downsample</kbd></dt>
+<dd><p>Tile level to measure (translate’s -RegistrationDownsample)</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">4</span></code></p>
+</dd>
+<dt><kbd>-SeamGapFraction</kbd></dt>
+<dd><p>An overlap is on the return seam when its two tile numbers differ by at least this fraction of the section’s tile count (tile numbers follow capture order).</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">0.25</span></code></p>
+</dd>
+<dt><kbd>-SampleFraction</kbd></dt>
+<dd><p>Fraction of the other overlaps measured as well, chosen at random (fixed seed).</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">0.05</span></code></p>
+</dd>
+<dt><kbd>-MinSamplePairs</kbd></dt>
+<dd><p>Sample at least this many other overlaps, so the section’s typical lens-distortion pattern can be removed.</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">32</span></code></p>
+</dd>
+<dt><kbd>-ExpandOverlapScalar</kbd></dt>
+<dd><p>How much additional area to pad the overlapping regions with, as translate’s option.</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">1.0</span></code></p>
+</dd>
+<dt><kbd>-MinOverlap</kbd></dt>
+<dd><p>Minimum overlap, as a fraction of tile area, for a pair to be considered.</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">0.05</span></code></p>
+</dd>
+</dl>
+</section>
+<p>Example: nornir-build WarpCheck /data/volume -InputFilter Raw8 -Transform Translated_Prune -SampleFraction 0.05</p>
+</section>
 </section>
 <p><dl class="simple">
 <dt>Examples:</dt><dd><p>nornir-build ImportIDoc /data/volume /data/idoc
@@ -4641,7 +4720,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
                                <span class="p">[</span><span class="o">-</span><span class="n">computational_library</span> <span class="p">{</span><span class="n">cupy</span><span class="p">,</span><span class="n">numpy</span><span class="p">,</span><span class="n">detect</span><span class="p">}]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">no</span><span class="o">-</span><span class="n">delete</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">start</span><span class="o">-</span><span class="n">at</span> <span class="n">STEP</span><span class="p">]</span>
                                <span class="p">[</span><span class="o">-</span><span class="n">stop</span><span class="o">-</span><span class="n">after</span> <span class="n">STEP</span><span class="p">]</span>
-                               <span class="p">{</span><span class="n">help</span><span class="p">,</span><span class="n">RecoverLinks</span><span class="p">,</span><span class="n">RecoverNotes</span><span class="p">,</span><span class="n">RepairXML</span><span class="p">,</span><span class="n">AddStos</span><span class="p">,</span><span class="n">AddToStosMap</span><span class="p">,</span><span class="n">AdjustAssembledContrast</span><span class="p">,</span><span class="n">AdjustContrast</span><span class="p">,</span><span class="n">AdoptVikingVolume</span><span class="p">,</span><span class="n">AlignSections</span><span class="p">,</span><span class="n">Assemble</span><span class="p">,</span><span class="n">AssembleStosOverlays</span><span class="p">,</span><span class="n">AssembleTiles</span><span class="p">,</span><span class="n">AssembleTilesFromImage</span><span class="p">,</span><span class="n">BuildImagePyramids</span><span class="p">,</span><span class="n">BuildTilePyramids</span><span class="p">,</span><span class="n">CalculateStosGroupWarpMetrics</span><span class="p">,</span><span class="n">Cleanup</span><span class="p">,</span><span class="n">CleanupStos</span><span class="p">,</span><span class="n">ComputeCodeHistograms</span><span class="p">,</span><span class="n">CopyStosGroup</span><span class="p">,</span><span class="n">CreateBlobFilter</span><span class="p">,</span><span class="n">CreateStosGroup</span><span class="p">,</span><span class="n">CreateVikingXML</span><span class="p">,</span><span class="n">ExportImages</span><span class="p">,</span><span class="n">ExportMetadata</span><span class="p">,</span><span class="n">ExportTrainingData</span><span class="p">,</span><span class="n">ForceUpdateInputTransform</span><span class="p">,</span><span class="n">GenerateMosaicLayoutSVG</span><span class="p">,</span><span class="n">Histogram</span><span class="p">,</span><span class="n">ImportDM4</span><span class="p">,</span><span class="n">ImportIDoc</span><span class="p">,</span><span class="n">ImportImages</span><span class="p">,</span><span class="n">ImportMRC</span><span class="p">,</span><span class="n">ImportPMG</span><span class="p">,</span><span class="n">InvertFilter</span><span class="p">,</span><span class="n">LinearizeVolume</span><span class="p">,</span><span class="n">ListBlockStosMaps</span><span class="p">,</span><span class="n">ListDamagedSections</span><span class="p">,</span><span class="n">ListFilterContrast</span><span class="p">,</span><span class="n">ListGroupSectionMappings</span><span class="p">,</span><span class="n">ListMissingTilesets</span><span class="p">,</span><span class="n">ListPruneCutoff</span><span class="p">,</span><span class="n">ListStosGroups</span><span class="p">,</span><span class="n">ListStosMap</span><span class="p">,</span><span class="n">MarkSectionsDamaged</span><span class="p">,</span><span class="n">MarkSectionsUndamaged</span><span class="p">,</span><span class="n">Mosaic</span><span class="p">,</span><span class="n">MosaicNoTranslate</span><span class="p">,</span><span class="n">MosaicReport</span><span class="p">,</span><span class="n">MosaicToVolume</span><span class="p">,</span><span class="n">PrintContrast</span><span class="p">,</span><span class="n">Prune</span><span class="p">,</span><span class="n">RefineSectionAlignment</span><span class="p">,</span><span class="n">RefineSectionAlignment</span><span class="o">-</span><span class="n">IrTools</span><span class="p">,</span><span class="n">RemoveFromStosMap</span><span class="p">,</span><span class="n">RemoveStosGroup</span><span class="p">,</span><span class="n">RemoveTransform</span><span class="p">,</span><span class="n">RenameFilter</span><span class="p">,</span><span class="n">RepairAnnotationOverlays</span><span class="p">,</span><span class="n">RepairStosAngles</span><span class="p">,</span><span class="n">ReportVolumeBounds</span><span class="p">,</span><span class="n">ScaleVolumeTransforms</span><span class="p">,</span><span class="n">ScoreAnnotationCrops</span><span class="p">,</span><span class="n">ScoreStosGroupQuality</span><span class="p">,</span><span class="n">SelectBestRegistrationChain</span><span class="p">,</span><span class="n">SetContrast</span><span class="p">,</span><span class="n">SetFilterLock</span><span class="p">,</span><span class="n">SetFilterMaskName</span><span class="p">,</span><span class="n">SetMosaicLock</span><span class="p">,</span><span class="n">SetPruneCutoff</span><span class="p">,</span><span class="n">SetTransformLock</span><span class="p">,</span><span class="n">ShadeCorrect</span><span class="p">,</span><span class="n">SliceToVolume</span><span class="p">,</span><span class="n">StampCrushMetadata</span><span class="p">,</span><span class="n">StosBrutePair</span><span class="p">,</span><span class="n">StosReport</span><span class="p">,</span><span class="n">SyncValidationTimes</span><span class="p">,</span><span class="n">TileGains</span><span class="p">,</span><span class="n">VolumeImage</span><span class="p">}</span> <span class="o">...</span>
+                               <span class="p">{</span><span class="n">help</span><span class="p">,</span><span class="n">RecoverLinks</span><span class="p">,</span><span class="n">RecoverNotes</span><span class="p">,</span><span class="n">RepairXML</span><span class="p">,</span><span class="n">AddStos</span><span class="p">,</span><span class="n">AddToStosMap</span><span class="p">,</span><span class="n">AdjustAssembledContrast</span><span class="p">,</span><span class="n">AdjustContrast</span><span class="p">,</span><span class="n">AdoptVikingVolume</span><span class="p">,</span><span class="n">AlignSections</span><span class="p">,</span><span class="n">Assemble</span><span class="p">,</span><span class="n">AssembleStosOverlays</span><span class="p">,</span><span class="n">AssembleTiles</span><span class="p">,</span><span class="n">AssembleTilesFromImage</span><span class="p">,</span><span class="n">BuildImagePyramids</span><span class="p">,</span><span class="n">BuildTilePyramids</span><span class="p">,</span><span class="n">CalculateStosGroupWarpMetrics</span><span class="p">,</span><span class="n">Cleanup</span><span class="p">,</span><span class="n">CleanupStos</span><span class="p">,</span><span class="n">ComputeCodeHistograms</span><span class="p">,</span><span class="n">CopyStosGroup</span><span class="p">,</span><span class="n">CreateBlobFilter</span><span class="p">,</span><span class="n">CreateStosGroup</span><span class="p">,</span><span class="n">CreateVikingXML</span><span class="p">,</span><span class="n">ExportImages</span><span class="p">,</span><span class="n">ExportMetadata</span><span class="p">,</span><span class="n">ExportTrainingData</span><span class="p">,</span><span class="n">ForceUpdateInputTransform</span><span class="p">,</span><span class="n">GenerateMosaicLayoutSVG</span><span class="p">,</span><span class="n">Histogram</span><span class="p">,</span><span class="n">ImportDM4</span><span class="p">,</span><span class="n">ImportIDoc</span><span class="p">,</span><span class="n">ImportImages</span><span class="p">,</span><span class="n">ImportMRC</span><span class="p">,</span><span class="n">ImportPMG</span><span class="p">,</span><span class="n">InvertFilter</span><span class="p">,</span><span class="n">LinearizeVolume</span><span class="p">,</span><span class="n">ListBlockStosMaps</span><span class="p">,</span><span class="n">ListDamagedSections</span><span class="p">,</span><span class="n">ListFilterContrast</span><span class="p">,</span><span class="n">ListGroupSectionMappings</span><span class="p">,</span><span class="n">ListMissingTilesets</span><span class="p">,</span><span class="n">ListPruneCutoff</span><span class="p">,</span><span class="n">ListStosGroups</span><span class="p">,</span><span class="n">ListStosMap</span><span class="p">,</span><span class="n">MarkSectionsDamaged</span><span class="p">,</span><span class="n">MarkSectionsUndamaged</span><span class="p">,</span><span class="n">Mosaic</span><span class="p">,</span><span class="n">MosaicNoTranslate</span><span class="p">,</span><span class="n">MosaicReport</span><span class="p">,</span><span class="n">MosaicToVolume</span><span class="p">,</span><span class="n">PrintContrast</span><span class="p">,</span><span class="n">Prune</span><span class="p">,</span><span class="n">RefineSectionAlignment</span><span class="p">,</span><span class="n">RefineSectionAlignment</span><span class="o">-</span><span class="n">IrTools</span><span class="p">,</span><span class="n">RemoveFromStosMap</span><span class="p">,</span><span class="n">RemoveStosGroup</span><span class="p">,</span><span class="n">RemoveTransform</span><span class="p">,</span><span class="n">RenameFilter</span><span class="p">,</span><span class="n">RepairAnnotationOverlays</span><span class="p">,</span><span class="n">RepairStosAngles</span><span class="p">,</span><span class="n">ReportVolumeBounds</span><span class="p">,</span><span class="n">ScaleVolumeTransforms</span><span class="p">,</span><span class="n">ScoreAnnotationCrops</span><span class="p">,</span><span class="n">ScoreStosGroupQuality</span><span class="p">,</span><span class="n">SelectBestRegistrationChain</span><span class="p">,</span><span class="n">SetContrast</span><span class="p">,</span><span class="n">SetFilterLock</span><span class="p">,</span><span class="n">SetFilterMaskName</span><span class="p">,</span><span class="n">SetMosaicLock</span><span class="p">,</span><span class="n">SetPruneCutoff</span><span class="p">,</span><span class="n">SetTransformLock</span><span class="p">,</span><span class="n">ShadeCorrect</span><span class="p">,</span><span class="n">SliceToVolume</span><span class="p">,</span><span class="n">StampCrushMetadata</span><span class="p">,</span><span class="n">StosBrutePair</span><span class="p">,</span><span class="n">StosReport</span><span class="p">,</span><span class="n">SyncValidationTimes</span><span class="p">,</span><span class="n">TileGains</span><span class="p">,</span><span class="n">VolumeImage</span><span class="p">,</span><span class="n">WarpCheck</span><span class="p">}</span> <span class="o">...</span>
 </pre></div>
 </div>
 <section id="nornir_buildmanager.build-BuildParserRoot-named-arguments">
@@ -4680,7 +4759,7 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 <span id="id2"></span><h3>Commands<a class="headerlink" href="#nornir_buildmanager.build-BuildParserRoot-commands" title="Link to this heading"></a></h3>
 <dl class="option-list">
 <dt><kbd>command</kbd></dt>
-<dd><p>Possible choices: help, RecoverLinks, RecoverNotes, RepairXML, AddStos, AddToStosMap, AdjustAssembledContrast, AdjustContrast, AdoptVikingVolume, AlignSections, Assemble, AssembleStosOverlays, AssembleTiles, AssembleTilesFromImage, BuildImagePyramids, BuildTilePyramids, CalculateStosGroupWarpMetrics, Cleanup, CleanupStos, ComputeCodeHistograms, CopyStosGroup, CreateBlobFilter, CreateStosGroup, CreateVikingXML, ExportImages, ExportMetadata, ExportTrainingData, ForceUpdateInputTransform, GenerateMosaicLayoutSVG, Histogram, ImportDM4, ImportIDoc, ImportImages, ImportMRC, ImportPMG, InvertFilter, LinearizeVolume, ListBlockStosMaps, ListDamagedSections, ListFilterContrast, ListGroupSectionMappings, ListMissingTilesets, ListPruneCutoff, ListStosGroups, ListStosMap, MarkSectionsDamaged, MarkSectionsUndamaged, Mosaic, MosaicNoTranslate, MosaicReport, MosaicToVolume, PrintContrast, Prune, RefineSectionAlignment, RefineSectionAlignment-IrTools, RemoveFromStosMap, RemoveStosGroup, RemoveTransform, RenameFilter, RepairAnnotationOverlays, RepairStosAngles, ReportVolumeBounds, ScaleVolumeTransforms, ScoreAnnotationCrops, ScoreStosGroupQuality, SelectBestRegistrationChain, SetContrast, SetFilterLock, SetFilterMaskName, SetMosaicLock, SetPruneCutoff, SetTransformLock, ShadeCorrect, SliceToVolume, StampCrushMetadata, StosBrutePair, StosReport, SyncValidationTimes, TileGains, VolumeImage</p>
+<dd><p>Possible choices: help, RecoverLinks, RecoverNotes, RepairXML, AddStos, AddToStosMap, AdjustAssembledContrast, AdjustContrast, AdoptVikingVolume, AlignSections, Assemble, AssembleStosOverlays, AssembleTiles, AssembleTilesFromImage, BuildImagePyramids, BuildTilePyramids, CalculateStosGroupWarpMetrics, Cleanup, CleanupStos, ComputeCodeHistograms, CopyStosGroup, CreateBlobFilter, CreateStosGroup, CreateVikingXML, ExportImages, ExportMetadata, ExportTrainingData, ForceUpdateInputTransform, GenerateMosaicLayoutSVG, Histogram, ImportDM4, ImportIDoc, ImportImages, ImportMRC, ImportPMG, InvertFilter, LinearizeVolume, ListBlockStosMaps, ListDamagedSections, ListFilterContrast, ListGroupSectionMappings, ListMissingTilesets, ListPruneCutoff, ListStosGroups, ListStosMap, MarkSectionsDamaged, MarkSectionsUndamaged, Mosaic, MosaicNoTranslate, MosaicReport, MosaicToVolume, PrintContrast, Prune, RefineSectionAlignment, RefineSectionAlignment-IrTools, RemoveFromStosMap, RemoveStosGroup, RemoveTransform, RenameFilter, RepairAnnotationOverlays, RepairStosAngles, ReportVolumeBounds, ScaleVolumeTransforms, ScoreAnnotationCrops, ScoreStosGroupQuality, SelectBestRegistrationChain, SetContrast, SetFilterLock, SetFilterMaskName, SetMosaicLock, SetPruneCutoff, SetTransformLock, ShadeCorrect, SliceToVolume, StampCrushMetadata, StosBrutePair, StosReport, SyncValidationTimes, TileGains, VolumeImage, WarpCheck</p>
 </dd>
 </dl>
 </section>
@@ -8856,6 +8935,84 @@ Copied from: <a class="reference external" href="http://stackoverflow.com/questi
 </dl>
 </section>
 </section>
+<section id="WarpCheck">
+<span id="id242"></span><h4>WarpCheck<a class="headerlink" href="#WarpCheck" title="Link to this heading"></a></h4>
+<p>Measures the overlaps where the stage returned to tiles already exposed to the beam (the seam between the two halves of SerialEM’s centre-outward capture, found from tile numbers far apart) and a sample of the other overlaps, each in thirds along its long axis. A warped overlap lines up in its centre while its ends are offset in opposite directions. Writes &lt;Transform&gt;_WarpCheck.json (capture_warnings for the capture watcher) and &lt;Transform&gt;_WarpCheck.png (the worst warped pair) beside the mosaic. Does not change the mosaic.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nornir_build</span> <span class="n">volumepath</span> <span class="n">WarpCheck</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">to</span> <span class="p">[</span><span class="n">TO</span> <span class="o">...</span><span class="p">]]</span> <span class="p">[</span><span class="o">-</span><span class="n">cc</span> <span class="p">[</span><span class="n">CC</span> <span class="o">...</span><span class="p">]]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">Sections</span> <span class="n">SECTIONS</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">Channels</span> <span class="n">CHANNELSREGEX</span><span class="p">]</span>
+                                  <span class="o">-</span><span class="n">InputFilter</span> <span class="n">INPUTFILTER</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">Transform</span> <span class="n">INPUTTRANSFORMNAME</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">Downsample</span> <span class="n">DOWNSAMPLE</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">SeamGapFraction</span> <span class="n">SEAM_INDEX_GAP_FRACTION</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">SampleFraction</span> <span class="n">SAMPLE_FRACTION</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">MinSamplePairs</span> <span class="n">MIN_SAMPLE_PAIRS</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">ExpandOverlapScalar</span> <span class="n">EXCESS_SCALAR</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">MinOverlap</span> <span class="n">MIN_OVERLAP</span><span class="p">]</span>
+                                  <span class="n">volumepath</span>
+</pre></div>
+</div>
+<section id="-positional-arguments_repeat80">
+<span id="id243"></span><h5>Positional Arguments<a class="headerlink" href="#-positional-arguments_repeat80" title="Link to this heading"></a></h5>
+<dl class="option-list">
+<dt><kbd>volumepath</kbd></dt>
+<dd><p>The path to the volume</p>
+</dd>
+</dl>
+</section>
+<section id="-named-arguments_repeat78">
+<span id="id244"></span><h5>Named Arguments<a class="headerlink" href="#-named-arguments_repeat78" title="Link to this heading"></a></h5>
+<dl class="option-list">
+<dt><kbd>-to</kbd></dt>
+<dd><p>E-Mail addresses for reports. Use with pipelines that emit notifications.</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">''</span></code></p>
+</dd>
+<dt><kbd>-cc</kbd></dt>
+<dd><p>E-Mail addresses for reports. Use with pipelines that emit notifications.</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">''</span></code></p>
+</dd>
+<dt><kbd>-Sections</kbd></dt>
+<dd><p>Section numbers to process.  If omitted all sections are processed.  Values are separated with commas and ranges are indicated by hyphens. Ex: ‘1,3,5-7’ == [1,3,5,6,7]</p>
+</dd>
+<dt><kbd>-Channels</kbd></dt>
+<dd><p>Regular expression describing channels to include, * processes all channels</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'*'</span></code></p>
+</dd>
+<dt><kbd>-InputFilter</kbd></dt>
+<dd><p>Filter whose tiles are checked</p>
+</dd>
+<dt><kbd>-Transform</kbd></dt>
+<dd><p>Name of the translate mosaic to check</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">'Translated_Prune'</span></code></p>
+</dd>
+<dt><kbd>-Downsample</kbd></dt>
+<dd><p>Tile level to measure (translate’s -RegistrationDownsample)</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">4</span></code></p>
+</dd>
+<dt><kbd>-SeamGapFraction</kbd></dt>
+<dd><p>An overlap is on the return seam when its two tile numbers differ by at least this fraction of the section’s tile count (tile numbers follow capture order).</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">0.25</span></code></p>
+</dd>
+<dt><kbd>-SampleFraction</kbd></dt>
+<dd><p>Fraction of the other overlaps measured as well, chosen at random (fixed seed).</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">0.05</span></code></p>
+</dd>
+<dt><kbd>-MinSamplePairs</kbd></dt>
+<dd><p>Sample at least this many other overlaps, so the section’s typical lens-distortion pattern can be removed.</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">32</span></code></p>
+</dd>
+<dt><kbd>-ExpandOverlapScalar</kbd></dt>
+<dd><p>How much additional area to pad the overlapping regions with, as translate’s option.</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">1.0</span></code></p>
+</dd>
+<dt><kbd>-MinOverlap</kbd></dt>
+<dd><p>Minimum overlap, as a fraction of tile area, for a pair to be considered.</p>
+<p>Default: <code class="docutils literal notranslate"><span class="pre">0.05</span></code></p>
+</dd>
+</dl>
+</section>
+<p>Example: nornir-build WarpCheck /data/volume -InputFilter Raw8 -Transform Translated_Prune -SampleFraction 0.05</p>
+</section>
 </section>
 <p><dl class="simple">
 <dt>Examples:</dt><dd><p>nornir-build ImportIDoc /data/volume /data/idoc
@@ -8866,13 +9023,13 @@ nornir-build help Mosaic</p>
 </dl>
 </p>
 <dl class="py function">
-<dt class="sig sig-object py" id="id242">
-<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">BuildParserRoot</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser" title="(in Python v3.15)"><span class="pre">ArgumentParser</span></a></span></span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#BuildParserRoot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id242" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id245">
+<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">BuildParserRoot</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser" title="(in Python v3.15)"><span class="pre">ArgumentParser</span></a></span></span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#BuildParserRoot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id245" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="id243">
-<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">Execute</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildArgs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#Execute"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id243" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id246">
+<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">Execute</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildArgs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#Execute"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id246" title="Link to this definition"></a></dt>
 <dd><p>Run the nornir-build command line entrypoint.</p>
 <p>The argv parser accepts canonical subcommand ordering and legacy test
 ordering that starts with <code class="docutils literal notranslate"><span class="pre">volumepath</span></code>. An uncaught exception is logged
@@ -8881,14 +9038,14 @@ stderr and the exit status are unchanged.</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="id244">
-<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">ExecuteChain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildArgs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#ExecuteChain"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id244" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id247">
+<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">ExecuteChain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildArgs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#ExecuteChain"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id247" title="Link to this definition"></a></dt>
 <dd><p>Run multiple pipelines sequentially in one process, separated by <code class="docutils literal notranslate"><span class="pre">--then</span></code>.</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="id245">
-<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">InitLogging</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildArgs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#InitLogging"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id245" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id248">
+<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">InitLogging</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildArgs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#InitLogging"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id248" title="Link to this definition"></a></dt>
 <dd><p>Initialize persistent logging for the current command invocation.</p>
 <p>Logging writes through <code class="docutils literal notranslate"><span class="pre">nornir_shared.misc.SetupLogging</span></code>. When a
 <code class="docutils literal notranslate"><span class="pre">volumepath</span></code> is present, file logs go under <code class="docutils literal notranslate"><span class="pre">&lt;volumepath&gt;/logs</span></code>, a
@@ -8897,8 +9054,8 @@ relative volume path resolved against the working directory.
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="id246">
-<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">SetupLogging</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">LogToFile</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">OutputPath</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_shared/misc.html#SetupLogging"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id246" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id249">
+<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">SetupLogging</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">LogToFile</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">OutputPath</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_shared/misc.html#SetupLogging"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id249" title="Link to this definition"></a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -8911,62 +9068,62 @@ relative volume path resolved against the working directory.
 </dd></dl>
 
 <dl class="py class">
-<dt class="sig sig-object py" id="id247">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">TaskTimer</span></span><a class="reference internal" href="../_modules/nornir_shared/tasktimer.html#TaskTimer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id247" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id250">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">TaskTimer</span></span><a class="reference internal" href="../_modules/nornir_shared/tasktimer.html#TaskTimer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id250" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Helper class that allows us to manually record how long a given section of code took to execute</p>
 <dl class="py method">
-<dt class="sig sig-object py" id="id248">
-<span class="sig-name descname"><span class="pre">ElapsedString</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">task</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_shared/tasktimer.html#TaskTimer.ElapsedString"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id248" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id251">
+<span class="sig-name descname"><span class="pre">ElapsedString</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">task</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_shared/tasktimer.html#TaskTimer.ElapsedString"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id251" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="id249">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ElapsedTimes</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#id249" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id252">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ElapsedTimes</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#id252" title="Link to this definition"></a></dt>
 <dd><p>Return a copy of recorded task wall times in seconds.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="id250">
-<span class="sig-name descname"><span class="pre">End</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">task</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">print_elapsed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_shared/tasktimer.html#TaskTimer.End"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id250" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id253">
+<span class="sig-name descname"><span class="pre">End</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">task</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">print_elapsed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_shared/tasktimer.html#TaskTimer.End"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id253" title="Link to this definition"></a></dt>
 <dd><p>Stop a timer for a task, print output if PrintElapsed is not explicitely set to False</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="id251">
-<span class="sig-name descname"><span class="pre">Start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">task</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_shared/tasktimer.html#TaskTimer.Start"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id251" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="id252">
-<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">call_pipeline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#call_pipeline"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id252" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="id253">
-<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">call_recover_import_meta_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#call_recover_import_meta_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id253" title="Link to this definition"></a></dt>
-<dd><p>Recover notes metadata from text files under the volume or an import directory.</p>
-</dd></dl>
-
-<dl class="py function">
 <dt class="sig sig-object py" id="id254">
-<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">call_recover_links</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#call_recover_links"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id254" title="Link to this definition"></a></dt>
-<dd><p>This function checks for missing link elements in a volume and adds them back to the volume</p>
+<span class="sig-name descname"><span class="pre">Start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">task</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_shared/tasktimer.html#TaskTimer.Start"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id254" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="id255">
-<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">call_repair_xml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#call_repair_xml"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id255" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">call_pipeline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#call_pipeline"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id255" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="id256">
+<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">call_recover_import_meta_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#call_recover_import_meta_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id256" title="Link to this definition"></a></dt>
+<dd><p>Recover notes metadata from text files under the volume or an import directory.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="id257">
+<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">call_recover_links</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#call_recover_links"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id257" title="Link to this definition"></a></dt>
+<dd><p>This function checks for missing link elements in a volume and adds them back to the volume</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="id258">
+<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">call_repair_xml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#call_repair_xml"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id258" title="Link to this definition"></a></dt>
 <dd><p>Repair malformed VolumeData XML files with trailing content.</p>
 <p>This migration-style repair targets older metadata where characters were written
 after the closing XML tag (primarily pre-Dec 2023 data sets).</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="id256">
-<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">init_computational_library</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/argparse.html#argparse.Namespace" title="(in Python v3.15)"><span class="pre">Namespace</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#init_computational_library"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id256" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id259">
+<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">init_computational_library</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/argparse.html#argparse.Namespace" title="(in Python v3.15)"><span class="pre">Namespace</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#init_computational_library"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id259" title="Link to this definition"></a></dt>
 <dd><p>Select CPU/GPU computation backend and export process environment.</p>
 <p>Records the backend the build asked for in
 <code class="docutils literal notranslate"><span class="pre">NORNIR_COMPUTATIONAL_LIBRARY_REQUESTED</span></code> and updates
@@ -8978,21 +9135,21 @@ show that a GPU run silently fell back to the CPU.</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="id257">
-<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">is_headless</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../_modules/nornir_shared/headless.html#is_headless"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id257" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id260">
+<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">is_headless</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../_modules/nornir_shared/headless.html#is_headless"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id260" title="Link to this definition"></a></dt>
 <dd><p>Return True when no interactive display should be used.</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="id258">
-<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">lowpriority</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_shared/misc.html#lowpriority"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id258" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id261">
+<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">lowpriority</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_shared/misc.html#lowpriority"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id261" title="Link to this definition"></a></dt>
 <dd><p>Set the priority of the process to below-normal.
 Copied from: <a class="reference external" href="http://stackoverflow.com/questions/1023038/change-process-priority-in-python-cross-platform">http://stackoverflow.com/questions/1023038/change-process-priority-in-python-cross-platform</a></p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="id259">
-<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">print_help</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#print_help"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id259" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="id262">
+<span class="sig-prename descclassname"><span class="pre">nornir_buildmanager.build.</span></span><span class="sig-name descname"><span class="pre">print_help</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/nornir_buildmanager/build.html#print_help"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#id262" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 <p id="module-nornir_buildmanager.pipelinemanager">Created on Apr 2, 2012</p>
