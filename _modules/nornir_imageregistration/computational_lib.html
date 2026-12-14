@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nornir_imageregistration.computational_lib &mdash; Nornir 1.7.63 documentation</title>
+  <title>nornir_imageregistration.computational_lib &mdash; Nornir 1.7.64 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=99ca7f01"></script>
+      <script src="../../_static/documentation_options.js?v=5243efcc"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -239,7 +239,13 @@
                 <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">loaded</span><span class="o">.</span><span class="n">abs_path</span><span class="p">)</span>
             <span class="k">return</span> <span class="kc">None</span>
 
-        <span class="n">pf_mod</span><span class="o">.</span><span class="n">_resolve_system_loaded_abs_path_in_subprocess</span><span class="o">.</span><span class="n">cache_clear</span><span class="p">()</span>
+        <span class="n">canary</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">pf_mod</span><span class="p">,</span> <span class="s1">'_resolve_system_loaded_abs_path_in_subprocess'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">canary</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># cuda-pathfinder 1.10 dropped this private hook (1.7.63 failed every import on build2, 2026-12-14):</span>
+            <span class="c1"># nothing to patch, so keep its own lookup.</span>
+            <span class="n">_pathfinder_canary_patched</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">return</span>
+        <span class="n">canary</span><span class="o">.</span><span class="n">cache_clear</span><span class="p">()</span>
         <span class="n">pf_mod</span><span class="o">.</span><span class="n">_resolve_system_loaded_abs_path_in_subprocess</span> <span class="o">=</span> <span class="n">_resolve_inprocess</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="kn">import</span><span class="w"> </span><span class="nn">cuda.pathfinder._headers.find_nvidia_headers</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_hdr_mod</span>
