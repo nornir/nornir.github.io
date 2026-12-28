@@ -384,7 +384,7 @@
 
 
 <div class="viewcode-block" id="Iterable">
-<a class="viewcode-back" href="../../api/nornir_pools.html#nornir_imageregistration.core.Iterable">[docs]</a>
+<a class="viewcode-back" href="../../api/nornir_pools.html#nornir_pools.Iterable">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Iterable</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">ABCMeta</span><span class="p">):</span>
 
     <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">()</span>
@@ -405,7 +405,7 @@
 
 
 <div class="viewcode-block" id="Iterator">
-<a class="viewcode-back" href="../../api/nornir_pools.html#nornir_imageregistration.core.Iterator">[docs]</a>
+<a class="viewcode-back" href="../../api/nornir_pools.html#nornir_pools.Iterator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Iterator</span><span class="p">(</span><span class="n">Iterable</span><span class="p">):</span>
 
     <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">()</span>
@@ -652,7 +652,7 @@
 
 
 <div class="viewcode-block" id="Callable">
-<a class="viewcode-back" href="../../api/nornir_pools.html#nornir_imageregistration.core.Callable">[docs]</a>
+<a class="viewcode-back" href="../../api/nornir_pools.html#nornir_pools.Callable">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Callable</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">ABCMeta</span><span class="p">):</span>
 
     <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">()</span>
@@ -900,8 +900,6 @@
 
 <span class="c1">### MAPPINGS ###</span>
 
-<div class="viewcode-block" id="Mapping">
-<a class="viewcode-back" href="../../api/nornir_imageregistration.html#nornir_imageregistration.core.Mapping">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Mapping</span><span class="p">(</span><span class="n">Collection</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""A Mapping is a generic container for associating key/value</span>
 <span class="sd">    pairs.</span>
@@ -919,15 +917,12 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">KeyError</span>
 
-<div class="viewcode-block" id="Mapping.get">
-<a class="viewcode-back" href="../../api/nornir_imageregistration.html#nornir_imageregistration.core.Mapping.get">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
         <span class="s1">'D.get(k[,d]) -&gt; D[k] if k in D, else d.  d defaults to None.'</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
         <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">default</span></div>
-
+            <span class="k">return</span> <span class="n">default</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__contains__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
         <span class="k">try</span><span class="p">:</span>
@@ -937,34 +932,24 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">True</span>
 
-<div class="viewcode-block" id="Mapping.keys">
-<a class="viewcode-back" href="../../api/nornir_imageregistration.html#nornir_imageregistration.core.Mapping.keys">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">keys</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="s2">"D.keys() -&gt; a set-like object providing a view on D's keys"</span>
-        <span class="k">return</span> <span class="n">KeysView</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">KeysView</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
 
-
-<div class="viewcode-block" id="Mapping.items">
-<a class="viewcode-back" href="../../api/nornir_imageregistration.html#nornir_imageregistration.core.Mapping.items">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">items</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="s2">"D.items() -&gt; a set-like object providing a view on D's items"</span>
-        <span class="k">return</span> <span class="n">ItemsView</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">ItemsView</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
 
-
-<div class="viewcode-block" id="Mapping.values">
-<a class="viewcode-back" href="../../api/nornir_imageregistration.html#nornir_imageregistration.core.Mapping.values">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">values</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="s2">"D.values() -&gt; an object providing a view on D's values"</span>
-        <span class="k">return</span> <span class="n">ValuesView</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
-
+        <span class="k">return</span> <span class="n">ValuesView</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__eq__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">):</span>
             <span class="k">return</span> <span class="bp">NotImplemented</span>
         <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">items</span><span class="p">())</span> <span class="o">==</span> <span class="nb">dict</span><span class="p">(</span><span class="n">other</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
 
-    <span class="fm">__reversed__</span> <span class="o">=</span> <span class="kc">None</span></div>
-
+    <span class="fm">__reversed__</span> <span class="o">=</span> <span class="kc">None</span>
 
 <span class="n">Mapping</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">mappingproxy</span><span class="p">)</span>
 <span class="n">Mapping</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">framelocalsproxy</span><span class="p">)</span>
@@ -1139,8 +1124,6 @@
 
 <span class="c1">### SEQUENCES ###</span>
 
-<div class="viewcode-block" id="Sequence">
-<a class="viewcode-back" href="../../api/nornir_imageregistration.html#nornir_imageregistration.core.Sequence">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Sequence</span><span class="p">(</span><span class="n">Reversible</span><span class="p">,</span> <span class="n">Collection</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""All the operations on a read-only sequence.</span>
 
@@ -1177,8 +1160,6 @@
         <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="p">))):</span>
             <span class="k">yield</span> <span class="bp">self</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
 
-<div class="viewcode-block" id="Sequence.index">
-<a class="viewcode-back" href="../../api/nornir_imageregistration.html#nornir_imageregistration.core.Sequence.index">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">index</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">stop</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">'''S.index(value, [start, [stop]]) -&gt; integer -- return first index of</span>
 <span class="sd">           value.  Raises ValueError if the value is not present.</span>
@@ -1200,16 +1181,11 @@
             <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="n">value</span> <span class="ow">or</span> <span class="n">v</span> <span class="o">==</span> <span class="n">value</span><span class="p">:</span>
                 <span class="k">return</span> <span class="n">i</span>
             <span class="n">i</span> <span class="o">+=</span> <span class="mi">1</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span></div>
+        <span class="k">raise</span> <span class="ne">ValueError</span>
 
-
-<div class="viewcode-block" id="Sequence.count">
-<a class="viewcode-back" href="../../api/nornir_imageregistration.html#nornir_imageregistration.core.Sequence.count">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">count</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
         <span class="s1">'S.count(value) -&gt; integer -- return number of occurrences of value'</span>
-        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="n">value</span> <span class="ow">or</span> <span class="n">v</span> <span class="o">==</span> <span class="n">value</span><span class="p">)</span></div>
-</div>
-
+        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="n">value</span> <span class="ow">or</span> <span class="n">v</span> <span class="o">==</span> <span class="n">value</span><span class="p">)</span>
 
 <span class="n">Sequence</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="nb">tuple</span><span class="p">)</span>
 <span class="n">Sequence</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
